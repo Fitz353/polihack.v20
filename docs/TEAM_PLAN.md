@@ -1,0 +1,684 @@
+# Hackathon Team Plan — Web + AI
+
+_Draft v0.3 · 2026-12-04 · Mirror for comments: [Claude Doc](https://claude.ai/artifact/LvoHh2bdieS1JsB8aUKEKX)_
+
+## How to use this doc
+
+Draft v0.3. The theme is known (section 1) and the stack is locked (section 3), pending the day-one spike (3.5). The app idea itself is still **TBD**.
+
+Every rule says **why** it exists. If the reason doesn't fit your situation, raise it with the team instead of quietly skipping the rule.
+
+- **Source of truth:** this file (`docs/TEAM_PLAN.md`). Claude Code reads this copy. The Claude Doc is for reading and commenting.
+- **Changing a rule:** open a PR that edits this file and add a line to `docs/decisions.md`. Vlad mirrors the change in the Claude Doc.
+- **Docs are living:** anyone can update the docs and `CLAUDE.md` in their PR when the work needs it (7.2).
+- **TBD** marks what we still decide. Section 11 lists every open question.
+
+## 1. Hackathon snapshot
+
+PoliHack challenge, sponsored by BMW TechWorks: **"WebDev with AI: Build an Agent-Native Web Application."**
+
+- **The challenge:** AI agents are an essential part of the architecture and the user experience, not a chatbot added to a classic app. The app solves a real problem by replacing one or more workflows that consume a lot of the user's resources (time, money, effort). The domain is free.
+- **Agent-native means:** designed from the ground up so one or more agents interpret goals, use tools, execute actions, and collaborate with the users or with each other, under clearly defined permissions.
+
+Mandatory requirements, and where this plan covers them:
+
+| Requirement | What the judges want | Where we cover it |
+| --- | --- | --- |
+| Purpose | The problem, how it is solved conventionally, and how the user solves it with our agent-native app | Pitch: a before/after with a number (minutes or steps saved) |
+| Capability Mapping | A table of the app's capabilities: which both agent and user can exercise, which only the user; the rights and roles of each user and agent | Generated from the permission policy in code (3.3), shown on a page in the app and in the README |
+| Agent Execution | At least one agent doing real, demonstrable actions (CRUD, human-in-the-loop, a complete workflow), not just text | Agent 1's tools write to Postgres; risky steps wait for the user's approval |
+| Interoperability | At least 2 of AG-UI, A2UI, A2A, MCP (via MCP Apps), working, each with its role explained | We do all four (3.3) |
+
+| Item | Value |
+| --- | --- |
+| Project idea (one sentence) | TBD |
+| Agent 1: the goals it takes, the actions that need approval | TBD |
+| Agent 2: who or what it represents, what agent 1 asks it for | TBD |
+| Purpose: conventional workflow vs ours (with a number) | TBD |
+| MVP: 3 to 5 features we must demo | TBD |
+| Nice-to-have (only if MVP is done) | TBD |
+| Build time, submission deadline, demo slot | TBD |
+| Where the demo runs | A live deployed URL on free tiers (3.4); backup: a recorded video |
+
+## 2. Team and ownership
+
+Who does what is TBD. Every area below needs exactly one owner. Vlad owns the repo and reviews and merges every PR. Areas are about who decides, not about tools: everyone installs the full setup and can run the whole app.
+
+| Person | Main area | Second area | Pitch / demo role | Current issue + branch |
+| --- | --- | --- | --- | --- |
+| Mara | TBD | TBD | TBD | — |
+| Ionela | TBD | TBD | TBD | — |
+| Seceac | TBD | TBD | TBD | — |
+| Stefan | TBD | TBD | TBD | — |
+| Vlad | TBD | Repo owner: reviews + merges PRs | TBD | — |
+
+Areas to cover:
+
+- **Agent core:** agent 1 in ADK, its tools, the permission policy, approvals, and the AG-UI endpoint.
+- **Agent 2 + A2A:** the second agent as its own service, its agent card, and the A2A link from agent 1.
+- **Domain + data:** the database schema, Alembic migrations, seed data, REST endpoints, login and roles.
+- **Frontend:** pages and the theme, the AG-UI client, the A2UI renderer, the approval inbox, the activity log and the capability page.
+- **MCP Apps + DevOps:** the MCP server and its UIs, Docker, CI, deploys, and the MCP host for the demo.
+- **Pitch and demo:** slides, a 2 to 3 minute script, a backup demo video and the submission text, plus the before/after number, the capability table and one sentence per protocol. This is real work: the owner starts on it halfway through, not in the last hour.
+
+## 3. Tech stack and decisions
+
+The stack was rechosen on 2026-12-04, after the theme was announced. Library versions are checked and pinned at scaffolding (5.2).
+
+| Layer | Choice | Status |
+| --- | --- | --- |
+| Backend | Python 3.14 + FastAPI, managed with uv | Decided (replaced Spring Boot) |
+| Agent framework | Google ADK for agent 1 and agent 2; LangGraph as the fallback | Decided; the spike confirms (3.5) |
+| Agent protocols | AG-UI, A2UI, A2A, MCP Apps (3.3) | Decided |
+| Database | PostgreSQL 18 in Docker; SQLAlchemy 2 (async) + asyncpg + Alembic | Decided |
+| AI model | TBD, likely Gemini (a Flash model for cost); switchable through ADK | TBD at implementation |
+| Frontend | React 19 + Vite 8 + TypeScript, npm, react-router | Decided |
+| UI | Tailwind CSS 4 + shadcn/ui, lucide-react icons | Decided |
+| Agent UI | `@ag-ui/client` + `@a2ui/react`, rendered with our shadcn components; no CopilotKit | Decided |
+| Auth | Session login with seeded demo users and roles (default: Starlette sessions + pwdlib) | Decided; library confirmed at scaffolding |
+| Node.js | 26 (LTS) in CI, pinned in `.nvmrc`; 24 also works locally | Decided |
+| Dev setup | Hybrid: tools installed, services in Docker (3.1) | Decided |
+| CI | GitHub Actions (free for public repos) | Decided |
+| Hosting | Free tiers only: the app and agent 2 as Docker web services, plus managed Postgres (3.4) | Decided; host picked during setup |
+
+- **Why Python, not Spring Boot:** the agent protocol libraries are Python- and TypeScript-first. In Python, approvals, AG-UI, A2A, A2UI and MCP Apps are built in or official; in Java they were community libraries or hand-written. No code existed yet, so switching was free, and AI writes most of our code anyway. What we gave up: the match with the sponsor's Java stack and Java's compiler. Type hints, Pydantic and pyright in CI cover part of the second.
+- **Why ADK:** two agents can cooperate first-class, and ADK does A2A both ways (it exposes an agent and calls a remote one). Gemini is its native model, and approvals work over AG-UI through resumable runs. Pydantic AI was the runner-up: simpler, but with no documented way to call a remote A2A agent.
+- **Why LangGraph is the fallback:** it saves paused approvals in Postgres by design and has mature AG-UI support. It lost because its A2A support mostly comes through LangChain's hosted server, and AI writes outdated LangChain code often.
+- **Why async SQLAlchemy:** ADK is async and its Postgres session store uses asyncpg, so sync database calls would block the server. Guards: relationships use `lazy="raise"`, and ruff's `ASYNC` rules fail the build on blocking calls in async code.
+- **Why Vite, not Next.js:** a logged-in agent app gains nothing from server rendering, and Next.js would be a second server. FastAPI serves the Vite build itself: one URL, no CORS, and the AG-UI stream stays on the same origin.
+- **Why no CopilotKit:** its runtime is an extra Node service to host on free tiers, and its ready-made chat UI is the "chatbot added to an app" look the theme rules out.
+- **Why TypeScript:** type errors show up in CI instead of during the demo, and Claude writes better frontend code when it has types.
+- **Why Tailwind + shadcn/ui:** shadcn components are copied into our code, so we can change anything. Components from 21st.dev, shadcn blocks and Magic UI paste in directly.
+- **Why not MUI:** MUI was the alternative. It's faster for apps that are mostly forms and tables, but it can't be mixed with Tailwind-based components, and it looks like Google's Material design unless heavily themed. We use MUI as a visual reference only (7.3).
+
+### 3.1 Dev setup: tools installed, services in Docker
+
+Everyone installs uv, Node, Git, Docker Desktop and Claude Code (5.1), whatever their area.
+
+| Part | While coding | Demo and CI |
+| --- | --- | --- |
+| Database | Docker | Docker (CI: a Postgres service); hosted Postgres for the live app |
+| Backend (agent 1) | Your machine: `uv run fastapi dev app/main.py` (port 8000) | Docker |
+| Agent 2 | Your machine: the same command with `--port 8001` | Docker |
+| Frontend | Your machine: `npm run dev` (port 5173) | Built into the app's Docker image |
+
+**Why not everything in Docker (we compared both):**
+
+- **Instant feedback:** saving a file shows the change at once. On Windows, code mounted into a container is slow and often misses file changes, so hot reload breaks.
+- **Editor and debugger:** they work with no extra setup. They need Python and Node on your machine anyway, so Docker wouldn't save the installs.
+- **Claude can test:** it runs `uv run pytest` and `npm test` directly, the same commands as CI.
+- **Searchable errors:** you get normal Python or Node errors with lots of help online, instead of Docker-on-Windows file-sharing problems.
+
+**Why everyone installs both:** roles change mid-hackathon. Anyone can run, test and review the whole app, and there's only one setup to explain.
+
+**Why the database runs in Docker:**
+
+- Same version and settings on every laptop, started with one command.
+- No database installer.
+- `docker compose down -v` gives a clean database in seconds.
+
+**Backup:** if your Python or Node install breaks on the day, run that part in Docker while you fix it: `docker compose --profile full up -d --build app` (or `agent2`).
+
+### 3.2 AI integration rules
+
+- **The AI is called only from our backend services** (the app and agent 2). Why: an API key in frontend code is visible to anyone who opens the browser's dev tools.
+- **Keys live in `.env`** (gitignored) and reach the app as environment variables; in the deployed app they live in the host's settings. Why: the repo is public.
+- **Each developer uses their own model key; one key is kept for the live demo only.** Why: free tiers have daily limits, and five people testing agent loops on one key would run it out before the pitch.
+- **Tests and CI never call the real AI API.** Agents run on a fake model in tests (9.1). Why: real calls cost quota or money, need a secret the public repo can't expose, and make tests flaky.
+- **When an AI call fails, the user sees an error**, not an invented answer (10.2).
+- **Limits:** a maximum number of tool calls per agent run and of runs per user per hour; a spending limit if we ever use a paid key. Why: one loop bug on a public URL can burn the whole quota or budget.
+
+### 3.3 Agents, protocols and permissions
+
+Agent 1 works for the logged-in user inside our app. Agent 2 is a separate service that agent 1 asks for help over A2A. Each protocol has one job:
+
+| Protocol | Its role in our app | Backend / frontend library | Demo moment |
+| --- | --- | --- | --- |
+| AG-UI | Streams agent 1's run to our React UI: messages, tool calls, state updates, approval requests | `ag-ui-adk` / `@ag-ui/client` | The user delegates a goal and watches the app's screens update live |
+| A2UI | UI the agent composes, rendered with our own components: approval cards, forms, summaries | A2UI JSON built in backend code (`a2ui-agent-sdk` if it helps) / `@a2ui/react` with a catalog mapped to shadcn | The agent asks with a form instead of a wall of text |
+| A2A | Agent 1 hands a sub-task to agent 2, a separate deployed service with its own agent card | ADK: `to_a2a` (agent 2) + `RemoteA2aAgent` (agent 1) | Agent 2's part of the work shows in the activity log |
+| MCP Apps | Our capabilities, with their UI, usable from an outside AI host | FastMCP (`ui://` resources) | The same task done from an outside host (Claude, Goose, VS Code or MCPJam), with our UI inside it |
+
+Architecture rules (also in `CLAUDE.md`):
+
+1. **One service layer, four ways in.** REST endpoints, agent tools, A2A and MCP tools all call the same service functions, and the permission check lives there. Tools are thin wrappers. Why: a rule enforced in four places drifts apart, and judges may try any door.
+2. **The permission policy lives in code** (`backend/app/policy.py`): for each actor and capability, it's allowed, needs approval, user only, or denied. The mandatory capability table is generated from it and shown on a page in the app. Why: the slide and the code can't disagree.
+3. **Every actor has a role:** each user role, agent 1 (acting for a user), agent 2 (a service identity) and outside agents coming in over MCP (limited rights; writes need approval). An agent never has more rights than the user it acts for. Identity comes from the login or a service token, never from the model.
+4. **Every agent action is logged** in an `agent_actions` table: actor, on whose behalf, tool, arguments, approval, result. Why: it's the audit trail and the best demo screen.
+5. **All state lives in Postgres:** ADK sessions (its database session store), pending approvals, runs. Why: free hosts sleep and restart, and anything held in memory vanishes.
+6. **Real data:** a failed tool returns its error to the model and the UI; the agent never claims a success it didn't have (10.2).
+
+**These libraries are newer than the AI's training data.** Claude will often write outdated code for them: pin versions, and point it at the current docs before it uses an API.
+
+- [AG-UI](https://docs.ag-ui.com) (full docs for agents: [llms-full.txt](https://docs.ag-ui.com/llms-full.txt)) · [ag-ui-adk](https://pypi.org/project/ag-ui-adk/)
+- [Google ADK](https://adk.dev) · [ADK tool confirmation](https://adk.dev/tools-custom/confirmation/)
+- [A2UI](https://github.com/google/A2UI) · [A2A](https://a2a-protocol.org)
+- [MCP Apps](https://apps.extensions.modelcontextprotocol.io/api/) · [FastMCP apps](https://gofastmcp.com/apps/overview)
+
+### 3.4 Deployment (free tiers)
+
+The judges see a live app, not only a video. We deploy a hello-world version during setup and auto-deploy every merge to `main`. Why: the last hours are the worst time to discover Docker, environment-variable or networking problems.
+
+| Part | Where | Notes |
+| --- | --- | --- |
+| App (FastAPI + the React build) | A free Docker web service; default Render, alternatives Google Cloud Run (needs a card on file) or Koyeb | One image, one URL |
+| Agent 2 | A second free Docker web service | Its own URL and agent card |
+| Database | Neon or Supabase free Postgres | Also holds ADK sessions and pending approvals |
+| MCP Apps host | Claude, Goose, VS Code or MCPJam, picked on day one | Needs the app's public HTTPS URL |
+
+Free-tier realities and what we do about them:
+
+- **Services sleep** after about 15 minutes idle and take up to a minute to wake. Agent 1 wakes agent 2 when it starts, A2A calls get generous timeouts, and we open both URLs a few minutes before the pitch.
+- **Small instances** (around 512 MB RAM) and **wiped filesystems** on restart: the spike checks that the app fits, and all state lives in Postgres.
+- **A public URL means anyone can use the agent:** login is required, the limits from 3.2 are on, and keys sit in the host's settings.
+- **Gemini's free tier** has daily limits per model (shown in AI Studio), and sources disagree on its use in the EU. Check both on day one.
+- **Credits:** if we're students, GitHub Student Developer Pack or Azure for Students credits may pay for always-on hosting at no cost to us. Worth checking.
+- The recorded backup video stays.
+
+### 3.5 Day-one spike
+
+Before feature work, one owner (TBD) builds the smallest version of the hard part, time-boxed to 90 minutes: an ADK agent with one Postgres write tool that needs approval, streamed over AG-UI to a React approval card, deployed to the free host. It must prove:
+
+1. **Approval round trip:** the agent pauses, React shows a shadcn approval card, the user approves, the run resumes and the database row changes.
+2. **A paused approval survives a server restart.**
+3. **The app fits in free-tier RAM** and wakes in acceptable time.
+4. **Three rehearsed demo goals** run within the model's free limits.
+5. **Agent 1 calls agent 2 over A2A,** both deployed, including when agent 2 was asleep.
+
+Checks 1, 2 and 5 lock the stack. If ADK fails 1 or 2, we switch to LangGraph within the time box. If 3 or 4 fail, we change the setup (a bigger instance through credits, a different model), not the stack.
+
+## 4. Repo structure and the docs/ folder
+
+One repo (a monorepo), with `backend/`, `agent2/` and `frontend/` side by side. Why: one PR can change several parts of a feature, there's one CI, and one place for Claude to look.
+
+```
+<repo>/
+├── CLAUDE.md                  # short rules + pointers; Claude loads it every session
+├── README.md                  # for judges: purpose, capability table, protocol roles, live URL, quick start
+├── compose.yaml               # Docker Compose: db, plus a "full" profile (app + agent2) for demo/CI/backup
+├── Dockerfile                 # the app image: builds frontend/, then serves it from the backend
+├── .env.example               # every env var with dummy values (the real .env is gitignored)
+├── .gitattributes             # LF line endings so scripts work on Windows, macOS and Linux
+├── .nvmrc                     # Node version for CI: 26
+├── .mcp.json                  # shared MCP servers (shadcn), committed
+├── .claude/settings.json      # shared Claude plugins + permission rules, committed
+├── .github/
+│   ├── workflows/ci.yml       # CI, see section 9
+│   └── pull_request_template.md
+├── backend/                   # FastAPI app with agent 1 (uv project)
+│   ├── app/                   # main.py, config, db, models/, schemas/, services/, policy.py,
+│   │                          # api/ (REST), agents/ (ADK agent 1 + tools), mcp/ (FastMCP + MCP App UIs)
+│   ├── alembic/               # database migrations
+│   └── tests/
+├── agent2/                    # agent 2: its own FastAPI service, an A2A server (uv project, own Dockerfile)
+├── frontend/                  # React + Vite + TS + Tailwind + shadcn/ui
+│   └── src/mocks/             # the ONLY place temporary mock data may live (10.2)
+└── docs/
+    ├── TEAM_PLAN.md           # this document
+    ├── decisions.md           # dated log: what we decided, why, who
+    └── roadmap.md             # milestones, proposals, what's done
+```
+
+The `backend/app/` layout is a suggestion; scaffolding may adjust it. `agent2/` is created once the idea defines agent 2's role.
+
+**Is docs/ worth it?** Yes, if it stays at three files. It keeps agents in bounds and spares the team from re-explaining decisions. Proposals go in `roadmap.md`, not in separate files. Day-to-day tasks go in GitHub Issues: five people editing one task file in every PR would cause merge conflicts all day.
+
+**Can Claude use this doc, or is it too much text?** Use it, but don't load it everywhere:
+
+- `CLAUDE.md` loads in **every** session, so keep it short: rules and pointers only.
+- `docs/*` is read **on demand**, when the agent needs it or when you write `@docs/TEAM_PLAN.md` in your message. This plan is around ten thousand tokens, a small share of the context window.
+- The real risk is a stale doc, not a long one. When a change makes a doc wrong, fix the doc in the same PR.
+
+## 5. Setup and commands
+
+**Windows: run every command in Git Bash** (installed with Git), not PowerShell or cmd. The only exceptions are the install lines marked PowerShell in 5.1. Why: then every command in this doc is the same on Windows, macOS and Ubuntu.
+
+**Know what a command does before you run it,** and don't approve an agent running one you wouldn't run yourself. Why: agents make confident mistakes, and some commands (`docker compose down -v`, `git push --force`) can't be undone.
+
+### 5.1 Install (once per laptop, everyone)
+
+| Tool | Windows (PowerShell) | macOS | Ubuntu |
+| --- | --- | --- | --- |
+| Git (+ Git Bash) | `winget install Git.Git` | `xcode-select --install` | `sudo apt install git` |
+| uv (installs Python too) | `winget install astral-sh.uv` | `brew install uv` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| Node.js 26 (24 OK) | `winget install OpenJS.NodeJS.LTS` | nvm (below) | nvm (below) |
+| Docker | `winget install Docker.DockerDesktop` | Docker Desktop from docker.com | Docker Engine + compose plugin (docs.docker.com/engine/install/ubuntu) |
+| GitHub CLI | `winget install GitHub.cli` | `brew install gh` (Homebrew: brew.sh) | see cli.github.com |
+| Claude Code | `irm https://claude.ai/install.ps1 \| iex` | install script (below) | install script (below) |
+| Editors | VS Code (both), or PyCharm for the backend | same | same |
+
+Then, everyone (in Git Bash or a terminal): `uv python install 3.14`. If you installed JDK 25 for the old plan, it's no longer needed.
+
+macOS and Ubuntu:
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash   # Claude Code
+# nvm (Node version manager): copy the one-line install command from github.com/nvm-sh/nvm, open a new terminal, then:
+nvm install 26
+```
+
+**Windows notes:**
+
+- **Virtualization:** Docker Desktop needs virtualization turned on in the BIOS, plus WSL2. The installer sets up WSL2 and may ask for a restart. **Check now:** Task Manager → Performance → CPU → "Virtualization: Enabled". Why: it's the most common blocker, and fixing it means rebooting into the BIOS.
+- **Make Git Bash your terminal** in VS Code and PyCharm (Settings → Terminal → shell path `C:\Program Files\Git\bin\bash.exe`), or open "Git Bash" from the Start menu.
+- **If `uv` isn't found after installing,** close and reopen the terminal so it picks up the new PATH.
+
+**Ubuntu note:** run `sudo usermod -aG docker $USER`, then log out and back in. Why: Docker then works without `sudo`, which Claude and the scripts expect.
+
+**Check (everyone, in Git Bash or a terminal):**
+
+```bash
+git --version && uv --version && uv run --python 3.14 python --version && node -v && docker compose version && gh --version && claude --version
+gh auth login     # once: connects the GitHub CLI to your account
+```
+
+You should see Python 3.14.x and Node v26.x (or v24.x).
+
+### 5.2 Scaffolding (once, by the DevOps owner)
+
+Check each library's current version on PyPI and npm while doing this; the lock files then pin them.
+
+- **Backend:** `uv init --app --python 3.14 backend`, then in `backend/`:
+    - `uv add "fastapi[standard]" "google-adk[a2a]" ag-ui-adk "sqlalchemy[asyncio]" asyncpg alembic pydantic-settings fastmcp "pwdlib[argon2]" itsdangerous`
+    - `uv add --dev pytest pytest-asyncio ruff pyright`
+    - `uv run alembic init -t async alembic` (the async migration template)
+    - In `pyproject.toml`: ruff rules including `ASYNC`, pyright in standard mode, pytest with `asyncio_mode = "auto"`.
+    - If a dependency has no Python 3.14 build yet, use 3.13 for the whole project.
+- **Agent 2:** the same steps in `agent2/` once its role is known, without the MCP and login packages.
+- **Frontend:** `npm create vite@latest frontend -- --template react-ts`, then follow ui.shadcn.com/docs/installation/vite. It installs Tailwind 4, sets the `@/` import alias and runs `npx shadcn@latest init`. Add `react-router`, `@ag-ui/client` and `@a2ui/react`, plus Vitest + React Testing Library, and set `"test": "vitest run"` in `package.json`.
+- **Vite proxy:** in `frontend/vite.config.ts`, proxy `/api` to `http://localhost:8000`, the AG-UI stream included. Why: the browser never hits CORS errors during development.
+- **Shared files:** `compose.yaml` (a `db` service with `postgres:18`, plus `app` and `agent2` under the `full` profile), the root `Dockerfile` (build the frontend, then a Python image that serves it), `agent2/Dockerfile`, `.env.example`, `ci.yml` and the PR template. Gotcha: the `postgres:18` image expects its volume at `/var/lib/postgresql`, not `/var/lib/postgresql/data` as in older guides.
+- **First deploy:** deploy the hello-world app to the free host (3.4) and turn on auto-deploy from `main`.
+- **shadcn MCP:** set it up with `npx shadcn@latest mcp init --client claude` and commit the `.mcp.json` it creates. Check that Claude, started from the repo root, lists it under `/mcp`.
+
+### 5.3 Backend (from `backend/`; the same in `agent2/`, on port 8001)
+
+| Command | What it does |
+| --- | --- |
+| `uv sync` | Installs the exact versions from `uv.lock`, and the right Python. Run it after every pull |
+| `uv add <pkg>` / `uv add --dev <pkg>` | Adds a dependency. It changes `pyproject.toml` and `uv.lock`, so mention it in the PR |
+| `uv run fastapi dev app/main.py` | Starts the API with hot reload on http://localhost:8000 (API docs at /docs) |
+| `uv run pytest` | Runs the tests (the database must be up: `docker compose up -d db`) |
+| `uv run ruff check .` / `uv run ruff format .` | Lint / format the code |
+| `uv run pyright` | Type check |
+| `uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest` | The full check CI runs. Run it before every PR, so CI doesn't fail on something you could have caught |
+| `uv run alembic revision --autogenerate -m "add orders"` | Creates a migration from model changes. Read the generated file before committing it |
+| `uv run alembic upgrade head` | Applies all migrations to your local database |
+
+### 5.4 Frontend (from `frontend/`)
+
+| Command | What it does |
+| --- | --- |
+| `npm ci` | Installs the exact versions from `package-lock.json`. Run it after every pull. Why: everyone gets the same versions, so no "works on my machine" |
+| `npm install <pkg>` | Adds a dependency. It changes `package.json` and the lock file, so mention it in the PR |
+| `npx shadcn@latest add <component>` | Adds a shadcn/ui component to `src/components/ui/` |
+| `npm run dev` | Dev server with hot reload on http://localhost:5173 |
+| `npm run lint` | ESLint: catches bugs and style problems |
+| `npm test` | Runs the Vitest tests once (the same as CI) |
+| `npx vitest` | Watch mode: reruns tests as you edit |
+| `npm run build` | Type check (`tsc -b`) plus the production bundle in `dist/`. Run it before every PR |
+| `npm run preview` | Serves the built `dist/` to check the production build |
+
+### 5.5 Database and Docker (from the repo root)
+
+| Command | What it does |
+| --- | --- |
+| `docker compose up -d db` | Starts only the database, in the background |
+| `docker compose ps` | Shows running containers and their health |
+| `docker compose logs -f db` | Follows the database logs (Ctrl+C to stop following) |
+| `docker compose exec db psql -U app -d app` | Opens a SQL shell in the database |
+| `docker compose stop` | Stops the containers. Data is kept |
+| `docker compose down` | Removes the containers. Data is kept in the volume |
+| `docker compose down -v` | **Deletes the database data.** Only when you want a clean database |
+| `docker compose --profile full up -d --build` | Builds and runs db + app + agent2, the same as the demo |
+| `docker compose --profile full up -d --build app` | Backup: runs only the app in Docker (works the same for `agent2`) |
+| `docker compose --profile full build` | Builds the images only (what CI checks) |
+
+### 5.6 Git, every task (from the repo root)
+
+| Command | What it does |
+| --- | --- |
+| `git switch main && git pull` | Gets the latest main before you branch, so you start from current code and get fewer conflicts |
+| `git switch -c feature/<name>` | Creates your branch (naming in section 8) |
+| `git status` / `git diff` | Shows what changed. Read it before every commit |
+| `git add <files>` or `git add -p` | Stages only what you mean to commit (`-p` asks hunk by hunk) |
+| `git commit -m "feat: add approval endpoint"` | Commits with a clear message |
+| `git fetch && git merge origin/main` | Brings the latest main into your branch. Merge, don't rebase: rebasing needs a force push, which can wipe work |
+| `git push -u origin feature/<name>` | First push of the branch; after that, plain `git push` |
+| `gh pr create --base main --fill` | Opens the PR (then fill in the template) |
+| `gh pr checks` | Shows the CI status of your PR |
+
+## 6. Claude Code team setup
+
+The repo ships a committed `.claude/settings.json` (team plugins) and `.mcp.json` (shared MCP servers). When you open the repo in Claude Code and trust the folder, it offers to install and enable them. Why: every teammate's agent has the same tools and rules, so it behaves the same way, and the reviewer knows what produced the code.
+
+### 6.1 Install
+
+Install Claude Code itself as in 5.1, then:
+
+```bash
+npm install -g typescript-language-server typescript pyright  # needed by the typescript-lsp and pyright-lsp plugins
+cd <repo> && claude                                            # trust the folder, accept the plugin and MCP prompts
+```
+
+If the plugin prompt doesn't appear, install them by hand (this works in Git Bash on Windows too):
+
+```bash
+claude plugin marketplace add anthropics/claude-plugins-official
+for p in pr-review-toolkit code-review code-simplifier frontend-design skill-creator \
+         feature-dev commit-commands security-guidance claude-md-management hookify typescript-lsp pyright-lsp; do
+  claude plugin install "$p@claude-plugins-official"
+done
+```
+
+### 6.2 Team plugins
+
+All of these come from the official `anthropics/claude-plugins-official` marketplace. Each plugin adds some tokens to every session; `claude plugin details <name>` shows how many.
+
+| Plugin | What it gives you | Use it when |
+| --- | --- | --- |
+| feature-dev | `/feature-dev`: explore the code, design, build, review | Starting any new feature |
+| frontend-design | Helps Claude make UI that doesn't look AI-generated. It's a helper, not the designer: references still come from you (7.3) | Any frontend page or component |
+| commit-commands | `/commit`, `/commit-push-pr` | Committing and opening PRs |
+| pr-review-toolkit | `/pr-review-toolkit:review-pr`: agents check tests, error handling, types and comments | Before you open a PR |
+| code-review | Multi-agent PR review that filters out low-confidence findings | Vlad, when reviewing a PR |
+| code-simplifier | Cleans up recently changed code without changing behavior | Once a feature works, before the PR |
+| security-guidance | Warns on risky edits (injection, leaked secrets) | Always on, because the repo is public |
+| claude-md-management | Keeps `CLAUDE.md` accurate (`/revise-claude-md`) | End of a session that taught us something |
+| hookify | Turns "never do X" into an enforced hook | When an agent repeats a mistake |
+| skill-creator | Builds project skills in `.claude/skills/` | Repeated recipes (e.g. "add an agent tool") |
+| typescript-lsp | Type errors and go-to-definition for Claude in `frontend/` | Always on (needs the npm install above) |
+| pyright-lsp | The same for Python in `backend/` and `agent2/` | Always on (needs the npm install above) |
+
+Built into Claude Code, no plugin needed: plan mode (Shift+Tab), `/code-review`, `/security-review`.
+
+### 6.3 Shared config committed to the repo
+
+- `CLAUDE.md`: project rules every agent follows, in every session. It grows as we learn (7.2).
+- `.claude/settings.json`: plugins, plus deny rules that block reading `.env` files and force-pushing, and an "ask" rule so `docker compose down -v` always needs your OK. These rules are a seatbelt; the real guard is branch protection (8.3).
+- `.mcp.json`: the shadcn MCP server, so Claude adds shadcn components the right way. A docs MCP server for the agent libraries (3.3) is optional; the team agrees before adding one.
+- `.claude/skills/` and `.claude/agents/`: shared project skills and subagents. TBD, added once we know what we repeat.
+- Personal preferences go in `.claude/settings.local.json`, which is gitignored.
+
+### 6.4 21st MCP (optional, personal)
+
+An optional extra for frontend polish, not a main source (7.3). It lets Claude search 21st.dev for ready-made React + Tailwind components and add them to the code.
+
+1. Get a free API key at 21st.dev/mcp.
+2. Run `npx @21st-dev/cli@latest init --client claude` and paste the key when asked. (Alternative: `claude plugin marketplace add 21st-dev/magic-mcp`, then `/plugin install 21st`, with the key in the `API_KEY_21ST` environment variable.)
+3. In Claude, ask it to "search 21st for a pricing section", or paste a 21st.dev component link.
+
+Why personal, not committed: the key is tied to your account and the repo is public.
+
+## 7. Working with the agent
+
+There's no prompt template: describe the task to Claude in your own words. The guardrails live in `CLAUDE.md` (scope, shared files, secrets, real data), and the agent is told to ask when something is unclear. Why: a template gets skipped under hackathon pressure, while `CLAUDE.md` applies to every session automatically.
+
+### 7.1 Every task
+
+1. **Pick or create a GitHub Issue** and assign it to yourself. Why: everyone sees who is on what, and the PR closes it.
+2. **Branch from fresh main:** `git switch main && git pull`, then `git switch -c feature/<name>`.
+3. **Start `claude` in the repo root**, not inside `backend/`. Why: it then sees `CLAUDE.md` and `docs/`.
+4. **Say what should work at the end** and which area it touches. Claude asks clarifying questions before coding. Answer them; don't let it guess.
+5. **Use plan mode for anything more than a small fix** (Shift+Tab until it shows plan mode). A small fix is a typo, one style tweak, or a one-line bug in one file. Claude proposes a plan; you correct it and approve it. If you forget, Claude reminds you. Why: a wrong direction gets caught in one minute instead of after 300 lines of code.
+6. **Frontend work:** give references (7.3).
+7. **Before the PR:** run the checks (section 9) and read the whole diff yourself (`git diff main...`). Why: you're the author, not Claude, and Vlad reviews what you send.
+8. **One session per task:** start fresh (`/clear`) for the next task. Why: leftover context from another task makes the agent drift.
+
+### 7.2 Scope rules (also in CLAUDE.md)
+
+- **One task per branch.** A new idea goes into the Proposed section of `docs/roadmap.md`, not into this PR. Why: small PRs get reviewed fast and rarely conflict.
+- **Shared files need a heads-up** in the team chat and a mention in the PR. Claude asks you before touching them. The shared files: `pyproject.toml` + `uv.lock` (backend and agent2), `package.json` + its lock file, `compose.yaml`, the Dockerfiles, Alembic migrations, the app settings (`backend/app/config.py`, `.env.example`), the permission policy (`backend/app/policy.py`), `src/index.css` (the theme), `.github/`, `.claude/`, `.mcp.json`, and any API, AG-UI, A2A or MCP shape the other side depends on. Why: everyone depends on these, and a silent change breaks other people's work.
+- **Docs evolve with the project.** When your work adds or changes a feature, command, convention or gotcha, update the docs in the same PR, but only where needed.
+    - `docs/roadmap.md` and `docs/decisions.md`: update directly (add a proposal, move an item to Done, log a decision). Edit only your own lines to avoid conflicts.
+    - `CLAUDE.md` and `docs/TEAM_PLAN.md`: put the change in your plan first (what changes and why), keep `CLAUDE.md` short, and log rule changes in `docs/decisions.md`.
+
+  Why: docs that don't change with the app go stale and mislead every agent. Rule changes affect everyone's agent, so they get a plan and show up in review.
+- **No drive-by changes:** no renames, reformatting or refactors of files the task doesn't need. Why: unrelated changes hide in the diff and collide with teammates' work.
+- **Contracts first:** the sides agree on the shape before both start. REST: FastAPI's generated OpenAPI page at `/docs`. Agent tools and their permissions: `backend/app/policy.py`. AG-UI and A2UI message shapes: fixed by the spike (3.5), then changed only with a heads-up. Why: both sides can build in parallel, and the frontend's temporary mocks (10.2) match the real thing.
+- **No new dependency without saying so** in the PR. A big one (a framework, or a library for state, UI or auth) gets agreed first and logged in `docs/decisions.md`. Why: every dependency is code nobody on the team reviewed.
+
+### 7.3 Frontend: references, not vibes
+
+Without references, AI produces the same generic look: a centered hero, purple-to-blue gradients, glassy cards, emoji icons, "Unlock the power of AI". Judges have seen it a hundred times. The frontend-design plugin helps, but you are the designer.
+
+1. **Theme first, once.** The frontend lead picks the colors (primary + neutrals), a font pair, the corner radius, the spacing feel, and light/dark. They become shadcn theme variables in `frontend/src/index.css` (tweakcn.com generates them) and get logged in `docs/decisions.md`. Why: one source of style keeps pages consistent no matter who, or which agent, built them.
+2. **Give Claude references for every page or component:** screenshots of sites you like, a photo of a paper sketch, a drawing, a Figma frame, colors, fonts, patterns, or a component you saw somewhere. Paste or drag the image into the Claude chat, or give its file path. Say what to take from each (layout, spacing, colors, animation) and what to ignore. Why: your references are the main source of the design; the AI and its plugins only build it.
+3. **Plan mode:** Claude describes the layout and which components it will use before writing code.
+4. **Check the result in the browser yourself.** Screenshot what's wrong and send it back. Why: Claude can't see the rendered page unless you show it.
+5. **Build on shadcn/ui base components** instead of hand-making buttons, inputs and dialogs. Why: they're accessible, tested, and pick up the theme. Fancier pieces from component sites are optional polish, used only where they fit the theme.
+
+Where ideas and components come from. Your own references come first; the component sites are optional extras:
+
+| Source | Use it for |
+| --- | --- |
+| Your references: screenshots, sketches, Figma, sites you like | The main input for every page's layout and feel |
+| Mobbin, Dribbble, Land-book, Godly | Real product and landing-page screens to use as references |
+| mui.com | We don't install MUI, but its components and templates are a great reference for clean, dense UI: screenshot them and match the feel in our theme |
+| ui.shadcn.com (components + blocks) | Our base components and full-page sections; the shadcn MCP adds them |
+| tweakcn.com | Generates the shadcn theme variables |
+| 21st.dev (optional) | Extra polished React + Tailwind components; the 21st MCP (6.4) lets Claude search for and add them |
+| magicui.design, ui.aceternity.com (optional) | Animated components and eye-catching effects. One per page at most |
+
+Anti-slop check before a frontend PR:
+
+- [ ] Uses our theme variables, not default shadcn colors or random hex values
+- [ ] Icons from lucide-react, no emoji as icons
+- [ ] Real copy written for our app: no lorem ipsum, no "Unlock the power of AI"
+- [ ] At most one "wow" effect per page, and no gradients on everything
+- [ ] Loading, empty and error states designed, not only the happy path
+- [ ] Checked at phone width and laptop width
+- [ ] Agent-native, not a chat box: the agent's work shows up in the app's own screens, not only in a chat panel
+
+## 8. Git workflow
+
+Nobody pushes to `main`. Every change goes branch → PR → green CI → Vlad's review → squash merge. Why: `main` is what we demo, so it must always build and run.
+
+```mermaid
+flowchart LR
+    A[Branch from main] --> B[Commit + push]
+    B --> C[Open PR]
+    C --> D{CI green?}
+    D -- "no: fix on the same branch" --> B
+    D -- yes --> E{Vlad approves?}
+    E -- "changes requested" --> B
+    E -- yes --> F[Squash into main]
+```
+
+A red CI run or a change request sends the work back to the same branch and the same PR. After each merge, everyone runs `git merge origin/main` on their own branch.
+
+### 8.1 Branch names
+
+Use `<type>/<short-kebab-name>`, the standard GitHub-flow form. Git rejects branch names that start with a slash, so `/feature-name` won't work. Why prefixes: anyone can see what a branch is at a glance.
+
+| Prefix | For | Example |
+| --- | --- | --- |
+| `feature/` | New functionality | `feature/approval-inbox` |
+| `fix/` | Bug fixes | `fix/login-redirect` |
+| `docs/` | Docs only | `docs/api-contract` |
+| `chore/` | Config, dependencies, CI, Docker | `chore/ci-docker-build` |
+
+### 8.2 PR rules
+
+- **One task per PR, aim for under ~400 changed lines.** Why: small PRs get reviewed in minutes and rarely conflict.
+- **Title in commit style** (`feat: add approval endpoint`), the template filled in, and `Closes #<issue>`. Why: the history stays readable and issues close themselves.
+- **Merge `origin/main` into your branch** before asking for review, and fix conflicts locally. Why: Vlad reviews what will actually land, and CI tests it.
+- **Vlad reviews and merges every PR.** AI review (`/code-review`, `/pr-review-toolkit:review-pr`) is welcome, but a human reads the diff. Vlad's own PRs get approved by any teammate. Why: one person with the whole picture keeps the code consistent and spots overlapping work, and AI review misses intent.
+- **Squash merge only;** the branch is deleted automatically. Why: one commit per feature on `main`, easy to revert if it breaks the demo.
+- **Conflicts:** the PR merged second resolves them, together with the author of the other change. Why: together they know both changes.
+
+### 8.3 GitHub settings (Vlad, once)
+
+Why: rules GitHub enforces can't be forgotten under pressure, while agent deny rules are only a seatbelt.
+
+- **Ruleset on `main`:** require a PR, 1 approval and the `backend` + `frontend` status checks (plus `agent2` once it exists); block force pushes and deletion; no bypass list.
+- **Merge options:** squash merge only; automatically delete head branches.
+- **Security (free on public repos):** secret scanning with push protection, Dependabot alerts, CodeQL default setup.
+- Add Mara, Ionela, Seceac and Stefan as collaborators with write access.
+
+## 9. Testing and CI
+
+Every PR to `main` runs these jobs. `main` only accepts a PR when `backend` and `frontend` (and `agent2`, once it exists) pass. Run the same commands locally first. Why: CI is the safety net, not the first check, and a local run is faster than waiting for CI.
+
+| Job | Runs | Catches |
+| --- | --- | --- |
+| backend | `uv sync --locked` → `ruff check` → `ruff format --check` → `pyright` → `pytest`, with a Postgres service | Lint and format errors, type errors, failing tests |
+| agent2 | The same, in `agent2/` (once it exists) | The same |
+| frontend | `npm ci` → `npm run lint` → `npm test` → `npm run build` | Lint errors, type errors, failing tests, a broken bundle |
+| docker | `docker compose --profile full build` (once the Dockerfiles exist) | A broken demo build, found before demo day |
+
+Left out on purpose: real AI API calls (they're faked, 3.2), and browser end-to-end tests. One Playwright smoke test is TBD if we have time.
+
+**Never skip, disable or weaken a test to make CI green.** Fix the code, or say what's broken. Why: a red test is information, and silencing it hides the bug until the demo.
+
+### 9.1 Test conventions
+
+- **Backend and agent 2:** pytest + pytest-asyncio.
+    - Endpoints: FastAPI's test client (httpx).
+    - Services: tested directly, against a real Postgres (local Docker or the CI service); each test runs in a transaction that is rolled back.
+    - Agents: run on a scripted fake model (a small stand-in for ADK's model class that returns planned replies and tool calls), never the real API.
+    - Permissions: one test per capability-table row and actor (allowed, needs approval, user only, denied).
+- **Frontend:** Vitest + React Testing Library + jsdom. Test what the user sees, not internals, and mock the API calls in tests. Why: tests then survive refactors and break only when behavior breaks.
+- **Every feature PR** adds tests for its main path. **Every bug fix** adds a test that fails without the fix. Why: the bug can't come back silently.
+- **Fakes and mocks are fine inside tests.** That's what tests are for. App code follows 10.2.
+- **Manual demo check:** after every prompt or model change, run the three rehearsed demo goals against the real model. Not in CI: it uses quota. Why: agents are unpredictable, and this is how we know the demo still works.
+
+### 9.2 Workflow file: `.github/workflows/ci.yml`
+
+Created during scaffolding (it fails until `backend/` and `frontend/` exist). Check the action versions when you add it.
+
+```yaml
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U app"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://app:app@localhost:5432/app_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --locked            # exact versions from uv.lock, Python from .python-version
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pyright
+      - run: uv run pytest
+
+  # agent2: add once agent2/ exists: a copy of the backend job with working-directory: agent2
+  # (drop the Postgres service if agent 2 has no database).
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test                   # vitest run
+      - run: npm run build              # tsc -b (type check) + vite build
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose --profile full build
+```
+
+## 10. Rules
+
+Each rule exists because breaking it costs the team time or the demo. Secrets and real data are the two with no exceptions.
+
+### 10.1 Secrets
+
+- **Never commit keys, passwords or tokens.** Real values go in `.env` (gitignored); `.env.example` lists every variable with dummy values. Why: the repo is public, and bots scan GitHub for keys within minutes.
+- **If push protection blocks a push** because it found a secret, remove the secret. Don't bypass the block.
+- **If a key leaks anyway, revoke it first**, then clean up. Why: the git history is public, so deleting the file isn't enough.
+- **Never paste keys** into a chat with Claude, an issue or a PR. Why: chats and issues get copied and shared.
+
+### 10.2 Real data only
+
+The running app shows only what the real backend returns. If an endpoint fails or returns the wrong thing, the UI shows the real error or empty state, and the bug gets fixed or reported. No hardcoded results, no silent fallback to sample data, no `except` that returns dummy values. The same goes for agents: if Claude can't make something work, it must say so, not fake success. Our app's agents follow it too: a failed tool returns its error to the model and the UI, and the agent never reports a success it didn't have. Why: fake data makes a broken feature look finished, and we'd find out during the demo, in front of the judges.
+
+**One exception: mocks for endpoints that don't exist yet.**
+
+- They live only in `frontend/src/mocks/`.
+- Each one is marked `// MOCK: remove when GET /api/<path> exists (#<issue>)`.
+- They follow the agreed API contract (7.2).
+- They're named in the PR description.
+- The PR that connects the real endpoint deletes the mock.
+
+Why: the frontend can work in parallel without mocks lingering or hiding a broken backend.
+
+- **Tests** may use fakes (9.1).
+- **Demo seed data** in the database is allowed if the team agrees. It's real data, served through real endpoints.
+
+### 10.3 Dependencies and code
+
+- **Commit the lock files** (`package-lock.json`, `uv.lock`). Why: everyone and CI get identical versions.
+- **Name every new dependency in the PR description;** big ones get agreed first and logged in `docs/decisions.md`. Why: each one is unreviewed code that we now own.
+- **Remove dead code, debug prints and commented-out blocks** before the PR. Why: they confuse the next person and the next agent.
+
+### 10.4 Definition of done
+
+- [ ] It works when you run it and click through it, not only in tests
+- [ ] Tests added or updated; the backend check (5.3) and/or `npm run lint && npm test && npm run build` pass locally
+- [ ] Real data only: no mock left for an endpoint that now exists, no faked results
+- [ ] You read the whole diff: no secrets, no unrelated changes, no leftovers
+- [ ] Frontend: the anti-slop check (7.3) passes
+- [ ] Docs updated if behavior, commands or decisions changed
+- [ ] PR opened with the template and `Closes #<issue>`, CI green, Vlad approved
+
+## 11. Open questions
+
+Decide these in the first hour, then log each answer in `docs/decisions.md`.
+
+- [ ] Project idea in one sentence, plus the before/after with a number (section 1)
+- [ ] Agent 1's job, agent 2's job and who it represents, and which actions need approval
+- [ ] A first capability table: actors × capabilities (3.3)
+- [ ] Build time, submission deadline and demo slot
+- [ ] Owner for each area, plus the pitch lead (section 2)
+- [ ] Spike owner; run the spike (3.5), then lock the stack or switch to LangGraph
+- [ ] Model: which Gemini model, a key per developer, one demo key; check the free limits and EU use
+- [ ] Hosting: pick the host (3.4), deploy hello-world, check student credits
+- [ ] MCP Apps demo host: Claude, Goose, VS Code or MCPJam
+- [ ] UI theme: colors, fonts, radius, light/dark, plus 3 to 5 reference sites (frontend lead, 7.3)
+- [ ] Vlad: create the repo, apply the 8.3 settings, add collaborators
+- [ ] DevOps owner: scaffolding (5.2)
+- [ ] Everyone: install uv and Python 3.14 (5.1), the check command passes, Claude plugins installed including pyright-lsp (6.1), and optionally a 21st.dev API key (6.4)
+- [ ] Project skills or subagents worth sharing in `.claude/`

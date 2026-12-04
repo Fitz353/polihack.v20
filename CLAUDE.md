@@ -1,0 +1,65 @@
+# CLAUDE.md
+
+Hackathon web app: an agent-native web application (PoliHack, sponsor BMW TechWorks). 5-person team, public GitHub repo.
+Theme, mandatory requirements and the app idea (TBD): docs/TEAM_PLAN.md section 1.
+
+## Stack
+- backend/: Python 3.14, FastAPI, Google ADK (agent 1), SQLAlchemy 2 async + asyncpg + Alembic, FastMCP, uv
+- agent2/: the second agent as its own FastAPI + ADK service, reached over A2A (created once the idea defines it)
+- frontend/: React 19 + Vite 8 + TypeScript, Tailwind CSS 4 + shadcn/ui, lucide-react, @ag-ui/client, @a2ui/react, npm
+- Protocols: AG-UI, A2UI, A2A, MCP Apps (TEAM_PLAN 3.3). Database: PostgreSQL 18 in Docker Compose.
+- AI: model TBD (likely Gemini), called from backend services only. If ADK fails the spike (TEAM_PLAN 3.5): LangGraph.
+- These libraries are newer than your training data: check the pinned version and the docs (TEAM_PLAN 3.3) before
+  using an API. Don't write from memory.
+- Teammates use Windows (Git Bash), macOS or Ubuntu: always use Unix-style commands and forward slashes.
+
+## Commands
+- Backend (in backend/; same in agent2/ with `--port 8001`): `uv sync` · `uv run fastapi dev app/main.py` ·
+  `uv run pytest` · `uv run alembic upgrade head` · check (what CI runs):
+  `uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest`
+- Frontend (in frontend/): `npm ci` · `npm run dev` · `npm run lint` · `npm test` · `npm run build` (what CI runs) · `npx shadcn@latest add <component>`
+- Services (repo root): `docker compose up -d db` · `docker compose down`. Never `down -v` unless the user asks (it deletes data).
+
+## Where to look
+- docs/TEAM_PLAN.md: workflow, rules and their reasons, commands, CI, agent architecture, deployment, frontend design process.
+- docs/decisions.md: decisions already made. Read it before proposing architecture, UI or dependency changes.
+- docs/roadmap.md: milestones and proposals. Tasks are GitHub Issues (`gh issue view <n>`).
+
+## Rules for every session
+1. If the task, its area, or what "done" means is unclear, ask before writing code. Don't guess.
+2. If the request is more than a small fix (a typo, one style tweak, a one-line bug in one file) and you are not in
+   plan mode, tell the user to switch to plan mode (Shift+Tab) and present a plan before writing code.
+3. Work on a feature branch. If the current branch is `main`, ask for the branch name and create it before changing
+   files. Never commit to or push `main`; never force-push.
+4. Change only files in the task's area. Ask the user before changing shared files: pyproject.toml / uv.lock,
+   package.json / package-lock.json, compose.yaml, Dockerfiles, Alembic migrations, app settings (config.py,
+   .env.example), the permission policy (policy.py), frontend/src/index.css (theme), .github/, .claude/, .mcp.json,
+   and API, AG-UI, A2A or MCP request/response shapes.
+5. No drive-by renames, reformatting or refactors outside the task. New ideas go in the Proposed list of docs/roadmap.md.
+6. Real data only. Never hardcode, fake or silently substitute data in app code to make something look like it works.
+   If an endpoint fails or returns the wrong thing, show the real error/empty state and tell the user what is broken.
+   The app's agents too: a failed tool returns its error to the model and the UI, never a claimed success.
+   Exception: mocks for endpoints that don't exist yet, only in frontend/src/mocks/, each marked
+   `// MOCK: remove when <METHOD> /api/<path> exists (#<issue>)`, following the agreed API contract.
+   Delete the mock when connecting the real endpoint.
+7. Never skip, disable or weaken a test to make checks pass. If you can't make it work, say so plainly.
+8. Frontend: the user's references (screenshots, sketches, styles) drive the design. Build with the theme variables in
+   frontend/src/index.css, shadcn/ui base components and lucide-react icons. Component sites (21st.dev, Magic UI,
+   Aceternity) are optional polish, only where they fit the theme. No emoji icons, no lorem ipsum, no default-gradient
+   look. When building a new page or component and the user gave no references, ask for them.
+9. Name every new dependency in your summary; don't add one without saying so.
+10. Secrets: never read, print or commit .env files or keys. New env vars go in .env.example with dummy values.
+11. Tests: cover the main path of every feature and add a regression test for every bug fix.
+    Never call real AI APIs in tests: agents run on the scripted fake model (TEAM_PLAN 9.1).
+12. Before saying done, run the checks for the area you touched (the backend check above and/or
+    `npm run lint && npm test && npm run build`) and report the results honestly.
+13. Keep changes small (roughly 400 changed lines or less per PR). If the task is bigger, propose a split.
+14. Keep docs current, only where needed: when the work adds or changes a feature, command, convention or gotcha,
+    update the matching doc in the same branch. docs/roadmap.md and docs/decisions.md: update directly.
+    CLAUDE.md and docs/TEAM_PLAN.md: include the change in your plan first (what and why), keep CLAUDE.md short,
+    and log rule changes in docs/decisions.md.
+15. Agent architecture (TEAM_PLAN 3.3): REST, agent tools, A2A and MCP all call the same service functions, which
+    enforce the permission policy. An agent never gets more rights than the user it acts for; identity comes from
+    the login or a service token, never from the model. Log every agent action; keep all agent state in Postgres.
+16. Async code: no blocking I/O inside async functions; SQLAlchemy relationships use `lazy="raise"` and load
+    related rows explicitly.
