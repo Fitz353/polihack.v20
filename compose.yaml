@@ -1,0 +1,54 @@
+# Local dev: `docker compose up -d db` (the apps run natively, TEAM_PLAN 3.1).
+# Demo, CI and backup: `docker compose --profile full up -d --build`.
+# Never `docker compose down -v` unless you mean to delete the database.
+
+# Fixed project name: containers and the volume are "notarly-…" whatever the folder is called.
+name: notarly
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      # Local-only dev database, bound to this machine. Not a secret.
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # postgres:18 expects its volume here, not at /var/lib/postgresql/data.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    profiles: [full]
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://app:app@db:5432/app
+      AGENT2_URL: http://agent2:8001
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  agent2:
+    profiles: [full]
+    build: ./agent2
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BACKEND_URL: http://app:8000
+    ports:
+      - "127.0.0.1:8001:8001"
+
+volumes:
+  db-data:

@@ -5,6 +5,7 @@ Format: date · decision · why · who
 
 | Date | Decision | Why | Who |
 | --- | --- | --- | --- |
+| 2026-12-05 | Scaffold: Python 3.14 kept (every dependency installs on it); both services read the repo-root `.env`; compose project name fixed to `notarly`; CI action versions checkout v7, setup-uv v10, setup-node v7; TEAM_PLAN 9.2 points to `ci.yml` instead of copying it | No 3.13 fallback needed; one `.env` for both services; a folder-named project reused an old volume from another project; a copied workflow goes stale | Vlad |
 | 2026-12-05 | Team split: three coders (Vlad: setup + agent core + agent 2/A2A; Seceac: domain + data; Stefan: frontend); Mara and Ionela own pitch, demo documents, contract template, references, translations and testing. Vlad does Phase 0 alone (scaffold, spike, contracts as code) before parallel work starts; phases in `roadmap.md` | One person sets the foundation so three parallel streams don't conflict; Vlad takes the riskiest part | Team |
 | 2026-12-05 | The app is NOTARLY: AI agents prepare a notary's case files for an apartment sale; spec in new `docs/product.md` (a 4th docs file). The original Romanian spec `NOTARLY_AI_SPECIFICATII.md` is gitignored (superseded) | A real, repetitive workflow with a clear before/after; the spec is long and agents need it in one place | Team |
 | 2026-12-05 | Pitch framing: one notary handles more cases with a better workflow, not "replaces staff" | Same message, but notaries and judges take it better | Team |

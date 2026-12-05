@@ -1,0 +1,38 @@
+[project]
+name = "notarly-agent2"
+version = "0.1.0"
+description = "NOTARLY client assistant (agent 2): FastAPI + ADK, reached over A2A"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.165.2",
+    "google-adk[a2a]>=2.16.0",
+    "pydantic-settings>=2.16.4",
+]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+# ASYNC: fails the build on blocking calls inside async functions.
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC"]
+
+[tool.pyright]
+typeCheckingMode = "standard"
+pythonVersion = "3.14"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
