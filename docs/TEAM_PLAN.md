@@ -38,7 +38,7 @@ Mandatory requirements, and where this plan covers them:
 | MVP: 3 to 5 features we must demo | TBD |
 | Nice-to-have (only if MVP is done) | TBD |
 | Build time, submission deadline, demo slot | TBD |
-| Where the demo runs | A live deployed URL on free tiers (3.4); backup: a recorded video |
+| Where the demo runs | Locally, from one rehearsed laptop (3.4); backup: a recorded video |
 
 ## 2. Team and ownership
 
@@ -58,7 +58,7 @@ Areas to cover:
 - **Agent 2 + A2A:** the second agent as its own service, its agent card, and the A2A link from agent 1.
 - **Domain + data:** the database schema, Alembic migrations, seed data, REST endpoints, login and roles.
 - **Frontend:** pages and the theme, the AG-UI client, the A2UI renderer, the approval inbox, the activity log and the capability page.
-- **MCP Apps + DevOps:** the MCP server and its UIs, Docker, CI, deploys, and the MCP host for the demo.
+- **MCP Apps + DevOps:** the MCP server and its UIs, Docker, CI, the demo laptop setup (3.4), and the MCP host for the demo.
 - **Pitch and demo:** slides, a 2 to 3 minute script, a backup demo video and the submission text, plus the before/after number, the capability table and one sentence per protocol. This is real work: the owner starts on it halfway through, not in the last hour.
 
 ## 3. Tech stack and decisions
@@ -79,14 +79,14 @@ The stack was rechosen on 2026-12-04, after the theme was announced. Library ver
 | Node.js | 26 (LTS) in CI, pinned in `.nvmrc`; 24 also works locally | Decided |
 | Dev setup | Hybrid: tools installed, services in Docker (3.1) | Decided |
 | CI | GitHub Actions (free for public repos) | Decided |
-| Hosting | Free tiers only: the app and agent 2 as Docker web services, plus managed Postgres (3.4) | Decided; host picked during setup |
+| Hosting | None: the demo runs locally from one laptop (3.4) | Decided 2026-12-05 (replaced free-tier hosting) |
 
 - **Why Python, not Spring Boot:** the agent protocol libraries are Python- and TypeScript-first. In Python, approvals, AG-UI, A2A, A2UI and MCP Apps are built in or official; in Java they were community libraries or hand-written. No code existed yet, so switching was free, and AI writes most of our code anyway. What we gave up: the match with the sponsor's Java stack and Java's compiler. Type hints, Pydantic and pyright in CI cover part of the second.
 - **Why ADK:** two agents can cooperate first-class, and ADK does A2A both ways (it exposes an agent and calls a remote one). Gemini is its native model, and approvals work over AG-UI through resumable runs. Pydantic AI was the runner-up: simpler, but with no documented way to call a remote A2A agent.
 - **Why LangGraph is the fallback:** it saves paused approvals in Postgres by design and has mature AG-UI support. It lost because its A2A support mostly comes through LangChain's hosted server, and AI writes outdated LangChain code often.
 - **Why async SQLAlchemy:** ADK is async and its Postgres session store uses asyncpg, so sync database calls would block the server. Guards: relationships use `lazy="raise"`, and ruff's `ASYNC` rules fail the build on blocking calls in async code.
 - **Why Vite, not Next.js:** a logged-in agent app gains nothing from server rendering, and Next.js would be a second server. FastAPI serves the Vite build itself: one URL, no CORS, and the AG-UI stream stays on the same origin.
-- **Why no CopilotKit:** its runtime is an extra Node service to host on free tiers, and its ready-made chat UI is the "chatbot added to an app" look the theme rules out.
+- **Why no CopilotKit** (rechecked 2026-12-05 after a mentor suggested it): CopilotKit's team made AG-UI, and `@ag-ui/client` is their package, so we already use their protocol directly. Their kit adds a Node runtime that only sits between our UI and the same AG-UI agent, and its ready-made chat UI is the "chatbot added to an app" look the theme rules out. A2A, MCP Apps and the permission policy are the same work either way.
 - **Why TypeScript:** type errors show up in CI instead of during the demo, and Claude writes better frontend code when it has types.
 - **Why Tailwind + shadcn/ui:** shadcn components are copied into our code, so we can change anything. Components from 21st.dev, shadcn blocks and Magic UI paste in directly.
 - **Why not MUI:** MUI was the alternative. It's faster for apps that are mostly forms and tables, but it can't be mixed with Tailwind-based components, and it looks like Google's Material design unless heavily themed. We use MUI as a visual reference only (7.3).
@@ -97,7 +97,7 @@ Everyone installs uv, Node, Git, Docker Desktop and Claude Code (5.1), whatever 
 
 | Part | While coding | Demo and CI |
 | --- | --- | --- |
-| Database | Docker | Docker (CI: a Postgres service); hosted Postgres for the live app |
+| Database | Docker | Docker (CI: a Postgres service) |
 | Backend (agent 1) | Your machine: `uv run fastapi dev app/main.py` (port 8000) | Docker |
 | Agent 2 | Your machine: the same command with `--port 8001` | Docker |
 | Frontend | Your machine: `npm run dev` (port 5173) | Built into the app's Docker image |
@@ -122,11 +122,11 @@ Everyone installs uv, Node, Git, Docker Desktop and Claude Code (5.1), whatever 
 ### 3.2 AI integration rules
 
 - **The AI is called only from our backend services** (the app and agent 2). Why: an API key in frontend code is visible to anyone who opens the browser's dev tools.
-- **Keys live in `.env`** (gitignored) and reach the app as environment variables; in the deployed app they live in the host's settings. Why: the repo is public.
+- **Keys live in `.env`** (gitignored) and reach the app as environment variables, on the demo laptop too. Why: the repo is public.
 - **Each developer uses their own model key; one key is kept for the live demo only.** Why: free tiers have daily limits, and five people testing agent loops on one key would run it out before the pitch.
 - **Tests and CI never call the real AI API.** Agents run on a fake model in tests (9.1). Why: real calls cost quota or money, need a secret the public repo can't expose, and make tests flaky.
 - **When an AI call fails, the user sees an error**, not an invented answer (10.2).
-- **Limits:** a maximum number of tool calls per agent run and of runs per user per hour; a spending limit if we ever use a paid key. Why: one loop bug on a public URL can burn the whole quota or budget.
+- **Limits:** a maximum number of tool calls per agent run and of runs per user per hour; a spending limit if we ever use a paid key. Why: one agent loop bug can burn the whole quota or budget.
 
 ### 3.3 Agents, protocols and permissions
 
@@ -136,7 +136,7 @@ Agent 1 works for the logged-in user inside our app. Agent 2 is a separate servi
 | --- | --- | --- | --- |
 | AG-UI | Streams agent 1's run to our React UI: messages, tool calls, state updates, approval requests | `ag-ui-adk` / `@ag-ui/client` | The user delegates a goal and watches the app's screens update live |
 | A2UI | UI the agent composes, rendered with our own components: approval cards, forms, summaries | A2UI JSON built in backend code (`a2ui-agent-sdk` if it helps) / `@a2ui/react` with a catalog mapped to shadcn | The agent asks with a form instead of a wall of text |
-| A2A | Agent 1 hands a sub-task to agent 2, a separate deployed service with its own agent card | ADK: `to_a2a` (agent 2) + `RemoteA2aAgent` (agent 1) | Agent 2's part of the work shows in the activity log |
+| A2A | Agent 1 hands a sub-task to agent 2, a separate service (its own process on port 8001) with its own agent card | ADK: `to_a2a` (agent 2) + `RemoteA2aAgent` (agent 1) | Agent 2's part of the work shows in the activity log |
 | MCP Apps | Our capabilities, with their UI, usable from an outside AI host | FastMCP (`ui://` resources) | The same task done from an outside host (Claude, Goose, VS Code or MCPJam), with our UI inside it |
 
 Architecture rules (also in `CLAUDE.md`):
@@ -145,7 +145,7 @@ Architecture rules (also in `CLAUDE.md`):
 2. **The permission policy lives in code** (`backend/app/policy.py`): for each actor and capability, it's allowed, needs approval, user only, or denied. The mandatory capability table is generated from it and shown on a page in the app. Why: the slide and the code can't disagree.
 3. **Every actor has a role:** each user role, agent 1 (acting for a user), agent 2 (a service identity) and outside agents coming in over MCP (limited rights; writes need approval). An agent never has more rights than the user it acts for. Identity comes from the login or a service token, never from the model.
 4. **Every agent action is logged** in an `agent_actions` table: actor, on whose behalf, tool, arguments, approval, result. Why: it's the audit trail and the best demo screen.
-5. **All state lives in Postgres:** ADK sessions (its database session store), pending approvals, runs. Why: free hosts sleep and restart, and anything held in memory vanishes.
+5. **All state lives in Postgres:** ADK sessions (its database session store), pending approvals, runs. Why: the server restarts (reloads while coding, a crash during the demo), and anything held in memory vanishes.
 6. **Real data:** a failed tool returns its error to the model and the UI; the agent never claims a success it didn't have (10.2).
 
 **These libraries are newer than the AI's training data.** Claude will often write outdated code for them: pin versions, and point it at the current docs before it uses an API.
@@ -155,37 +155,35 @@ Architecture rules (also in `CLAUDE.md`):
 - [A2UI](https://github.com/google/A2UI) · [A2A](https://a2a-protocol.org)
 - [MCP Apps](https://apps.extensions.modelcontextprotocol.io/api/) · [FastMCP apps](https://gofastmcp.com/apps/overview)
 
-### 3.4 Deployment (free tiers)
+### 3.4 Demo setup (local, no deployment)
 
-The judges see a live app, not only a video. We deploy a hello-world version during setup and auto-deploy every merge to `main`. Why: the last hours are the worst time to discover Docker, environment-variable or networking problems.
+We don't deploy: the organizers allow a local demo, so the judges see the app running on one of our laptops. Decided 2026-12-05 (`docs/decisions.md`).
 
 | Part | Where | Notes |
 | --- | --- | --- |
-| App (FastAPI + the React build) | A free Docker web service; default Render, alternatives Google Cloud Run (needs a card on file) or Koyeb | One image, one URL |
-| Agent 2 | A second free Docker web service | Its own URL and agent card |
-| Database | Neon or Supabase free Postgres | Also holds ADK sessions and pending approvals |
-| MCP Apps host | Claude, Goose, VS Code or MCPJam, picked on day one | Needs the app's public HTTPS URL |
+| Database | Docker on the demo laptop (`docker compose up -d db`) | Seeded the day before; holds ADK sessions and pending approvals |
+| App (FastAPI + the React build) | The demo laptop, port 8000 | Natively or with `docker compose --profile full up -d` |
+| Agent 2 | The demo laptop, port 8001 | Its own process and agent card, so A2A is a real call between two services |
+| MCP Apps host | Claude, Goose, VS Code or MCPJam on the same laptop, picked on day one | Connects to the local MCP server; a host that only accepts public HTTPS URLs needs a tunnel |
 
-Free-tier realities and what we do about them:
+What can still go wrong, and what we do about it:
 
-- **Services sleep** after about 15 minutes idle and take up to a minute to wake. Agent 1 wakes agent 2 when it starts, A2A calls get generous timeouts, and we open both URLs a few minutes before the pitch.
-- **Small instances** (around 512 MB RAM) and **wiped filesystems** on restart: the spike checks that the app fits, and all state lives in Postgres.
-- **A public URL means anyone can use the agent:** login is required, the limits from 3.2 are on, and keys sit in the host's settings.
+- **The model API is the only outside dependency.** Free tiers answer "429/503, high demand" in bursts. Agents retry a few times, then show the error (10.2). For the pitch, use the demo key with billing turned on: a few cents, higher limits, and Google doesn't use the data to improve its products.
+- **Venue Wi-Fi:** the agents need internet to reach the model. Keep a phone hotspot ready.
+- **One laptop:** rehearse the full demo on that laptop, with the same seeded data, the day before and again an hour before the pitch. A second laptop with the same setup is the fallback.
 - **Gemini's free tier** has daily limits per model (shown in AI Studio), and sources disagree on its use in the EU. Check both on day one.
-- **Credits:** if we're students, GitHub Student Developer Pack or Azure for Students credits may pay for always-on hosting at no cost to us. Worth checking.
 - The recorded backup video stays.
 
 ### 3.5 Day-one spike
 
-Before feature work, one owner (TBD) builds the smallest version of the hard part, time-boxed to 90 minutes: an ADK agent with one Postgres write tool that needs approval, streamed over AG-UI to a React approval card, deployed to the free host. It must prove:
+Before feature work, one owner (TBD) builds the smallest version of the hard part, time-boxed to 90 minutes: an ADK agent with one Postgres write tool that needs approval, streamed over AG-UI to a React approval card. It must prove:
 
 1. **Approval round trip:** the agent pauses, React shows a shadcn approval card, the user approves, the run resumes and the database row changes.
 2. **A paused approval survives a server restart.**
-3. **The app fits in free-tier RAM** and wakes in acceptable time.
-4. **Three rehearsed demo goals** run within the model's free limits.
-5. **Agent 1 calls agent 2 over A2A,** both deployed, including when agent 2 was asleep.
+3. **Three rehearsed demo goals** run within the model's limits.
+4. **Agent 1 calls agent 2 over A2A,** as two separate services (ports 8000 and 8001).
 
-Checks 1, 2 and 5 lock the stack. If ADK fails 1 or 2, we switch to LangGraph within the time box. If 3 or 4 fail, we change the setup (a bigger instance through credits, a different model), not the stack.
+Checks 1, 2 and 4 lock the stack. If ADK fails 1 or 2, we switch to LangGraph within the time box. If 3 fails, we change the model or turn on billing for the demo key, not the stack.
 
 ## 4. Repo structure and the docs/ folder
 
@@ -288,7 +286,6 @@ Check each library's current version on PyPI and npm while doing this; the lock 
 - **Frontend:** `npm create vite@latest frontend -- --template react-ts`, then follow ui.shadcn.com/docs/installation/vite. It installs Tailwind 4, sets the `@/` import alias and runs `npx shadcn@latest init`. Add `react-router`, `@ag-ui/client` and `@a2ui/react`, plus Vitest + React Testing Library, and set `"test": "vitest run"` in `package.json`.
 - **Vite proxy:** in `frontend/vite.config.ts`, proxy `/api` to `http://localhost:8000`, the AG-UI stream included. Why: the browser never hits CORS errors during development.
 - **Shared files:** `compose.yaml` (a `db` service with `postgres:18`, plus `app` and `agent2` under the `full` profile), the root `Dockerfile` (build the frontend, then a Python image that serves it), `agent2/Dockerfile`, `.env.example`, `ci.yml` and the PR template. Gotcha: the `postgres:18` image expects its volume at `/var/lib/postgresql`, not `/var/lib/postgresql/data` as in older guides.
-- **First deploy:** deploy the hello-world app to the free host (3.4) and turn on auto-deploy from `main`.
 - **shadcn MCP:** set it up with `npx shadcn@latest mcp init --client claude` and commit the `.mcp.json` it creates. Check that Claude, started from the repo root, lists it under `/mcp`.
 
 ### 5.3 Backend (from `backend/`; the same in `agent2/`, on port 8001)
@@ -675,7 +672,7 @@ Decide these in the first hour, then log each answer in `docs/decisions.md`.
 - [ ] Owner for each area, plus the pitch lead (section 2)
 - [ ] Spike owner; run the spike (3.5), then lock the stack or switch to LangGraph
 - [ ] Model: which Gemini model, a key per developer, one demo key; check the free limits and EU use
-- [ ] Hosting: pick the host (3.4), deploy hello-world, check student credits
+- [ ] Demo laptop (3.4): whose laptop, and the full stack runs on it
 - [ ] MCP Apps demo host: Claude, Goose, VS Code or MCPJam
 - [ ] UI theme: colors, fonts, radius, light/dark, plus 3 to 5 reference sites (frontend lead, 7.3)
 - [ ] Vlad: create the repo, apply the 8.3 settings, add collaborators

@@ -21,7 +21,7 @@ Theme, mandatory requirements and the app idea (TBD): docs/TEAM_PLAN.md section 
 - Services (repo root): `docker compose up -d db` · `docker compose down`. Never `down -v` unless the user asks (it deletes data).
 
 ## Where to look
-- docs/TEAM_PLAN.md: workflow, rules and their reasons, commands, CI, agent architecture, deployment, frontend design process.
+- docs/TEAM_PLAN.md: workflow, rules and their reasons, commands, CI, agent architecture, demo setup, frontend design process.
 - docs/decisions.md: decisions already made. Read it before proposing architecture, UI or dependency changes.
 - docs/roadmap.md: milestones and proposals. Tasks are GitHub Issues (`gh issue view <n>`).
 
