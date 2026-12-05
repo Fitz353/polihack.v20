@@ -68,10 +68,10 @@ The stack was rechosen on 2026-12-04, after the theme was announced. Library ver
 | Layer | Choice | Status |
 | --- | --- | --- |
 | Backend | Python 3.14 + FastAPI, managed with uv | Decided (replaced Spring Boot) |
-| Agent framework | Google ADK for agent 1 and agent 2; LangGraph as the fallback | Decided; the spike confirms (3.5) |
+| Agent framework | Google ADK for agent 1 and agent 2 | Confirmed by the spike, 2026-12-05 (3.5); LangGraph not needed |
 | Agent protocols | AG-UI, A2UI, A2A, MCP Apps (3.3) | Decided |
 | Database | PostgreSQL 18 in Docker; SQLAlchemy 2 (async) + asyncpg + Alembic | Decided |
-| AI model | Gemini (a Flash model for cost), keys from Google AI Studio; free tier, billing turned on if we hit limits; switchable through ADK | Decided 2026-12-05 |
+| AI model | `gemini-3.8-flash`, keys from Google AI Studio; free tier, billing turned on if we hit limits; switchable through ADK | Decided 2026-12-05; model picked by the spike |
 | Frontend | React 19 + Vite 8 + TypeScript, npm, react-router | Decided |
 | UI | Tailwind CSS 4 + shadcn/ui, lucide-react icons | Decided |
 | Agent UI | `@ag-ui/client` + `@a2ui/react`, rendered with our shadcn components; no CopilotKit | Decided |
@@ -124,7 +124,7 @@ Everyone installs uv, Node, Git, Docker Desktop and Claude Code (5.1), whatever 
 
 - **The AI is called only from our backend services** (the app and agent 2). Why: an API key in frontend code is visible to anyone who opens the browser's dev tools.
 - **Keys live in `.env`** (gitignored) and reach the app as environment variables, on the demo laptop too. Why: the repo is public.
-- **Each developer uses their own model key; one key is kept for the live demo only.** Why: free tiers have daily limits, and five people testing agent loops on one key would run it out before the pitch.
+- **Each developer uses their own model key; one key is kept for the live demo only.** Limits count per Google Cloud project, not per key, so each key comes from the person's own account. Why: free tiers have daily limits, and five people testing agent loops on one project would run it out before the pitch.
 - **Only agent work needs a key.** Frontend, endpoint and database work runs without one; agent features then show a clear "no model key" error, never a fake answer. The free tier costs nothing (it has daily limits); billing goes on only for the demo key, if at all. Why: nobody spends quota on work that doesn't need the model.
 - **Tests and CI never call the real AI API.** Agents run on a fake model in tests (9.1). Why: real calls cost quota or money, need a secret the public repo can't expose, and make tests flaky.
 - **When an AI call fails, the user sees an error**, not an invented answer (10.2).
@@ -625,7 +625,7 @@ Decide these in the first hour, then log each answer in `docs/decisions.md`.
 - [x] A first capability table: actors × capabilities (`docs/product.md` 2)
 - [ ] Build time, submission deadline and demo slot
 - [x] Owner for each area (section 2); pitch lead: Mara or Ionela, TBD
-- [ ] Spike (owner: Vlad, Phase 0): run it (3.5), then lock the stack or switch to LangGraph; check the exact Gemini Flash model and its free limits
+- [x] Spike (owner: Vlad, Phase 0): all four checks passed, stack locked, model `gemini-3.8-flash` (results in `decisions.md`). Free-tier limits aren't in Google's docs: each person reads theirs in the AI Studio dashboard
 - [x] Model: Gemini via Google AI Studio keys, free tier first (exact Flash model and EU use still to check)
 - [ ] Demo laptop (3.4): whose laptop, and the full stack runs on it
 - [x] MCP Apps demo host: our own app's agent chat
