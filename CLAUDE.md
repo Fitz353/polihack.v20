@@ -1,14 +1,16 @@
 # CLAUDE.md
 
 Hackathon web app: an agent-native web application (PoliHack, sponsor BMW TechWorks). 5-person team, public GitHub repo.
-Theme, mandatory requirements and the app idea (TBD): docs/TEAM_PLAN.md section 1.
+Theme and mandatory requirements: docs/TEAM_PLAN.md section 1. The app, NOTARLY (AI agents prepare a notary's
+case files): docs/product.md. Read it before building a feature.
 
 ## Stack
-- backend/: Python 3.14, FastAPI, Google ADK (agent 1), SQLAlchemy 2 async + asyncpg + Alembic, FastMCP, uv
-- agent2/: the second agent as its own FastAPI + ADK service, reached over A2A (created once the idea defines it)
-- frontend/: React 19 + Vite 8 + TypeScript, Tailwind CSS 4 + shadcn/ui, lucide-react, @ag-ui/client, @a2ui/react, npm
+- backend/: Python 3.14, FastAPI, Google ADK (agent 1, the office agent), SQLAlchemy 2 async + asyncpg + Alembic, FastMCP, uv
+- agent2/: agent 2, the client assistant (one per seller/buyer), its own FastAPI + ADK service, reached over A2A
+- frontend/: React 19 + Vite 8 + TypeScript, Tailwind CSS 4 + shadcn/ui, lucide-react, @ag-ui/client, @a2ui/react,
+  react-i18next (English UI + Romanian toggle: every UI string through `t()`), npm
 - Protocols: AG-UI, A2UI, A2A, MCP Apps (TEAM_PLAN 3.3). Database: PostgreSQL 18 in Docker Compose.
-- AI: model TBD (likely Gemini), called from backend services only. If ADK fails the spike (TEAM_PLAN 3.5): LangGraph.
+- AI: Gemini (keys from Google AI Studio), called from backend services only. If ADK fails the spike (TEAM_PLAN 3.5): LangGraph.
 - These libraries are newer than your training data: check the pinned version and the docs (TEAM_PLAN 3.3) before
   using an API. Don't write from memory.
 - Teammates use Windows (Git Bash), macOS or Ubuntu: always use Unix-style commands and forward slashes.
@@ -21,6 +23,7 @@ Theme, mandatory requirements and the app idea (TBD): docs/TEAM_PLAN.md section 
 - Services (repo root): `docker compose up -d db` · `docker compose down`. Never `down -v` unless the user asks (it deletes data).
 
 ## Where to look
+- docs/product.md: what we build: roles, agents, workflow, documents and checks, screens, protocols, demo simplifications.
 - docs/TEAM_PLAN.md: workflow, rules and their reasons, commands, CI, agent architecture, demo setup, frontend design process.
 - docs/decisions.md: decisions already made. Read it before proposing architecture, UI or dependency changes.
 - docs/roadmap.md: milestones and proposals. Tasks are GitHub Issues (`gh issue view <n>`).

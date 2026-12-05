@@ -1,10 +1,10 @@
 # Hackathon Team Plan — Web + AI
 
-_Draft v0.3 · 2026-12-04 · Mirror for comments: [Claude Doc](https://claude.ai/artifact/LvoHh2bdieS1JsB8aUKEKX)_
+_Draft v0.4 · 2026-12-05 · Mirror for comments: [Claude Doc](https://claude.ai/artifact/LvoHh2bdieS1JsB8aUKEKX)_
 
 ## How to use this doc
 
-Draft v0.3. The theme is known (section 1) and the stack is locked (section 3), pending the day-one spike (3.5). The app idea itself is still **TBD**.
+Draft v0.4. The theme is known (section 1) and the stack is locked (section 3), pending the day-one spike (3.5). The app is **NOTARLY**; what we build is specified in `docs/product.md`.
 
 Every rule says **why** it exists. If the reason doesn't fit your situation, raise it with the team instead of quietly skipping the rule.
 
@@ -31,13 +31,13 @@ Mandatory requirements, and where this plan covers them:
 
 | Item | Value |
 | --- | --- |
-| Project idea (one sentence) | TBD |
-| Agent 1: the goals it takes, the actions that need approval | TBD |
-| Agent 2: who or what it represents, what agent 1 asks it for | TBD |
-| Purpose: conventional workflow vs ours (with a number) | TBD |
-| MVP: 3 to 5 features we must demo | TBD |
-| Nice-to-have (only if MVP is done) | TBD |
-| Build time, submission deadline, demo slot | TBD |
+| Project idea (one sentence) | NOTARLY: AI agents prepare a notary's case files (apartment sale), so one notary handles more cases. Full spec: `docs/product.md` |
+| Agent 1: the goals it takes, the actions that need approval | The **office agent**, working for the notary: checklist, reading documents, checks, requests, draft. Confirming data, legal decisions and draft approval are notary-only |
+| Agent 2: who or what it represents, what agent 1 asks it for | The **client assistant**, one per client (seller, buyer): booking, explaining what's needed, collecting uploads. It and agent 1 exchange booking and document requests over A2A |
+| Purpose: conventional workflow vs ours (with a number) | Today the office collects, types, compares and chases documents by hand, and redoes work when a document arrives late. With NOTARLY the agents do that and the notary only confirms and approves. The number is TBD (minutes per case, by hand vs in the app) |
+| MVP: 3 to 5 features we must demo | Booking with the client assistant · reading and checking documents · requests to clients · confirm, draft and approve · a late document invalidates only what depends on it (`docs/product.md` 3) |
+| Nice-to-have (only if MVP is done) | A2A and MCP Apps if not done yet, the later documents, then the Proposed list in `docs/roadmap.md` |
+| Build time, submission deadline, demo slot | 24 hours of building; deadline and demo slot TBD |
 | Where the demo runs | Locally, from one rehearsed laptop (3.4); backup: a recorded video |
 
 ## 2. Team and ownership
@@ -54,11 +54,11 @@ Who does what is TBD. Every area below needs exactly one owner. Vlad owns the re
 
 Areas to cover:
 
-- **Agent core:** agent 1 in ADK, its tools, the permission policy, approvals, and the AG-UI endpoint.
-- **Agent 2 + A2A:** the second agent as its own service, its agent card, and the A2A link from agent 1.
-- **Domain + data:** the database schema, Alembic migrations, seed data, REST endpoints, login and roles.
-- **Frontend:** pages and the theme, the AG-UI client, the A2UI renderer, the approval inbox, the activity log and the capability page.
-- **MCP Apps + DevOps:** the MCP server and its UIs, Docker, CI, the demo laptop setup (3.4), and the MCP host for the demo.
+- **Agent core:** the office agent (agent 1) in ADK, its tools, document reading with Gemini, the checks, the permission policy, approvals, and the AG-UI endpoint.
+- **Agent 2 + A2A:** the client assistant as its own service (booking, checklist, uploads), its agent card, and the A2A link both ways with the office agent.
+- **Domain + data:** the database schema, Alembic migrations, seed data (demo case and users), REST endpoints, login, roles and the demo role switcher, the contract template and Word generation.
+- **Frontend:** the notary dashboard, case workspace and client portal, the theme, the Romanian toggle, the AG-UI client, the A2UI renderer, the activity feed and the capability page.
+- **MCP Apps + DevOps:** the MCP server and its UIs, Docker, CI, the demo laptop setup (3.4), and the MCP App host inside our agent chat.
 - **Pitch and demo:** slides, a 2 to 3 minute script, a backup demo video and the submission text, plus the before/after number, the capability table and one sentence per protocol. This is real work: the owner starts on it halfway through, not in the last hour.
 
 ## 3. Tech stack and decisions
@@ -71,10 +71,11 @@ The stack was rechosen on 2026-12-04, after the theme was announced. Library ver
 | Agent framework | Google ADK for agent 1 and agent 2; LangGraph as the fallback | Decided; the spike confirms (3.5) |
 | Agent protocols | AG-UI, A2UI, A2A, MCP Apps (3.3) | Decided |
 | Database | PostgreSQL 18 in Docker; SQLAlchemy 2 (async) + asyncpg + Alembic | Decided |
-| AI model | TBD, likely Gemini (a Flash model for cost); switchable through ADK | TBD at implementation |
+| AI model | Gemini (a Flash model for cost), keys from Google AI Studio; free tier, billing turned on if we hit limits; switchable through ADK | Decided 2026-12-05 |
 | Frontend | React 19 + Vite 8 + TypeScript, npm, react-router | Decided |
 | UI | Tailwind CSS 4 + shadcn/ui, lucide-react icons | Decided |
 | Agent UI | `@ag-ui/client` + `@a2ui/react`, rendered with our shadcn components; no CopilotKit | Decided |
+| UI language | English, with a Romanian toggle through react-i18next | Decided 2026-12-05 |
 | Auth | Session login with seeded demo users and roles (default: Starlette sessions + pwdlib) | Decided; library confirmed at scaffolding |
 | Node.js | 26 (LTS) in CI, pinned in `.nvmrc`; 24 also works locally | Decided |
 | Dev setup | Hybrid: tools installed, services in Docker (3.1) | Decided |
@@ -130,14 +131,16 @@ Everyone installs uv, Node, Git, Docker Desktop and Claude Code (5.1), whatever 
 
 ### 3.3 Agents, protocols and permissions
 
-Agent 1 works for the logged-in user inside our app. Agent 2 is a separate service that agent 1 asks for help over A2A. Each protocol has one job:
+Agent 1 is the **office agent**: it works for the notary inside our app. Agent 2 is the **client assistant**: a separate service, one instance per client (seller, buyer), that talks to agent 1 over A2A. Who does what: `docs/product.md` section 2.
+
+AG-UI and A2UI are the must-haves; A2A and MCP Apps are planned and kept cheap by rule 1 below. Each protocol has one job:
 
 | Protocol | Its role in our app | Backend / frontend library | Demo moment |
 | --- | --- | --- | --- |
-| AG-UI | Streams agent 1's run to our React UI: messages, tool calls, state updates, approval requests | `ag-ui-adk` / `@ag-ui/client` | The user delegates a goal and watches the app's screens update live |
+| AG-UI | Streams the agents' runs to our React UI: messages, tool calls, state updates, approval requests | `ag-ui-adk` / `@ag-ui/client` | A client uploads a document and the notary's dashboard shows the office agent reading and checking it live |
 | A2UI | UI the agent composes, rendered with our own components: approval cards, forms, summaries | A2UI JSON built in backend code (`a2ui-agent-sdk` if it helps) / `@a2ui/react` with a catalog mapped to shadcn | The agent asks with a form instead of a wall of text |
-| A2A | Agent 1 hands a sub-task to agent 2, a separate service (its own process on port 8001) with its own agent card | ADK: `to_a2a` (agent 2) + `RemoteA2aAgent` (agent 1) | Agent 2's part of the work shows in the activity log |
-| MCP Apps | Our capabilities, with their UI, usable from an outside AI host | FastMCP (`ui://` resources) | The same task done from an outside host (Claude, Goose, VS Code or MCPJam), with our UI inside it |
+| A2A | The office agent and the client assistants (a separate service on port 8001, with its own agent card) exchange booking requests, document requests and answers | ADK: `to_a2a` + `RemoteA2aAgent`, both directions | The office agent asks for a missing document; the seller's assistant shows it to the seller |
+| MCP Apps | Our tools over MCP; one tool ships its own small UI (e.g. a document comparison), rendered **inside our app's agent chat** | FastMCP (`ui://` resources) / `@modelcontextprotocol/ext-apps` (`app-bridge`) in our frontend as the host | The notary asks to see a conflict and the comparison app opens in the chat |
 
 Architecture rules (also in `CLAUDE.md`):
 
@@ -164,7 +167,7 @@ We don't deploy: the organizers allow a local demo, so the judges see the app ru
 | Database | Docker on the demo laptop (`docker compose up -d db`) | Seeded the day before; holds ADK sessions and pending approvals |
 | App (FastAPI + the React build) | The demo laptop, port 8000 | Natively or with `docker compose --profile full up -d` |
 | Agent 2 | The demo laptop, port 8001 | Its own process and agent card, so A2A is a real call between two services |
-| MCP Apps host | Claude, Goose, VS Code or MCPJam on the same laptop, picked on day one | Connects to the local MCP server; a host that only accepts public HTTPS URLs needs a tunnel |
+| MCP Apps host | Our own frontend, inside the agent chat | No outside host or tunnel needed |
 
 What can still go wrong, and what we do about it:
 
@@ -208,18 +211,19 @@ One repo (a monorepo), with `backend/`, `agent2/` and `frontend/` side by side. 
 │   │                          # api/ (REST), agents/ (ADK agent 1 + tools), mcp/ (FastMCP + MCP App UIs)
 │   ├── alembic/               # database migrations
 │   └── tests/
-├── agent2/                    # agent 2: its own FastAPI service, an A2A server (uv project, own Dockerfile)
+├── agent2/                    # agent 2, the client assistant: its own FastAPI service, an A2A server (uv project, own Dockerfile)
 ├── frontend/                  # React + Vite + TS + Tailwind + shadcn/ui
 │   └── src/mocks/             # the ONLY place temporary mock data may live (10.2)
 └── docs/
-    ├── TEAM_PLAN.md           # this document
+    ├── TEAM_PLAN.md           # this document: how we work
+    ├── product.md             # what we build: the NOTARLY spec
     ├── decisions.md           # dated log: what we decided, why, who
     └── roadmap.md             # milestones, proposals, what's done
 ```
 
-The `backend/app/` layout is a suggestion; scaffolding may adjust it. `agent2/` is created once the idea defines agent 2's role.
+The `backend/app/` layout is a suggestion; scaffolding may adjust it. `agent2/` holds the client assistant (`docs/product.md`).
 
-**Is docs/ worth it?** Yes, if it stays at three files. It keeps agents in bounds and spares the team from re-explaining decisions. Proposals go in `roadmap.md`, not in separate files. Day-to-day tasks go in GitHub Issues: five people editing one task file in every PR would cause merge conflicts all day.
+**Is docs/ worth it?** Yes, if it stays at four files (`product.md` was added on 2026-12-05: the spec is long and is what agents need most). It keeps agents in bounds and spares the team from re-explaining decisions. Proposals go in `roadmap.md`, not in separate files. Day-to-day tasks go in GitHub Issues: five people editing one task file in every PR would cause merge conflicts all day.
 
 **Can Claude use this doc, or is it too much text?** Use it, but don't load it everywhere:
 
@@ -665,15 +669,17 @@ Why: the frontend can work in parallel without mocks lingering or hiding a broke
 
 Decide these in the first hour, then log each answer in `docs/decisions.md`.
 
-- [ ] Project idea in one sentence, plus the before/after with a number (section 1)
-- [ ] Agent 1's job, agent 2's job and who it represents, and which actions need approval
-- [ ] A first capability table: actors × capabilities (3.3)
+- [x] Project idea in one sentence (section 1, `docs/product.md`)
+- [ ] The before/after number for the pitch
+- [x] Agent 1's job, agent 2's job and who it represents, and which actions need approval
+- [x] A first capability table: actors × capabilities (`docs/product.md` 2)
 - [ ] Build time, submission deadline and demo slot
 - [ ] Owner for each area, plus the pitch lead (section 2)
 - [ ] Spike owner; run the spike (3.5), then lock the stack or switch to LangGraph
-- [ ] Model: which Gemini model, a key per developer, one demo key; check the free limits and EU use
+- [x] Model: Gemini via Google AI Studio keys, free tier first (exact Flash model and EU use still to check)
 - [ ] Demo laptop (3.4): whose laptop, and the full stack runs on it
-- [ ] MCP Apps demo host: Claude, Goose, VS Code or MCPJam
+- [x] MCP Apps demo host: our own app's agent chat
+- [ ] Demo script, minute by minute (`docs/product.md` 8)
 - [ ] UI theme: colors, fonts, radius, light/dark, plus 3 to 5 reference sites (frontend lead, 7.3)
 - [ ] Vlad: create the repo, apply the 8.3 settings, add collaborators
 - [ ] DevOps owner: scaffolding (5.2)
