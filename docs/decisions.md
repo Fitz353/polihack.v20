@@ -5,6 +5,7 @@ Format: date · decision · why · who
 
 | Date | Decision | Why | Who |
 | --- | --- | --- | --- |
+| 2026-12-05 | Team split: three coders (Vlad: setup + agent core + agent 2/A2A; Seceac: domain + data; Stefan: frontend); Mara and Ionela own pitch, demo documents, contract template, references, translations and testing. Vlad does Phase 0 alone (scaffold, spike, contracts as code) before parallel work starts; phases in `roadmap.md` | One person sets the foundation so three parallel streams don't conflict; Vlad takes the riskiest part | Team |
 | 2026-12-05 | The app is NOTARLY: AI agents prepare a notary's case files for an apartment sale; spec in new `docs/product.md` (a 4th docs file). The original Romanian spec `NOTARLY_AI_SPECIFICATII.md` is gitignored (superseded) | A real, repetitive workflow with a clear before/after; the spec is long and agents need it in one place | Team |
 | 2026-12-05 | Pitch framing: one notary handles more cases with a better workflow, not "replaces staff" | Same message, but notaries and judges take it better | Team |
 | 2026-12-05 | Humans: notary, seller, buyer. A human office-assistant role stays open (likely later); permissions per role so adding it is cheap | Offices usually have staff; it is also the fallback when the AI fails | Team |
