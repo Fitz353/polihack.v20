@@ -80,3 +80,4 @@ Romanian strings in, the late-document moment rehearsed.
 - Contracts: DB tables + migration 0001 + seed (#7); API endpoints + schemas + permission policy (#10); A2A messages, agent 2 state in Postgres (#8); A2UI catalog + backend builders (#9)
 - Team workflow: `start-task` and `design-brief` skills, product summary, demo brief (#14)
 - Login: username-only session login, logout, `GET /api/me`, `GET /api/auth/users` for the role switcher (Seceac)
+- Demo case seed: apartment sale `NTR-2026-001`, married seller, one buyer, appointment tomorrow 10:00, no documents; `uv run python -m app.seed --reset-demo` recreates it (Seceac)
