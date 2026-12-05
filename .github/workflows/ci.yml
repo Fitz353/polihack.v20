@@ -61,11 +61,26 @@ jobs:
       - run: uv run pyright
       - run: uv run pytest
 
-  # frontend: added with frontend/ (the second scaffold PR).
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test                   # vitest run
+      - run: npm run build              # tsc -b (type check) + vite build
 
   docker:
     runs-on: ubuntu-latest
-    needs: [backend, agent2]
+    needs: [backend, agent2, frontend]
     steps:
       - uses: actions/checkout@v7
       - run: docker compose --profile full build

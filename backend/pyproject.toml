@@ -32,12 +32,6 @@ target-version = "py314"
 # ASYNC: fails the build on blocking calls inside async functions.
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC"]
 
-[tool.pyright]
-typeCheckingMode = "standard"
-pythonVersion = "3.14"
-venvPath = "."
-venv = ".venv"
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"

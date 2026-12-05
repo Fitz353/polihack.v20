@@ -1,0 +1,11 @@
+{
+  "app": {
+    "name": "NOTARLY",
+    "tagline": "AI agents prepare the notary's case files."
+  },
+  "health": {
+    "checking": "Checking the backend…",
+    "ok": "Backend and database are up.",
+    "error": "Backend problem: {{detail}}"
+  }
+}
