@@ -197,6 +197,7 @@ One repo (a monorepo), with `backend/`, `agent2/` and `frontend/` side by side. 
 <repo>/
 ├── CLAUDE.md                  # short rules + pointers; Claude loads it every session
 ├── README.md                  # for judges: purpose, capability table, protocol roles, live URL, quick start
+├── contracts/                 # generated contracts both sides test against: a2a.schema.json (later openapi.json, a2ui-catalog.json)
 ├── compose.yaml               # Docker Compose: db, plus a "full" profile (app + agent2) for demo/CI/backup
 ├── Dockerfile                 # the app image: builds frontend/, then serves it from the backend
 ├── .env.example               # every env var with dummy values (the real .env is gitignored)

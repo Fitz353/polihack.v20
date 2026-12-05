@@ -1,0 +1,541 @@
+{
+  "$defs": {
+    "BookingAnswer": {
+      "description": "Office agent -> client assistant: the notary accepted or declined. The notary decides, never an agent.",
+      "properties": {
+        "message_id": {
+          "title": "Message Id",
+          "type": "string"
+        },
+        "in_reply_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Reply To"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "type": {
+          "const": "booking_answer",
+          "default": "booking_answer",
+          "title": "Type",
+          "type": "string"
+        },
+        "booking_id": {
+          "title": "Booking Id",
+          "type": "integer"
+        },
+        "accepted": {
+          "title": "Accepted",
+          "type": "boolean"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "sent_at",
+        "booking_id",
+        "accepted"
+      ],
+      "title": "BookingAnswer",
+      "type": "object"
+    },
+    "BookingRequest": {
+      "description": "Client assistant -> office agent: the client asks for an appointment.",
+      "properties": {
+        "message_id": {
+          "title": "Message Id",
+          "type": "string"
+        },
+        "in_reply_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Reply To"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "type": {
+          "const": "booking_request",
+          "default": "booking_request",
+          "title": "Type",
+          "type": "string"
+        },
+        "party_role": {
+          "enum": [
+            "seller",
+            "buyer"
+          ],
+          "title": "Party Role",
+          "type": "string"
+        },
+        "contract_type": {
+          "const": "apartment_sale",
+          "default": "apartment_sale",
+          "title": "Contract Type",
+          "type": "string"
+        },
+        "property_type": {
+          "enum": [
+            "apartment",
+            "house"
+          ],
+          "title": "Property Type",
+          "type": "string"
+        },
+        "slot_start": {
+          "format": "date-time",
+          "title": "Slot Start",
+          "type": "string"
+        },
+        "answers": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "title": "Answers",
+          "type": "object"
+        }
+      },
+      "required": [
+        "sent_at",
+        "party_role",
+        "property_type",
+        "slot_start",
+        "answers"
+      ],
+      "title": "BookingRequest",
+      "type": "object"
+    },
+    "ClarificationAnswer": {
+      "description": "Client assistant -> office agent.\n\nThe assistant may answer facts from existing uploads on its own; a new statement needs the client's OK\n(product.md 2). Code fills these fields, never the model: a fact cites the uploads it came from, and a new\nstatement carries the id of the confirmation the client approved in agent 2 (its require_confirmation call).",
+      "properties": {
+        "message_id": {
+          "title": "Message Id",
+          "type": "string"
+        },
+        "in_reply_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Reply To"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "type": {
+          "const": "clarification_answer",
+          "default": "clarification_answer",
+          "title": "Type",
+          "type": "string"
+        },
+        "case_id": {
+          "title": "Case Id",
+          "type": "integer"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "integer"
+        },
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        },
+        "source_document_ids": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Source Document Ids",
+          "type": "array"
+        },
+        "client_confirmation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Client Confirmation Id"
+        }
+      },
+      "required": [
+        "sent_at",
+        "case_id",
+        "request_id",
+        "answer"
+      ],
+      "title": "ClarificationAnswer",
+      "type": "object"
+    },
+    "ClarificationRequest": {
+      "description": "Office agent -> client assistant: a question for the client.",
+      "properties": {
+        "message_id": {
+          "title": "Message Id",
+          "type": "string"
+        },
+        "in_reply_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Reply To"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "type": {
+          "const": "clarification_request",
+          "default": "clarification_request",
+          "title": "Type",
+          "type": "string"
+        },
+        "case_id": {
+          "title": "Case Id",
+          "type": "integer"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "integer"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sent_at",
+        "case_id",
+        "request_id",
+        "question"
+      ],
+      "title": "ClarificationRequest",
+      "type": "object"
+    },
+    "DocumentAnswer": {
+      "description": "Client assistant -> office agent: the client uploaded the document (it is already stored by the API).",
+      "properties": {
+        "message_id": {
+          "title": "Message Id",
+          "type": "string"
+        },
+        "in_reply_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Reply To"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "type": {
+          "const": "document_answer",
+          "default": "document_answer",
+          "title": "Type",
+          "type": "string"
+        },
+        "case_id": {
+          "title": "Case Id",
+          "type": "integer"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "integer"
+        },
+        "document_id": {
+          "title": "Document Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sent_at",
+        "case_id",
+        "request_id",
+        "document_id"
+      ],
+      "title": "DocumentAnswer",
+      "type": "object"
+    },
+    "DocumentRequest": {
+      "description": "Office agent -> client assistant: a missing, unclear or expired document.",
+      "properties": {
+        "message_id": {
+          "title": "Message Id",
+          "type": "string"
+        },
+        "in_reply_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Reply To"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "type": {
+          "const": "document_request",
+          "default": "document_request",
+          "title": "Type",
+          "type": "string"
+        },
+        "case_id": {
+          "title": "Case Id",
+          "type": "integer"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "integer"
+        },
+        "doc_type": {
+          "enum": [
+            "id_card",
+            "property_title",
+            "land_registry_extract",
+            "fiscal_certificate",
+            "energy_certificate",
+            "marriage_certificate",
+            "owners_association_certificate",
+            "utility_bill",
+            "spouse_consent",
+            "bank_consent"
+          ],
+          "title": "Doc Type",
+          "type": "string"
+        },
+        "party": {
+          "enum": [
+            "seller",
+            "buyer",
+            "seller_spouse",
+            "buyer_spouse",
+            "office"
+          ],
+          "title": "Party",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "due_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Due At"
+        }
+      },
+      "required": [
+        "sent_at",
+        "case_id",
+        "request_id",
+        "doc_type",
+        "party",
+        "reason"
+      ],
+      "title": "DocumentRequest",
+      "type": "object"
+    },
+    "StatusUpdate": {
+      "description": "Office agent -> client assistant: what changed, to tell the client. Before the notary accepts a booking\nthere is no case yet, so it names the booking instead.",
+      "properties": {
+        "message_id": {
+          "title": "Message Id",
+          "type": "string"
+        },
+        "in_reply_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Reply To"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "type": {
+          "const": "status_update",
+          "default": "status_update",
+          "title": "Type",
+          "type": "string"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "booking_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Booking Id"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "notary_sees_it_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notary Sees It At"
+        }
+      },
+      "required": [
+        "sent_at",
+        "summary"
+      ],
+      "title": "StatusUpdate",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "booking_answer": "#/$defs/BookingAnswer",
+      "booking_request": "#/$defs/BookingRequest",
+      "clarification_answer": "#/$defs/ClarificationAnswer",
+      "clarification_request": "#/$defs/ClarificationRequest",
+      "document_answer": "#/$defs/DocumentAnswer",
+      "document_request": "#/$defs/DocumentRequest",
+      "status_update": "#/$defs/StatusUpdate"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/BookingRequest"
+    },
+    {
+      "$ref": "#/$defs/BookingAnswer"
+    },
+    {
+      "$ref": "#/$defs/DocumentRequest"
+    },
+    {
+      "$ref": "#/$defs/DocumentAnswer"
+    },
+    {
+      "$ref": "#/$defs/ClarificationRequest"
+    },
+    {
+      "$ref": "#/$defs/ClarificationAnswer"
+    },
+    {
+      "$ref": "#/$defs/StatusUpdate"
+    }
+  ]
+}
