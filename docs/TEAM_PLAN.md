@@ -400,7 +400,9 @@ All of these come from the official `anthropics/claude-plugins-official` marketp
 | typescript-lsp | Type errors and go-to-definition for Claude in `frontend/` | Always on (needs the npm install above) |
 | pyright-lsp | The same for Python in `backend/` and `agent2/` | Always on (needs the npm install above) |
 
-Built into Claude Code, no plugin needed: plan mode (Shift+Tab), `/code-review`, `/security-review`.
+Built into Claude Code, no plugin needed: plan mode (Shift+Tab), `/code-review`, `/security-review`, `/simplify`, and the Explore and Plan subagents.
+
+When to use which is in `CLAUDE.md` ("Tools"), so every session knows it without being told.
 
 ### 6.3 Shared config committed to the repo
 

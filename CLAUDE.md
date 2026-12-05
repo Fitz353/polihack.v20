@@ -28,6 +28,22 @@ case files): docs/product.md. Read it before building a feature.
 - docs/decisions.md: decisions already made. Read it before proposing architecture, UI or dependency changes.
 - docs/roadmap.md: milestones and proposals. Tasks are GitHub Issues (`gh issue view <n>`).
 
+## Tools: use them (every teammate has the same set, from .claude/settings.json and .mcp.json)
+- New feature: plan mode, then `/feature-dev` (explores the code, designs, builds, reviews).
+- Subagents: Explore for searches across many files; Plan for a design; independent subtasks in parallel subagents.
+  Give each one the files and the goal, so it doesn't start cold.
+- Before using a library API: read its current docs (links in TEAM_PLAN 3.3); our libraries are newer than your training.
+- Frontend: the frontend-design skill, and the shadcn MCP to add components (`npx shadcn@latest add`). References still
+  come from the user (rule 8).
+- Before the PR: `/pr-review-toolkit:review-pr` (tests, silent failures, types, comments), then `/simplify` or the
+  code-simplifier agent once it works. `/security-review` when touching login, uploads, permissions or agent tools.
+- Commit and PR: `/commit`, `/commit-push-pr`, with the PR template filled in. `/clean_gone` deletes merged branches.
+- Reviewing a teammate's PR: `/code-review <PR#>`.
+- A session taught us something (a gotcha, a command): `/revise-claude-md`; the change goes through a PR.
+- An agent repeats a mistake: `/hookify` turns the rule into a hook. A recipe we repeat (add an agent tool, add an
+  endpoint): `skill-creator` makes a project skill in `.claude/skills/`.
+- Type errors and go-to-definition: the typescript-lsp and pyright-lsp plugins (setup: TEAM_PLAN 6.1).
+
 ## Rules for every session
 1. If the task, its area, or what "done" means is unclear, ask before writing code. Don't guess.
 2. If the request is more than a small fix (a typo, one style tweak, a one-line bug in one file) and you are not in
