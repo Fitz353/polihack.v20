@@ -7,5 +7,46 @@
     "checking": "Checking the backend…",
     "ok": "Backend and database are up.",
     "error": "Backend problem: {{detail}}"
+  },
+  "a2ui": {
+    "page": "page {{page}}",
+    "slotPicker": {
+      "title": "Pick a time",
+      "book": "Book this time"
+    },
+    "caseField": {
+      "confirm": "Confirm"
+    },
+    "fieldStatus": {
+      "unconfirmed": "Not confirmed",
+      "confirmed": "Confirmed",
+      "out_of_date": "Out of date"
+    },
+    "conflict": {
+      "title": "Conflict: {{label}}",
+      "pick": "Use this value",
+      "request": "Ask for the document again"
+    },
+    "upload": {
+      "title": "Please upload: {{document}}",
+      "due": "Needed by {{date}}",
+      "action": "Upload"
+    },
+    "approval": {
+      "title": "Needs your approval",
+      "details": "Details",
+      "comment": "Comment (sent back with a rejection)",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "flag": {
+      "conflict": "Conflict",
+      "needs_review": "Needs review",
+      "missing": "Missing"
+    },
+    "confirmClean": {
+      "text": "{{count}} fields match in two documents with no conflict.",
+      "action": "Confirm all clean fields"
+    }
   }
 }
