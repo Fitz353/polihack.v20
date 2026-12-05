@@ -44,7 +44,7 @@ Mandatory requirements, and where this plan covers them:
 
 Three people code (Vlad, Seceac, Stefan); Mara and Ionela own everything around the code. Every area below has exactly one owner. Vlad owns the repo and reviews and merges every PR. Areas are about who decides, not about tools: everyone installs the full setup and can run the whole app. When and in what order: the build phases in `docs/roadmap.md`.
 
-| Person | Main area | Second area | Pitch / demo role | Current issue + branch |
+| Person | Main area | Second area | Pitch / demo role | Current branch |
 | --- | --- | --- | --- | --- |
 | Vlad | Phase 0 setup (scaffold, spike, contracts as code), then Agent core + Agent 2 + A2A | Repo owner: reviews + merges PRs; DevOps | Explains the agents and protocols | — |
 | Seceac | Domain + data | MCP server (Phase 3) | TBD | — |
@@ -225,7 +225,7 @@ One repo (a monorepo), with `backend/`, `agent2/` and `frontend/` side by side. 
 
 The `backend/app/` layout is a suggestion; scaffolding may adjust it. `agent2/` holds the client assistant (`docs/product.md`).
 
-**Is docs/ worth it?** Yes, if it stays at four files (`product.md` was added on 2026-12-05: the spec is long and is what agents need most). It keeps agents in bounds and spares the team from re-explaining decisions. Proposals go in `roadmap.md`, not in separate files. Day-to-day tasks go in GitHub Issues: five people editing one task file in every PR would cause merge conflicts all day.
+**Is docs/ worth it?** Yes, if it stays at four files (`product.md` was added on 2026-12-05: the spec is long and is what agents need most). It keeps agents in bounds and spares the team from re-explaining decisions. Proposals go in `roadmap.md`, not in separate files. The task list is the Build phases in `roadmap.md`; there are no GitHub Issues (decided 2026-12-05). Say in the team chat what you take.
 
 **Can Claude use this doc, or is it too much text?** Use it, but don't load it everywhere:
 
@@ -434,9 +434,47 @@ Why personal, not committed: the key is tied to your account and the repo is pub
 
 There's no prompt template: describe the task to Claude in your own words. The guardrails live in `CLAUDE.md` (scope, shared files, secrets, real data), and the agent is told to ask when something is unclear. Why: a template gets skipped under hackathon pressure, while `CLAUDE.md` applies to every session automatically.
 
+### 7.0 Start here: who does what, in parallel
+
+Every session starts with `claude` in the repo root and the task in your own words; the `start-task` skill takes it
+from there (branch, what to read, plan, checks, PR). No GitHub Issues: the Build phases in `roadmap.md` are the task
+list. Post in the team chat what you take.
+
+**Parallel without conflicts.** Phase 0 wrote the contracts (`contracts/`, `backend/app/policy.py`,
+`backend/app/models/`), so each person builds against them in their own files:
+
+| Who | Owns (only they edit) | Builds against |
+| --- | --- | --- |
+| Vlad | `backend/app/agents/`, `backend/app/a2a_messages.py`, `agent2/`, checks | models, policy, A2A + A2UI contracts |
+| Seceac | `backend/app/models/`, migrations, `backend/app/services/`, `backend/app/api/` (replaces the 501 stubs), seed | models, policy, `contracts/openapi.json` |
+| Stefan | `frontend/` (except `src/a2ui/catalog.tsx` shapes) | `contracts/openapi.json` (mocks), A2UI catalog |
+| Mara, Ionela | demo documents, contract template, references, `src/locales/ro.json` wording, the pitch | `docs/product.md` (section 0) |
+
+Rules that keep it conflict-free:
+- **Small PRs, merged often** (under ~400 lines, at least one a day per person). Long branches cause conflicts.
+- **Pull `main` every morning and before every PR:** `git switch main && git pull`, then `git merge main` into your
+  branch. Fix conflicts on your branch, never on `main`.
+- **A contract change** (a model, an endpoint shape, a policy row, an A2A message, an A2UI prop) is its own small PR,
+  announced in the chat, merged before the code that uses it. The contract tests fail until both sides match.
+- **One migration at a time:** only Seceac writes migrations; anyone else who needs a column asks Seceac.
+- **Docs:** add your own lines in `roadmap.md` / `decisions.md`; a conflict there is "keep both lines".
+- **A conflict you can't resolve:** stop, ask the other person or Vlad; never force-push, never delete their code.
+
+**When each phase can start** (gates, not dates):
+
+| Phase | Starts when | Who |
+| --- | --- | --- |
+| 1: first slice (upload → read → check → dashboard live) | Contracts merged (#7, #10, #8, #9) and everyone runs `main` locally | Vlad: agent tools + run on upload; Seceac: login, seed demo case, upload, case endpoints; Stefan: theme + references first, then shell, dashboard, workspace on mocks |
+| 2: rest of the MVP | Phase 1 slice works end to end on `main` (an upload shows up live on the dashboard) | Vlad: confirmations, late document, chat commands, A2A flows; Seceac: requests, bookings, Word draft + approve; Stefan: client portal, confirm, draft tab, slot picker, A2UI renderer |
+| 3: stretch + polish | The demo script runs end to end on `main` | MCP (Seceac) + MCP App (Stefan), capability page, RO strings |
+| 4: freeze | Hour 21 | Everyone: rehearse on the demo laptop, backup video |
+
+Inside a phase, a person can start a task as soon as the contract it needs is on `main`; until the real endpoint
+exists, the frontend uses a mock shaped like `contracts/openapi.json`.
+
 ### 7.1 Every task
 
-1. **Pick or create a GitHub Issue** and assign it to yourself. Why: everyone sees who is on what, and the PR closes it.
+1. **Run the `start-task` skill** (just describe the task; Claude follows it). Post in the team chat what you take, from the current roadmap phase. Why: no issues to manage, and nobody builds the same thing twice.
 2. **Branch from fresh main:** `git switch main && git pull`, then `git switch -c feature/<name>`.
 3. **Start `claude` in the repo root**, not inside `backend/`. Why: it then sees `CLAUDE.md` and `docs/`.
 4. **Say what should work at the end** and which area it touches. Claude asks clarifying questions before coding. Answer them; don't let it guess.
@@ -460,7 +498,7 @@ There's no prompt template: describe the task to Claude in your own words. The g
 
 ### 7.3 Frontend: references, not vibes
 
-Without references, AI produces the same generic look: a centered hero, purple-to-blue gradients, glassy cards, emoji icons, "Unlock the power of AI". Judges have seen it a hundred times. The frontend-design plugin helps, but you are the designer.
+Without references, AI produces the same generic look: a centered hero, purple-to-blue gradients, glassy cards, emoji icons, "Unlock the power of AI". Judges have seen it a hundred times. The frontend-design plugin helps, but you are the designer. **In practice: Claude runs the `design-brief` skill before any UI work**, which asks you for these references and waits for them.
 
 1. **Theme first, once.** The frontend lead picks the colors (primary + neutrals), a font pair, the corner radius, the spacing feel, and light/dark. They become shadcn theme variables in `frontend/src/index.css` (tweakcn.com generates them) and get logged in `docs/decisions.md`. Why: one source of style keeps pages consistent no matter who, or which agent, built them.
 2. **Give Claude references for every page or component:** screenshots of sites you like, a photo of a paper sketch, a drawing, a Figma frame, colors, fonts, patterns, or a component you saw somewhere. Paste or drag the image into the Claude chat, or give its file path. Say what to take from each (layout, spacing, colors, animation) and what to ignore. Why: your references are the main source of the design; the AI and its plugins only build it.
@@ -521,7 +559,7 @@ Use `<type>/<short-kebab-name>`, the standard GitHub-flow form. Git rejects bran
 ### 8.2 PR rules
 
 - **One task per PR, aim for under ~400 changed lines.** Why: small PRs get reviewed in minutes and rarely conflict.
-- **Title in commit style** (`feat: add approval endpoint`), the template filled in, and `Closes #<issue>`. Why: the history stays readable and issues close themselves.
+- **Title in commit style** (`feat: add approval endpoint`), the template filled in, and the roadmap phase / area. Why: the history stays readable.
 - **Merge `origin/main` into your branch** before asking for review, and fix conflicts locally. Why: Vlad reviews what will actually land, and CI tests it.
 - **Vlad reviews and merges every PR.** AI review (`/code-review`, `/pr-review-toolkit:review-pr`) is welcome, but a human reads the diff. Vlad's own PRs get approved by any teammate. Why: one person with the whole picture keeps the code consistent and spots overlapping work, and AI review misses intent.
 - **Squash merge only;** the branch is deleted automatically. Why: one commit per feature on `main`, easy to revert if it breaks the demo.
@@ -617,7 +655,7 @@ Why: the frontend can work in parallel without mocks lingering or hiding a broke
 - [ ] You read the whole diff: no secrets, no unrelated changes, no leftovers
 - [ ] Frontend: the anti-slop check (7.3) passes
 - [ ] Docs updated if behavior, commands or decisions changed
-- [ ] PR opened with the template and `Closes #<issue>`, CI green, Vlad approved
+- [ ] PR opened with the template, CI green, Vlad approved
 
 ## 11. Open questions
 

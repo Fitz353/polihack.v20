@@ -3,6 +3,61 @@
 What we build. Agreed by the team on 2026-12-05. How we work (rules, stack, commands) is in `TEAM_PLAN.md`;
 dated decisions are in `decisions.md`. Change this file in the same PR as the feature that changes it.
 
+## 0. In one page (for the pitch and demo team)
+
+This page replaces older notes and the original Romanian spec. If a slide or the demo script disagrees with it,
+this page wins; ask Vlad before changing it.
+
+**What it is.** NOTARLY prepares a notary's case file for an apartment sale. AI agents collect and read the
+documents, code checks them against each other, and the notary only confirms data, decides legal questions and
+approves the contract draft. Pitch line: *one notary handles more cases with a better workflow.* Never say it
+replaces staff.
+
+**Who is in it.** Three people: the notary, the seller, the buyer. Two kinds of agent:
+- **The office agent** works for the notary: reads uploads, runs the checks, asks for missing papers, prepares the draft.
+- **A client assistant** per client (seller, buyer): books the appointment, explains what to bring and why,
+  collects uploads, answers the office agent. It talks to the office agent over A2A (agent to agent).
+Agents never confirm data, decide legal questions or approve drafts: only the notary does. Agents ask before
+anything the user didn't already say (approval cards).
+
+**The flow, in the demo's order.**
+1. The seller tells their assistant "I want to sell my apartment"; it asks 2-3 questions and shows free slots.
+2. The notary accepts the booking; the case exists. The buyer joins through an invite link.
+3. Each client sees their own checklist (it depends on their answers: married? mortgage?) and uploads.
+   The notary uploads the land registry extract and the fiscal certificate.
+4. Every upload starts the office agent: it reads the document (value + page + quote), code runs 7 checks, and
+   the notary's dashboard shows it happening live.
+5. Problems become requests: "ID photo unreadable" goes to the seller's assistant, which shows it to the seller.
+   Legal questions (spouse consent, mortgage) go to the notary.
+6. The notary confirms the clean fields in one click, and the flagged ones one by one.
+7. The office agent fills the contract template from confirmed data only; the notary approves and downloads Word.
+
+**The WOW moment.** After the draft exists, a late document arrives with a different value (area 74.50 m² vs
+68.20 m²). Only the checks, confirmations and draft that read that document go out of date; everything else stays
+valid. The notary re-confirms one field and re-approves, instead of redoing the case.
+
+**Also worth showing.** The notary types in the agent chat ("What's blocking tomorrow's cases?", "Ask the seller
+for a clearer ID photo") and the agent does real work in the app. The capability table (who may do what) is
+generated from the code. Every agent action is logged.
+
+**The four protocols, one line each.** AG-UI: the live link between our screens and the agents (progress,
+approvals). A2UI: screens the agent composes from our components (slot picker, conflict comparison, approval
+card). A2A: the client assistants and the office agent talk as separate services. MCP Apps: our tools over MCP,
+with a small app (document comparison) inside our chat (stretch).
+
+**What it is not.** Not a Word editor (the notary edits the final file in Word); no signing or authentication in
+the app; no real SMS or email (messages appear in the app); no city hall or land registry integration (the notary
+uploads those papers); a "pass" never certifies a document or the sale.
+
+**Demo setup.** One laptop, local (no deployment); backup video. Login is username only with seeded users and a
+"View as: Notary / Seller / Buyer" switcher. Demo documents are AI-generated fakes with invented names, no real
+CNP, a "SPECIMEN" watermark. Demo case: one apartment, a married seller, one buyer, appointment tomorrow.
+
+**What Mara and Ionela own** (TEAM_PLAN 2): the demo script (about 3 minutes, built around the flow and the WOW
+moment above), slides, the before/after number, fake documents (including the late one with 68.20 m²), the
+contract template with placeholders, references for every screen, Romanian UI wording, and testing each merged
+feature.
+
 ## 1. The idea
 
 NOTARLY is a web app where AI agents prepare a notary's case files, so one notary can handle more cases.
