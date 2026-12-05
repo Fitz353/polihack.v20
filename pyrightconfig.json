@@ -1,0 +1,11 @@
+// For editors and the pyright-lsp plugin, which start at the repo root.
+// The CLI and CI use backend/pyrightconfig.json and agent2/pyrightconfig.json (pyright picks the nearest one).
+{
+  "typeCheckingMode": "standard",
+  "pythonVersion": "3.14",
+  "exclude": ["**/node_modules", "**/.venv", "**/__pycache__", "frontend"],
+  "executionEnvironments": [
+    { "root": "backend", "extraPaths": ["backend/.venv/Lib/site-packages", "backend/.venv/lib/python3.14/site-packages"] },
+    { "root": "agent2", "extraPaths": ["agent2/.venv/Lib/site-packages", "agent2/.venv/lib/python3.14/site-packages"] }
+  ]
+}

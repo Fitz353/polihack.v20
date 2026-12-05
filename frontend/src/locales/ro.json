@@ -1,0 +1,11 @@
+{
+  "app": {
+    "name": "NOTARLY",
+    "tagline": "Agenții AI pregătesc dosarele notarului."
+  },
+  "health": {
+    "checking": "Se verifică serverul…",
+    "ok": "Serverul și baza de date funcționează.",
+    "error": "Problemă la server: {{detail}}"
+  }
+}

@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://app:app@localhost:5432/app"
     # Where the office agent reaches agent 2, the client assistant.
     agent2_url: str = "http://localhost:8001"
+    # The React build to serve from the backend (set in the Docker image). Unset in dev, where Vite serves it.
+    frontend_dist: Path | None = None
 
 
 settings = Settings()

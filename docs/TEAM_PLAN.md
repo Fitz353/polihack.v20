@@ -298,7 +298,10 @@ cp .env.example .env     # then put your own Gemini key in .env; never commit it
 docker compose up -d db  # Postgres 18
 cd backend && uv sync && uv run alembic upgrade head && uv run fastapi dev app/main.py  # http://localhost:8000/api/health
 cd agent2 && uv sync && uv run fastapi dev app/main.py --port 8001                       # second terminal: http://localhost:8001/health
+cd frontend && npm ci && npm run dev                                                     # third terminal: http://localhost:5173
 ```
+
+Frontend gotchas from the scaffold (2026-12-05): create-vite now defaults to Oxlint, so it ran with `--eslint`; shadcn was set up with `npx shadcn@latest init -t vite -b radix -p nova` (Radix components, lucide icons; the theme replaces the colors); TypeScript 6 deprecates `baseUrl`, so the `@/` alias uses `paths` only; `.mcp.json` runs the shadcn MCP with `--cwd frontend`. Python type checking: `backend/` and `agent2/` each have a `pyrightconfig.json` (used by the CLI and CI); the root `pyrightconfig.json` is only for editors and the pyright-lsp plugin.
 - **shadcn MCP:** set it up with `npx shadcn@latest mcp init --client claude` and commit the `.mcp.json` it creates. Check that Claude, started from the repo root, lists it under `/mcp`.
 
 ### 5.3 Backend (from `backend/`; the same in `agent2/`, on port 8001)
@@ -561,7 +564,7 @@ Read the file itself; this section only explains it (a copy here would go stale)
 
 - **backend:** a Postgres 18 service, then `uv sync --locked` → ruff check → ruff format --check → pyright → `alembic upgrade head` (migrations apply to an empty database) → pytest.
 - **agent2:** the same in `agent2/`, without Postgres (add the service once agent 2 stores data).
-- **frontend:** added with `frontend/`.
+- **frontend:** Node from `.nvmrc`, then `npm ci` → lint → test → build.
 - **docker:** `docker compose --profile full build`, after the other jobs pass.
 - **Action versions** (checked 2026-12-05): `actions/checkout@v7`, `astral-sh/setup-uv@v10.4.2` (it publishes no floating major tag), `actions/setup-node@v7`.
 
