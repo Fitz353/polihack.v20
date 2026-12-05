@@ -1,6 +1,6 @@
 # Roadmap
 
-Big picture only. Day-to-day tasks live in GitHub Issues, so PRs don't conflict on this file.
+Big picture and the task list: the Build phases below are what we work on (no GitHub Issues).
 Anyone updates it in their PR: add proposals, tick milestones, add finished features to Done.
 Edit only your own lines, so PRs don't conflict.
 
@@ -14,7 +14,7 @@ Edit only your own lines, so PRs don't conflict.
 
 ## Build phases
 Owners in TEAM_PLAN section 2. Each coder works on their own branch with their own Claude session; PRs stay under
-about 400 lines. Tasks are GitHub Issues.
+about 400 lines. Post in the team chat what you take.
 
 **Phase 0: Vlad alone, so the others can work in parallel**
 1. Scaffold (TEAM_PLAN 5.2) in two PRs: backend + agent2 skeleton + compose + CI, then frontend.
@@ -28,12 +28,26 @@ references with Mara and Ionela and sketches the three screens; Mara and Ionela 
 contract template, then draft the demo script.
 
 **Phase 1: first vertical slice, until about hour 8** (upload → the agent reads → checks → the dashboard shows it live)
-- Vlad: office agent tools (extract fields with Gemini, checks as pure functions with tests, create request); an
-  agent run on each upload; AG-UI stream; fake-model tests.
-- Seceac: models + migrations + seed; upload endpoint + file storage; username login + role switcher; case and
-  findings endpoints.
-- Stefan: app shell + role switcher + i18n; dashboard + case workspace (documents, case form, findings), mocks
-  first, then the real endpoints.
+- Vlad: office agent in ADK on Postgres sessions (as in the spike). Tools are thin wrappers over services that
+  call `policy.check()`: extract fields with Gemini (value + page + quote into `extracted_field`), run the checks
+  (pure functions with tests: completeness, owner, area, cadastral, expiry, marriage, mortgage; each records the
+  document versions it read in `check_result_document`), create a request. An agent run on every upload, every
+  action in `agent_action`. AG-UI endpoint to the dashboard; `GET /api/agent/approvals`. Endpoints: checks
+  (list, run), document fields, agent actions. Fake-model tests only.
+  Done when: an upload is read and checked, and the dashboard shows it live.
+- Seceac: username login with a session cookie, `GET /me`, the demo role switcher (a real user switch); seed the
+  demo case (apartment, married seller, one buyer, appointment tomorrow); upload + file storage (a new version is
+  a new `document` row with `is_current`); `/cases`, `/cases/{id}`, checklist (from `document_requirement` and
+  per-party facts), documents, `/dashboard`. Services call `policy.check()` and scope to the user's own cases.
+  Tests on real Postgres with the `db` fixture. Replace each 501 stub you build.
+  Done when: the seeded users log in, and the notary sees the demo case with its checklist.
+- Stefan: theme + references first (`design-brief`); app shell with the role switcher and the EN/RO toggle;
+  notary dashboard (needs you, upcoming, what the agents did) and case workspace tabs (documents, case form,
+  findings). Mocks in `frontend/src/mocks/` shaped like `contracts/openapi.json`, swapped for real endpoints as
+  they land. Open approvals reload after a refresh.
+  Done when: the three screens render from mocks and switch to real data as endpoints are built.
+- Mara, Ionela: references for every screen, fake SPECIMEN documents (including the late one, 68.20 m²), the
+  contract template with placeholders, the demo script draft from product.md section 0.
 
 **Phase 2: the rest of the MVP, hours 8–16**
 - Vlad: confirmations + late-document invalidation; notary chat commands; A2UI payloads; client assistant in

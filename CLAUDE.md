@@ -27,15 +27,18 @@ case files): docs/product.md. Read it before building a feature.
 - docs/product.md: what we build: roles, agents, workflow, documents and checks, screens, protocols, demo simplifications.
 - docs/TEAM_PLAN.md: workflow, rules and their reasons, commands, CI, agent architecture, demo setup, frontend design process.
 - docs/decisions.md: decisions already made. Read it before proposing architecture, UI or dependency changes.
-- docs/roadmap.md: milestones and proposals. Tasks are GitHub Issues (`gh issue view <n>`).
+- docs/roadmap.md: milestones, proposals, and the Build phases, which are the task list (no GitHub Issues).
+- contracts/: generated contracts both sides build against (OpenAPI, A2A, A2UI catalog); permissions: backend/app/policy.py.
+
+## Start here: every session runs the `start-task` skill (branch, what to read, plan, checks, PR; TEAM_PLAN 7)
 
 ## Tools: use them (every teammate has the same set, from .claude/settings.json and .mcp.json)
 - New feature: plan mode, then `/feature-dev` (explores the code, designs, builds, reviews).
 - Subagents: Explore for searches across many files; Plan for a design; independent subtasks in parallel subagents.
   Give each one the files and the goal, so it doesn't start cold.
 - Before using a library API: read its current docs (links in TEAM_PLAN 3.3); our libraries are newer than your training.
-- Frontend: the frontend-design skill, and the shadcn MCP to add components (`npx shadcn@latest add`). References still
-  come from the user (rule 8).
+- Frontend: the `design-brief` skill first (references, theme, spec, browser check), which uses the frontend-design
+  skill and the shadcn MCP (`npx shadcn@latest add`).
 - Before the PR: `/pr-review-toolkit:review-pr` (tests, silent failures, types, comments), then `/simplify` or the
   code-simplifier agent once it works. `/security-review` when touching login, uploads, permissions or agent tools.
 - Commit and PR: `/commit`, `/commit-push-pr`, with the PR template filled in. `/clean_gone` deletes merged branches.
@@ -66,7 +69,8 @@ case files): docs/product.md. Read it before building a feature.
 8. Frontend: the user's references (screenshots, sketches, styles) drive the design. Build with the theme variables in
    frontend/src/index.css, shadcn/ui base components and lucide-react icons. Component sites (21st.dev, Magic UI,
    Aceternity) are optional polish, only where they fit the theme. No emoji icons, no lorem ipsum, no default-gradient
-   look. When building a new page or component and the user gave no references, ask for them.
+   look. Before any page or component, run the `design-brief` skill: ask for references (screenshots, photos,
+   sketches, styles, colors, fonts) and wait. No UI code without references, unless the user says "theme only".
 9. Name every new dependency in your summary; don't add one without saying so.
 10. Secrets: never read, print or commit .env files or keys. New env vars go in .env.example with dummy values.
 11. Tests: cover the main path of every feature and add a regression test for every bug fix.
