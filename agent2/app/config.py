@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # agent2/app/config.py -> the repo root, where .env lives. In Docker the file is absent and compose sets the env.
@@ -13,6 +14,10 @@ class Settings(BaseSettings):
 
     # Where agent 2 reaches the office agent (the backend) over A2A.
     backend_url: str = "http://localhost:8000"
+    # The same database as the backend: agent 2 owns only its A2A task table and its ADK sessions.
+    database_url: str = "postgresql+asyncpg://app:app@localhost:5432/app"
+    # Gemini key from Google AI Studio. Only a real agent run needs it; tests never do.
+    google_api_key: SecretStr | None = None
 
 
 settings = Settings()
