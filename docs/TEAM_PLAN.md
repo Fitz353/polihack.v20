@@ -334,6 +334,7 @@ Frontend gotchas from the scaffold (2026-12-05): create-vite now defaults to Oxl
 | `npm test` | Runs the Vitest tests once (the same as CI) |
 | `npx vitest` | Watch mode: reruns tests as you edit |
 | `npm run build` | Type check (`tsc -b`) plus the production bundle in `dist/`. Run it before every PR |
+| `npm run contracts` | Rewrites `contracts/a2ui-catalog.json` from the A2UI catalog (`src/a2ui/catalog.tsx`). Run it after changing a component, then the backend tests (`app/a2ui.py` builds against it) |
 | `npm run preview` | Serves the built `dist/` to check the production build |
 
 ### 5.5 Database and Docker (from the repo root)

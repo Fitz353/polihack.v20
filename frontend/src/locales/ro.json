@@ -7,5 +7,46 @@
     "checking": "Se verifică serverul…",
     "ok": "Serverul și baza de date funcționează.",
     "error": "Problemă la server: {{detail}}"
+  },
+  "a2ui": {
+    "page": "pagina {{page}}",
+    "slotPicker": {
+      "title": "Alegeți o oră",
+      "book": "Programează la această oră"
+    },
+    "caseField": {
+      "confirm": "Confirmă"
+    },
+    "fieldStatus": {
+      "unconfirmed": "Neconfirmat",
+      "confirmed": "Confirmat",
+      "out_of_date": "Neactualizat"
+    },
+    "conflict": {
+      "title": "Neconcordanță: {{label}}",
+      "pick": "Folosește această valoare",
+      "request": "Cere din nou documentul"
+    },
+    "upload": {
+      "title": "Vă rugăm să încărcați: {{document}}",
+      "due": "Necesar până la {{date}}",
+      "action": "Încarcă"
+    },
+    "approval": {
+      "title": "Necesită aprobarea dvs.",
+      "details": "Detalii",
+      "comment": "Comentariu (trimis la respingere)",
+      "approve": "Aprobă",
+      "reject": "Respinge"
+    },
+    "flag": {
+      "conflict": "Neconcordanță",
+      "needs_review": "De verificat",
+      "missing": "Lipsește"
+    },
+    "confirmClean": {
+      "text": "{{count}} câmpuri coincid în două documente, fără neconcordanțe.",
+      "action": "Confirmă toate câmpurile curate"
+    }
   }
 }
