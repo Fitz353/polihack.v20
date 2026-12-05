@@ -42,15 +42,15 @@ Mandatory requirements, and where this plan covers them:
 
 ## 2. Team and ownership
 
-Who does what is TBD. Every area below needs exactly one owner. Vlad owns the repo and reviews and merges every PR. Areas are about who decides, not about tools: everyone installs the full setup and can run the whole app.
+Three people code (Vlad, Seceac, Stefan); Mara and Ionela own everything around the code. Every area below has exactly one owner. Vlad owns the repo and reviews and merges every PR. Areas are about who decides, not about tools: everyone installs the full setup and can run the whole app. When and in what order: the build phases in `docs/roadmap.md`.
 
 | Person | Main area | Second area | Pitch / demo role | Current issue + branch |
 | --- | --- | --- | --- | --- |
-| Mara | TBD | TBD | TBD | — |
-| Ionela | TBD | TBD | TBD | — |
-| Seceac | TBD | TBD | TBD | — |
-| Stefan | TBD | TBD | TBD | — |
-| Vlad | TBD | Repo owner: reviews + merges PRs | TBD | — |
+| Vlad | Phase 0 setup (scaffold, spike, contracts as code), then Agent core + Agent 2 + A2A | Repo owner: reviews + merges PRs; DevOps | Explains the agents and protocols | — |
+| Seceac | Domain + data | MCP server (Phase 3) | TBD | — |
+| Stefan | Frontend | MCP App host in the agent chat (Phase 3) | TBD | — |
+| Mara | Pitch and demo, with Ionela (pick one lead) | Design references, fake demo documents, contract template | TBD | — |
+| Ionela | Pitch and demo, with Mara | Romanian UI translations, manual testing of every merged feature | TBD | — |
 
 Areas to cover:
 
@@ -59,7 +59,7 @@ Areas to cover:
 - **Domain + data:** the database schema, Alembic migrations, seed data (demo case and users), REST endpoints, login, roles and the demo role switcher, the contract template and Word generation.
 - **Frontend:** the notary dashboard, case workspace and client portal, the theme, the Romanian toggle, the AG-UI client, the A2UI renderer, the activity feed and the capability page.
 - **MCP Apps + DevOps:** the MCP server and its UIs, Docker, CI, the demo laptop setup (3.4), and the MCP App host inside our agent chat.
-- **Pitch and demo:** slides, a 2 to 3 minute script, a backup demo video and the submission text, plus the before/after number, the capability table and one sentence per protocol. This is real work: the owner starts on it halfway through, not in the last hour.
+- **Pitch and demo:** slides, a 2 to 3 minute script, a backup demo video and the submission text, plus the before/after number, the capability table and one sentence per protocol. Also, from the start: design references for the frontend, the fake demo documents (AI-generated, invented names, no real CNP, a "SPECIMEN" watermark), the public base contract template with its placeholders marked, the Romanian UI translations, and clicking through every merged feature. The demo script draft is due early (about hour 4), so we cut anything it doesn't show.
 
 ## 3. Tech stack and decisions
 
@@ -674,14 +674,16 @@ Decide these in the first hour, then log each answer in `docs/decisions.md`.
 - [x] Agent 1's job, agent 2's job and who it represents, and which actions need approval
 - [x] A first capability table: actors × capabilities (`docs/product.md` 2)
 - [ ] Build time, submission deadline and demo slot
-- [ ] Owner for each area, plus the pitch lead (section 2)
-- [ ] Spike owner; run the spike (3.5), then lock the stack or switch to LangGraph
+- [x] Owner for each area (section 2); pitch lead: Mara or Ionela, TBD
+- [ ] Spike (owner: Vlad, Phase 0): run it (3.5), then lock the stack or switch to LangGraph; check the exact Gemini Flash model and its free limits
 - [x] Model: Gemini via Google AI Studio keys, free tier first (exact Flash model and EU use still to check)
 - [ ] Demo laptop (3.4): whose laptop, and the full stack runs on it
 - [x] MCP Apps demo host: our own app's agent chat
 - [ ] Demo script, minute by minute (`docs/product.md` 8)
 - [ ] UI theme: colors, fonts, radius, light/dark, plus 3 to 5 reference sites (frontend lead, 7.3)
 - [ ] Vlad: create the repo, apply the 8.3 settings, add collaborators
-- [ ] DevOps owner: scaffolding (5.2)
+- [ ] Vlad: scaffolding (5.2), Phase 0
+- [ ] Vlad: contracts as code (Phase 0): first DB models + migration, API schemas and endpoint list, A2A message types, A2UI component catalog
+- [ ] File storage for uploads: proposal is a local gitignored folder, metadata in Postgres
 - [ ] Everyone: install uv and Python 3.14 (5.1), the check command passes, Claude plugins installed including pyright-lsp (6.1), and optionally a 21st.dev API key (6.4)
 - [ ] Project skills or subagents worth sharing in `.claude/`

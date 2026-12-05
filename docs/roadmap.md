@@ -12,6 +12,40 @@ Edit only your own lines, so PRs don't conflict.
 - [ ] M4 Polish + demo: the late-document moment, Romanian toggle, capability table page, README for judges, backup video, feature freeze
 - [ ] M5 Pitch: slides, script, before/after number, submission (TBD)
 
+## Build phases
+Owners in TEAM_PLAN section 2. Each coder works on their own branch with their own Claude session; PRs stay under
+about 400 lines. Tasks are GitHub Issues.
+
+**Phase 0: Vlad alone, so the others can work in parallel**
+1. Scaffold (TEAM_PLAN 5.2) in two PRs: backend + agent2 skeleton + compose + CI, then frontend.
+2. Spike on a throwaway branch (TEAM_PLAN 3.5, 90 min); results in `decisions.md`; stack locked or LangGraph.
+3. Contracts as code: first DB models + migration, API schemas and endpoint list, A2A message types, A2UI component
+   catalog. Seceac and Stefan review this PR.
+4. Done when everyone has pulled `main` and runs the app locally (M0 + M1).
+
+Meanwhile no code from the others: Seceac reads `product.md` and drafts what the data layer needs; Stefan collects
+references with Mara and Ionela and sketches the three screens; Mara and Ionela make the fake documents and the
+contract template, then draft the demo script.
+
+**Phase 1: first vertical slice, until about hour 8** (upload → the agent reads → checks → the dashboard shows it live)
+- Vlad: office agent tools (extract fields with Gemini, checks as pure functions with tests, create request); an
+  agent run on each upload; AG-UI stream; fake-model tests.
+- Seceac: models + migrations + seed; upload endpoint + file storage; username login + role switcher; case and
+  findings endpoints.
+- Stefan: app shell + role switcher + i18n; dashboard + case workspace (documents, case form, findings), mocks
+  first, then the real endpoints.
+
+**Phase 2: the rest of the MVP, hours 8–16**
+- Vlad: confirmations + late-document invalidation; notary chat commands; A2UI payloads; client assistant in
+  `agent2/` + A2A (booking, requests).
+- Seceac: requests, booking + slots endpoints; Word generation (new dependency docxtpl) + approve endpoint.
+- Stefan: client portal, one-click confirm, draft tab, slot picker, A2UI renderer.
+
+**Phase 3: stretch + polish, hours 16–21:** MCP server (Seceac) + MCP App in the chat (Stefan), capability page,
+Romanian strings in, the late-document moment rehearsed.
+
+**Phase 4: hours 21–24:** feature freeze, rehearsals on the demo laptop, backup video, README for judges.
+
 ## Proposed (ideas not yet agreed)
 - Real login: email + password or phone + SMS code, 30-day session (Vlad)
 - Human office-assistant role: the notary's rights minus approval (Vlad)
