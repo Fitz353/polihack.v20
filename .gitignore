@@ -24,6 +24,9 @@ coverage/
 # Logs
 *.log
 
+# Original Romanian idea spec, superseded by docs/product.md (kept locally only)
+NOTARLY_AI_SPECIFICATII.md
+
 # OS / editors
 .DS_Store
 .idea/
