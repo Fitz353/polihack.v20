@@ -3,8 +3,10 @@
 Every variable is listed with a dummy value in .env.example. Ask before adding one: this is a shared file.
 """
 
+import secrets
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/app/config.py -> the repo root, where .env lives. In Docker the file is absent and compose sets the env.
@@ -20,6 +22,9 @@ class Settings(BaseSettings):
     agent2_url: str = "http://localhost:8001"
     # The React build to serve from the backend (set in the Docker image). Unset in dev, where Vite serves it.
     frontend_dist: Path | None = None
+    # Signs the login session cookie. Unset: a random key per process, so every restart (each `fastapi dev` reload
+    # too) logs everyone out; main.py warns about it at startup.
+    session_secret: str = Field(default_factory=lambda: secrets.token_urlsafe(32), min_length=32)
 
 
 settings = Settings()
