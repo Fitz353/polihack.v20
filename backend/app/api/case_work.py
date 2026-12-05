@@ -5,8 +5,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Form, UploadFile
 
+from app.api.deps import NOT_LOGGED_IN, CurrentUser
 from app.api.stub import NOT_BUILT, not_built
-from app.models.enums import DocParty, DocType
+from app.db import SessionDep
+from app.models.enums import Actor, DocParty, DocType
 from app.schemas.document import (
     AgentAction,
     CaseField,
@@ -25,8 +27,14 @@ from app.schemas.document import (
     LegalQuestion,
     PendingApproval,
 )
+from app.services import checks
 
 router = APIRouter(responses=NOT_BUILT)
+CASE_ACCESS = {
+    **NOT_LOGGED_IN,
+    403: {"description": "Not allowed for this role"},
+    404: {"description": "No such case, or not yours"},
+}
 SECEAC, VLAD = "Seceac", "Vlad"
 
 
@@ -78,14 +86,16 @@ async def confirm_clean_fields(case_id: int) -> Confirmed:
     not_built(SECEAC)
 
 
-@router.get("/cases/{case_id}/checks", tags=["checks"])
-async def list_checks(case_id: int) -> list[CheckResult]:
-    not_built(VLAD)
+@router.get("/cases/{case_id}/checks", tags=["checks"], responses=CASE_ACCESS)
+async def list_checks(case_id: int, user: CurrentUser, db: SessionDep) -> list[CheckResult]:
+    """The stored results of the 7 checks, each with the document versions it read."""
+    return await checks.list_checks(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
-@router.post("/cases/{case_id}/checks/run", tags=["checks"])
-async def run_checks(case_id: int) -> list[CheckResult]:
-    not_built(VLAD)
+@router.post("/cases/{case_id}/checks/run", tags=["checks"], responses=CASE_ACCESS)
+async def run_checks(case_id: int, user: CurrentUser, db: SessionDep) -> list[CheckResult]:
+    """Runs the 7 checks on the case's current documents and replaces the stored results."""
+    return await checks.run_checks(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
 @router.get("/cases/{case_id}/requests", tags=["requests"])

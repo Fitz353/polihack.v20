@@ -2,13 +2,16 @@ import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.api import auth, capabilities, case_work, cases, health
 from app.config import settings
 from app.db import engine
 from app.frontend import mount_frontend
+from app.policy import PermissionDenied
+from app.services.checks import CaseNotFound
 
 
 @asynccontextmanager
@@ -27,6 +30,18 @@ app = FastAPI(title="NOTARLY", lifespan=lifespan)
 app.add_middleware(
     SessionMiddleware, secret_key=settings.session_secret, session_cookie="notarly_session", same_site="lax"
 )
+
+
+@app.exception_handler(PermissionDenied)
+async def permission_denied(_request: Request, error: PermissionDenied) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status_code=403)
+
+
+@app.exception_handler(CaseNotFound)
+async def case_not_found(_request: Request, _error: CaseNotFound) -> JSONResponse:
+    return JSONResponse({"detail": "No such case"}, status_code=404)
+
+
 app.include_router(health.router, prefix="/api")
 app.include_router(capabilities.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
