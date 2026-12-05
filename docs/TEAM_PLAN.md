@@ -125,6 +125,7 @@ Everyone installs uv, Node, Git, Docker Desktop and Claude Code (5.1), whatever 
 - **The AI is called only from our backend services** (the app and agent 2). Why: an API key in frontend code is visible to anyone who opens the browser's dev tools.
 - **Keys live in `.env`** (gitignored) and reach the app as environment variables, on the demo laptop too. Why: the repo is public.
 - **Each developer uses their own model key; one key is kept for the live demo only.** Why: free tiers have daily limits, and five people testing agent loops on one key would run it out before the pitch.
+- **Only agent work needs a key.** Frontend, endpoint and database work runs without one; agent features then show a clear "no model key" error, never a fake answer. The free tier costs nothing (it has daily limits); billing goes on only for the demo key, if at all. Why: nobody spends quota on work that doesn't need the model.
 - **Tests and CI never call the real AI API.** Agents run on a fake model in tests (9.1). Why: real calls cost quota or money, need a secret the public repo can't expose, and make tests flaky.
 - **When an AI call fails, the user sees an error**, not an invented answer (10.2).
 - **Limits:** a maximum number of tool calls per agent run and of runs per user per hour; a spending limit if we ever use a paid key. Why: one agent loop bug can burn the whole quota or budget.
@@ -520,6 +521,8 @@ Use `<type>/<short-kebab-name>`, the standard GitHub-flow form. Git rejects bran
 - **Merge `origin/main` into your branch** before asking for review, and fix conflicts locally. Why: Vlad reviews what will actually land, and CI tests it.
 - **Vlad reviews and merges every PR.** AI review (`/code-review`, `/pr-review-toolkit:review-pr`) is welcome, but a human reads the diff. Vlad's own PRs get approved by any teammate. Why: one person with the whole picture keeps the code consistent and spots overlapping work, and AI review misses intent.
 - **Squash merge only;** the branch is deleted automatically. Why: one commit per feature on `main`, easy to revert if it breaks the demo.
+- **Branch from a fresh `main`, never from someone's unmerged branch.** Why: after a squash merge, `main` has the work as one new commit, so a branch built on the old commits shows conflicts (it happened with #5). If you must build on an open PR, merge `origin/main` into your branch right after that PR is merged, keeping your side.
+- **After your PR is merged:** `git switch main && git pull`, then delete the local branch with `git branch -D <name>` (plain `-d` refuses after a squash merge) or run `/clean_gone`.
 - **Conflicts:** the PR merged second resolves them, together with the author of the other change. Why: together they know both changes.
 
 ### 8.3 GitHub settings (Vlad, once)

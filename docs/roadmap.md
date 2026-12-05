@@ -60,3 +60,4 @@ Romanian strings in, the late-document moment rehearsed.
 
 ## Done
 - (one line each: feature, PR #)
+- Scaffold: backend, agent2, compose, CI (#4); frontend, served by the backend in Docker (#5)
