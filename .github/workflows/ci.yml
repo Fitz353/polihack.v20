@@ -49,6 +49,19 @@ jobs:
     defaults:
       run:
         working-directory: agent2
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U app"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://app:app@localhost:5432/app_test  # agent 2 keeps A2A tasks in Postgres
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2  # no floating v10 tag: pin the full version
