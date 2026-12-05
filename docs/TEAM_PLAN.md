@@ -312,12 +312,13 @@ Frontend gotchas from the scaffold (2026-12-05): create-vite now defaults to Oxl
 | `uv sync` | Installs the exact versions from `uv.lock`, and the right Python. Run it after every pull |
 | `uv add <pkg>` / `uv add --dev <pkg>` | Adds a dependency. It changes `pyproject.toml` and `uv.lock`, so mention it in the PR |
 | `uv run fastapi dev app/main.py` | Starts the API with hot reload on http://localhost:8000 (API docs at /docs) |
-| `uv run pytest` | Runs the tests (the database must be up: `docker compose up -d db`) |
+| `uv run pytest` | Runs the tests (the database must be up and migrated: `docker compose up -d db`, then `uv run alembic upgrade head`). DB tests run in a transaction that is rolled back (the `db` fixture) |
 | `uv run ruff check .` / `uv run ruff format .` | Lint / format the code |
 | `uv run pyright` | Type check |
 | `uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest` | The full check CI runs. Run it before every PR, so CI doesn't fail on something you could have caught |
 | `uv run alembic revision --autogenerate -m "add orders"` | Creates a migration from model changes. Read the generated file before committing it |
 | `uv run alembic upgrade head` | Applies all migrations to your local database |
+| `uv run python -m app.seed` | Adds the demo users and the document checklist. Safe to run again |
 
 ### 5.4 Frontend (from `frontend/`)
 
