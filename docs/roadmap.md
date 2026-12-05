@@ -5,7 +5,7 @@ Anyone updates it in their PR: add proposals, tick milestones, add finished feat
 Edit only your own lines, so PRs don't conflict.
 
 ## Milestones
-- [ ] M0 Setup: repo, rulesets, scaffold, CI green on an empty app, everyone runs it locally (TBD date)
+- [x] M0 Setup: repo, rulesets, scaffold, CI green on an empty app, everyone runs it locally, 2026-12-05
 - [x] M1 Spike: the checks in TEAM_PLAN 3.5 pass; stack locked (ADK), 2026-12-05
 - [ ] M2 MVP: the NOTARLY flow end to end on the demo laptop (docs/product.md 3): booking → uploads → the office agent reads and checks → requests → the notary confirms → draft → approval, over AG-UI + A2UI
 - [ ] M3 Interop: the client assistant running as its own service and talking to the office agent over A2A; the MCP App rendering inside our agent chat
@@ -16,12 +16,12 @@ Edit only your own lines, so PRs don't conflict.
 Owners in TEAM_PLAN section 2. Each coder works on their own branch with their own Claude session; PRs stay under
 about 400 lines. Post in the team chat what you take.
 
-**Phase 0: Vlad alone, so the others can work in parallel**
-1. Scaffold (TEAM_PLAN 5.2) in two PRs: backend + agent2 skeleton + compose + CI, then frontend.
-2. Spike on a throwaway branch (TEAM_PLAN 3.5, 90 min); results in `decisions.md`; stack locked or LangGraph.
-3. Contracts as code: first DB models + migration, API schemas and endpoint list, A2A message types, A2UI component
+**Phase 0: Vlad alone, so the others can work in parallel (done 2026-12-05)**
+1. [x] Scaffold (TEAM_PLAN 5.2) in two PRs: backend + agent2 skeleton + compose + CI, then frontend.
+2. [x] Spike on a throwaway branch (TEAM_PLAN 3.5, 90 min); results in `decisions.md`; stack locked or LangGraph.
+3. [x] Contracts as code: first DB models + migration, API schemas and endpoint list, A2A message types, A2UI component
    catalog. Seceac and Stefan review this PR.
-4. Done when everyone has pulled `main` and runs the app locally (M0 + M1).
+4. [x] Done when everyone has pulled `main` and runs the app locally (M0 + M1).
 
 Meanwhile no code from the others: Seceac reads `product.md` and drafts what the data layer needs; Stefan collects
 references with Mara and Ionela and sketches the three screens; Mara and Ionela make the fake documents and the
@@ -76,3 +76,6 @@ Romanian strings in, the late-document moment rehearsed.
 ## Done
 - (one line each: feature, PR #)
 - Scaffold: backend, agent2, compose, CI (#4); frontend, served by the backend in Docker (#5)
+- Spike: ADK approvals, restart, A2A on Postgres (#6)
+- Contracts: DB tables + migration 0001 + seed (#7); API endpoints + schemas + permission policy (#10); A2A messages, agent 2 state in Postgres (#8); A2UI catalog + backend builders (#9)
+- Team workflow: `start-task` and `design-brief` skills, product summary, demo brief (#14)

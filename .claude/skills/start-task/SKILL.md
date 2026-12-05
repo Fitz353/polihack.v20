@@ -19,7 +19,8 @@ what they take, so two people don't build the same thing.
 
 ## 2. Branch
 - `git switch main && git pull`, then `git switch -c <type>/<kebab-name>` with type feature, fix, docs or chore.
-- Never work on `main`. Never branch from someone's unmerged branch (TEAM_PLAN 8.2).
+- Never work on `main`. Branch from fresh `main`; if the task needs your own previous unmerged PR, branch from
+  that branch and write "stacked on <branch>" in the PR. Never from someone else's unmerged branch (TEAM_PLAN 8.2).
 - `uv sync` / `npm ci` and `uv run alembic upgrade head` if the pull brought dependency or migration changes.
 
 ## 3. Read before writing
