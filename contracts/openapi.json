@@ -1,0 +1,3321 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NOTARLY",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "description": "Reports whether the app can reach the database. 503 with the error type when it can't.",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/capabilities": {
+      "get": {
+        "tags": [
+          "capabilities"
+        ],
+        "summary": "Capabilities",
+        "description": "The capability table, generated from the permission policy (shown on a page in the app).",
+        "operationId": "capabilities_api_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CapabilityRow"
+                  },
+                  "type": "array",
+                  "title": "Response Capabilities Api Capabilities Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "description": "Demo login: username only, sets the session cookie. The role switcher logs in as another seeded user.",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_api_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "operationId": "me_api_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          }
+        }
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Dashboard",
+        "description": "The notary's dashboard: what needs them, upcoming appointments, what the agents did.",
+        "operationId": "dashboard_api_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          }
+        }
+      }
+    },
+    "/api/cases": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "List Cases",
+        "description": "The notary sees every case; a seller or buyer only their own.",
+        "operationId": "list_cases_api_cases_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Cases Api Cases Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Get Case",
+        "operationId": "get_case_api_cases__case_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/slots": {
+      "get": {
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Free Slots",
+        "description": "Free 1-hour slots in the notary's working hours (Mon-Fri 9-17).",
+        "operationId": "free_slots_api_slots_get",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Slot"
+                  },
+                  "title": "Response Free Slots Api Slots Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings": {
+      "get": {
+        "tags": [
+          "bookings"
+        ],
+        "summary": "List Bookings",
+        "operationId": "list_bookings_api_bookings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Booking"
+                  },
+                  "type": "array",
+                  "title": "Response List Bookings Api Bookings Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Request Booking",
+        "operationId": "request_booking_api_bookings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings/{booking_id}/accept": {
+      "post": {
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Accept Booking",
+        "description": "Notary only: accepting creates the case.",
+        "operationId": "accept_booking_api_bookings__booking_id__accept_post",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Booking Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings/{booking_id}/decline": {
+      "post": {
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Decline Booking",
+        "operationId": "decline_booking_api_bookings__booking_id__decline_post",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Booking Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/invite": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Invite Other Party",
+        "description": "The booking party invites the other one (product.md 3, step 1).",
+        "operationId": "invite_other_party_api_cases__case_id__invite_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invite"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invites/{token}/accept": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Accept Invite",
+        "description": "The logged-in user joins the case as the invited party.",
+        "operationId": "accept_invite_api_invites__token__accept_post",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/parties/me/facts": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Set My Facts",
+        "description": "Each party answers for themselves; the checklist is rebuilt from these facts.",
+        "operationId": "set_my_facts_api_cases__case_id__parties_me_facts_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartyFacts"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/checklist": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Checklist",
+        "description": "The requirement rows that apply to this case's facts, with what is uploaded.",
+        "operationId": "checklist_api_cases__case_id__checklist_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChecklistItem"
+                  },
+                  "title": "Response Checklist Api Cases  Case Id  Checklist Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/documents": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "List Documents",
+        "operationId": "list_documents_api_cases__case_id__documents_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Document"
+                  },
+                  "title": "Response List Documents Api Cases  Case Id  Documents Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Upload Document",
+        "description": "Stores a new version when the case already has this document; starts an office agent run.",
+        "operationId": "upload_document_api_cases__case_id__documents_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_document_api_cases__case_id__documents_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{document_id}/file": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Document File",
+        "description": "The uploaded file itself.",
+        "operationId": "document_file_api_documents__document_id__file_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{document_id}/fields": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Document Fields",
+        "description": "Every value read from one document, with page and quote: for showing two documents side by side.",
+        "operationId": "document_fields_api_documents__document_id__fields_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExtractedField"
+                  },
+                  "title": "Response Document Fields Api Documents  Document Id  Fields Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/fields": {
+      "get": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "List Fields",
+        "operationId": "list_fields_api_cases__case_id__fields_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CaseField"
+                  },
+                  "title": "Response List Fields Api Cases  Case Id  Fields Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fields/{field_id}/confirm": {
+      "post": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "Confirm Field",
+        "description": "Notary only.",
+        "operationId": "confirm_field_api_fields__field_id__confirm_post",
+        "parameters": [
+          {
+            "name": "field_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Field Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseField"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/fields/confirm-clean": {
+      "post": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "Confirm Clean Fields",
+        "description": "Notary only: every clean field in one click.",
+        "operationId": "confirm_clean_fields_api_cases__case_id__fields_confirm_clean_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Confirmed"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/checks": {
+      "get": {
+        "tags": [
+          "checks"
+        ],
+        "summary": "List Checks",
+        "operationId": "list_checks_api_cases__case_id__checks_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CheckResult"
+                  },
+                  "title": "Response List Checks Api Cases  Case Id  Checks Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/checks/run": {
+      "post": {
+        "tags": [
+          "checks"
+        ],
+        "summary": "Run Checks",
+        "operationId": "run_checks_api_cases__case_id__checks_run_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CheckResult"
+                  },
+                  "title": "Response Run Checks Api Cases  Case Id  Checks Run Post"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/requests": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "List Requests",
+        "operationId": "list_requests_api_cases__case_id__requests_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocRequest"
+                  },
+                  "title": "Response List Requests Api Cases  Case Id  Requests Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Create Request",
+        "operationId": "create_request_api_cases__case_id__requests_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocRequestCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocRequest"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/requests/{request_id}/answer": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Answer Request",
+        "operationId": "answer_request_api_requests__request_id__answer_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocRequestAnswer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocRequest"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/legal-questions": {
+      "get": {
+        "tags": [
+          "legal questions"
+        ],
+        "summary": "List Legal Questions",
+        "operationId": "list_legal_questions_api_cases__case_id__legal_questions_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LegalQuestion"
+                  },
+                  "title": "Response List Legal Questions Api Cases  Case Id  Legal Questions Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/legal-questions/{question_id}/decide": {
+      "post": {
+        "tags": [
+          "legal questions"
+        ],
+        "summary": "Decide Legal Question",
+        "description": "Notary only.",
+        "operationId": "decide_legal_question_api_legal_questions__question_id__decide_post",
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegalDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalQuestion"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/drafts": {
+      "post": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Generate Draft",
+        "description": "From confirmed data only; a missing placeholder fails the generation, it is never guessed.",
+        "operationId": "generate_draft_api_cases__case_id__drafts_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "409": {
+            "description": "Not ready: what is missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftBlocked"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/drafts/current": {
+      "get": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Current Draft",
+        "operationId": "current_draft_api_cases__case_id__drafts_current_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drafts/{draft_id}/approve": {
+      "post": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Approve Draft",
+        "description": "Notary only: locks the data the draft was built from.",
+        "operationId": "approve_draft_api_drafts__draft_id__approve_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drafts/{draft_id}/send-back": {
+      "post": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Send Back Draft",
+        "operationId": "send_back_draft_api_drafts__draft_id__send_back_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftSendBack"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drafts/{draft_id}/file": {
+      "get": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Draft File",
+        "description": "The Word file, for the notary's final edits.",
+        "operationId": "draft_file_api_drafts__draft_id__file_get",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent-actions": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "List Agent Actions",
+        "description": "The audit trail: every agent action.",
+        "operationId": "list_agent_actions_api_agent_actions_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgentAction"
+                  },
+                  "title": "Response List Agent Actions Api Agent Actions Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent/approvals": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Pending Approvals",
+        "description": "Paused tool calls in this AG-UI thread, so the UI shows open approvals again after a refresh.",
+        "operationId": "pending_approvals_api_agent_approvals_get",
+        "parameters": [
+          {
+            "name": "thread_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Thread Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PendingApproval"
+                  },
+                  "title": "Response Pending Approvals Api Agent Approvals Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Actor": {
+        "type": "string",
+        "enum": [
+          "notary",
+          "seller",
+          "buyer",
+          "office_agent",
+          "client_assistant",
+          "mcp_agent"
+        ],
+        "title": "Actor",
+        "description": "Who did something: a human role or an agent (TEAM_PLAN 3.3 rule 3)."
+      },
+      "AgentAction": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "on_behalf_of_user_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Behalf Of User Id"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "thread_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thread Id"
+          },
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "args": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Args"
+          },
+          "approval": {
+            "$ref": "#/components/schemas/Approval"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "actor",
+          "on_behalf_of_user_id",
+          "case_id",
+          "thread_id",
+          "tool",
+          "args",
+          "approval",
+          "result",
+          "error",
+          "created_at"
+        ],
+        "title": "AgentAction"
+      },
+      "AgentSummary": {
+        "properties": {
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Since"
+          },
+          "documents_read": {
+            "type": "integer",
+            "title": "Documents Read"
+          },
+          "conflicts_found": {
+            "type": "integer",
+            "title": "Conflicts Found"
+          },
+          "requests_sent": {
+            "type": "integer",
+            "title": "Requests Sent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "since",
+          "documents_read",
+          "conflicts_found",
+          "requests_sent"
+        ],
+        "title": "AgentSummary"
+      },
+      "Approval": {
+        "type": "string",
+        "enum": [
+          "not_needed",
+          "pending",
+          "approved",
+          "rejected"
+        ],
+        "title": "Approval"
+      },
+      "Body_upload_document_api_cases__case_id__documents_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "doc_type": {
+            "$ref": "#/components/schemas/DocType"
+          },
+          "party": {
+            "$ref": "#/components/schemas/DocParty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "doc_type",
+          "party"
+        ],
+        "title": "Body_upload_document_api_cases__case_id__documents_post"
+      },
+      "Booking": {
+        "properties": {
+          "party_role": {
+            "$ref": "#/components/schemas/PartyRole"
+          },
+          "property_type": {
+            "$ref": "#/components/schemas/PropertyType"
+          },
+          "slot_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Slot Start"
+          },
+          "answers": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Answers"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "requested_by_id": {
+            "type": "integer",
+            "title": "Requested By Id"
+          },
+          "contract_type": {
+            "$ref": "#/components/schemas/ContractType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BookingStatus"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "party_role",
+          "property_type",
+          "slot_start",
+          "answers",
+          "id",
+          "requested_by_id",
+          "contract_type",
+          "status",
+          "case_id",
+          "created_at"
+        ],
+        "title": "Booking"
+      },
+      "BookingCreate": {
+        "properties": {
+          "party_role": {
+            "$ref": "#/components/schemas/PartyRole"
+          },
+          "property_type": {
+            "$ref": "#/components/schemas/PropertyType"
+          },
+          "slot_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Slot Start"
+          },
+          "answers": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Answers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "party_role",
+          "property_type",
+          "slot_start",
+          "answers"
+        ],
+        "title": "BookingCreate"
+      },
+      "BookingStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "accepted",
+          "declined"
+        ],
+        "title": "BookingStatus"
+      },
+      "Capability": {
+        "type": "string",
+        "enum": [
+          "request_booking",
+          "accept_booking",
+          "upload_document",
+          "read_documents",
+          "run_checks",
+          "create_request",
+          "answer_from_uploads",
+          "answer_request",
+          "confirm_fields",
+          "decide_legal_question",
+          "generate_draft",
+          "approve_draft"
+        ],
+        "title": "Capability"
+      },
+      "CapabilityRow": {
+        "properties": {
+          "capability": {
+            "$ref": "#/components/schemas/Capability"
+          },
+          "rules": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Actor"
+            },
+            "type": "object",
+            "title": "Rules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "capability",
+          "rules"
+        ],
+        "title": "CapabilityRow"
+      },
+      "Case": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaseStatus"
+          },
+          "appointment_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Appointment At"
+          },
+          "parties": {
+            "items": {
+              "$ref": "#/components/schemas/Party"
+            },
+            "type": "array",
+            "title": "Parties"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "contract_type": {
+            "$ref": "#/components/schemas/ContractType"
+          },
+          "property_type": {
+            "$ref": "#/components/schemas/PropertyType"
+          },
+          "notary_id": {
+            "type": "integer",
+            "title": "Notary Id"
+          },
+          "facts": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Facts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "status",
+          "appointment_at",
+          "parties",
+          "reason",
+          "contract_type",
+          "property_type",
+          "notary_id",
+          "facts"
+        ],
+        "title": "Case"
+      },
+      "CaseField": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "field_key": {
+            "type": "string",
+            "title": "Field Key"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus"
+          },
+          "clean": {
+            "type": "boolean",
+            "title": "Clean"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedField"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "confirmed_by_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed By Id"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "field_key",
+          "value",
+          "status",
+          "clean",
+          "sources",
+          "confirmed_by_id",
+          "confirmed_at"
+        ],
+        "title": "CaseField"
+      },
+      "CaseStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "approved",
+          "cancelled"
+        ],
+        "title": "CaseStatus"
+      },
+      "CaseSummary": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaseStatus"
+          },
+          "appointment_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Appointment At"
+          },
+          "parties": {
+            "items": {
+              "$ref": "#/components/schemas/Party"
+            },
+            "type": "array",
+            "title": "Parties"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "status",
+          "appointment_at",
+          "parties",
+          "reason"
+        ],
+        "title": "CaseSummary"
+      },
+      "CheckKey": {
+        "type": "string",
+        "enum": [
+          "completeness",
+          "owner_match",
+          "area_match",
+          "cadastral_match",
+          "expiry",
+          "marriage",
+          "mortgage"
+        ],
+        "title": "CheckKey"
+      },
+      "CheckResult": {
+        "properties": {
+          "check_key": {
+            "$ref": "#/components/schemas/CheckKey"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          },
+          "document_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Document Ids"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "check_key",
+          "status",
+          "details",
+          "document_ids",
+          "updated_at"
+        ],
+        "title": "CheckResult"
+      },
+      "CheckStatus": {
+        "type": "string",
+        "enum": [
+          "passed",
+          "missing",
+          "conflict",
+          "needs_review",
+          "out_of_date"
+        ],
+        "title": "CheckStatus"
+      },
+      "ChecklistItem": {
+        "properties": {
+          "doc_type": {
+            "$ref": "#/components/schemas/DocType"
+          },
+          "from_party": {
+            "$ref": "#/components/schemas/DocParty"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/Phase"
+          },
+          "validity_kind": {
+            "$ref": "#/components/schemas/ValidityKind"
+          },
+          "validity_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validity Amount"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "uploaded",
+              "expired"
+            ],
+            "title": "Status"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_type",
+          "from_party",
+          "phase",
+          "validity_kind",
+          "validity_amount",
+          "status",
+          "document_id"
+        ],
+        "title": "ChecklistItem",
+        "description": "A checklist row that applies to this case, and where it stands."
+      },
+      "Confirmed": {
+        "properties": {
+          "confirmed": {
+            "type": "integer",
+            "title": "Confirmed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirmed"
+        ],
+        "title": "Confirmed"
+      },
+      "ContractType": {
+        "type": "string",
+        "enum": [
+          "apartment_sale"
+        ],
+        "title": "ContractType"
+      },
+      "Dashboard": {
+        "properties": {
+          "needs_you": {
+            "items": {
+              "$ref": "#/components/schemas/NeedsYou"
+            },
+            "type": "array",
+            "title": "Needs You"
+          },
+          "upcoming": {
+            "items": {
+              "$ref": "#/components/schemas/CaseSummary"
+            },
+            "type": "array",
+            "title": "Upcoming"
+          },
+          "agents": {
+            "$ref": "#/components/schemas/AgentSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "needs_you",
+          "upcoming",
+          "agents"
+        ],
+        "title": "Dashboard"
+      },
+      "DocParty": {
+        "type": "string",
+        "enum": [
+          "seller",
+          "buyer",
+          "seller_spouse",
+          "buyer_spouse",
+          "office"
+        ],
+        "title": "DocParty",
+        "description": "Whose document it is. Spouses are people in the case, not users."
+      },
+      "DocRequest": {
+        "properties": {
+          "to_user_id": {
+            "type": "integer",
+            "title": "To User Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RequestKind"
+          },
+          "doc_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "integer",
+            "title": "Case Id"
+          },
+          "created_by_actor": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "answer_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Text"
+          },
+          "answer_document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Document Id"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to_user_id",
+          "kind",
+          "message",
+          "id",
+          "case_id",
+          "created_by_actor",
+          "status",
+          "answer_text",
+          "answer_document_id",
+          "answered_at",
+          "created_at"
+        ],
+        "title": "DocRequest"
+      },
+      "DocRequestAnswer": {
+        "properties": {
+          "answer_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Text"
+          },
+          "answer_document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Document Id"
+          }
+        },
+        "type": "object",
+        "title": "DocRequestAnswer"
+      },
+      "DocRequestCreate": {
+        "properties": {
+          "to_user_id": {
+            "type": "integer",
+            "title": "To User Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RequestKind"
+          },
+          "doc_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to_user_id",
+          "kind",
+          "message"
+        ],
+        "title": "DocRequestCreate"
+      },
+      "DocType": {
+        "type": "string",
+        "enum": [
+          "id_card",
+          "property_title",
+          "land_registry_extract",
+          "fiscal_certificate",
+          "energy_certificate",
+          "marriage_certificate",
+          "owners_association_certificate",
+          "utility_bill",
+          "spouse_consent",
+          "bank_consent"
+        ],
+        "title": "DocType"
+      },
+      "Document": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "integer",
+            "title": "Case Id"
+          },
+          "doc_type": {
+            "$ref": "#/components/schemas/DocType"
+          },
+          "party": {
+            "$ref": "#/components/schemas/DocParty"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "is_current": {
+            "type": "boolean",
+            "title": "Is Current"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "mime_type": {
+            "type": "string",
+            "title": "Mime Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "uploaded_by_id": {
+            "type": "integer",
+            "title": "Uploaded By Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "doc_type",
+          "party",
+          "version",
+          "is_current",
+          "filename",
+          "mime_type",
+          "size_bytes",
+          "uploaded_by_id",
+          "created_at"
+        ],
+        "title": "Document"
+      },
+      "Draft": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "integer",
+            "title": "Case Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DraftStatus"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "approved_by_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By Id"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "version",
+          "status",
+          "comment",
+          "approved_by_id",
+          "approved_at",
+          "created_at"
+        ],
+        "title": "Draft"
+      },
+      "DraftBlocked": {
+        "properties": {
+          "unconfirmed_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unconfirmed Fields"
+          },
+          "missing_placeholders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Placeholders"
+          },
+          "open_legal_questions": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Open Legal Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unconfirmed_fields",
+          "missing_placeholders",
+          "open_legal_questions"
+        ],
+        "title": "DraftBlocked",
+        "description": "Why the draft can't be generated yet: it is built from confirmed data only, never guessed."
+      },
+      "DraftSendBack": {
+        "properties": {
+          "comment": {
+            "type": "string",
+            "title": "Comment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comment"
+        ],
+        "title": "DraftSendBack"
+      },
+      "DraftStatus": {
+        "type": "string",
+        "enum": [
+          "generated",
+          "approved",
+          "sent_back",
+          "out_of_date"
+        ],
+        "title": "DraftStatus"
+      },
+      "ExtractedField": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "field_key": {
+            "type": "string",
+            "title": "Field Key"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "document_id",
+          "field_key",
+          "value",
+          "page",
+          "quote"
+        ],
+        "title": "ExtractedField"
+      },
+      "FieldStatus": {
+        "type": "string",
+        "enum": [
+          "unconfirmed",
+          "confirmed",
+          "out_of_date"
+        ],
+        "title": "FieldStatus"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "database": {
+            "type": "string",
+            "title": "Database"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database"
+        ],
+        "title": "Health"
+      },
+      "Invite": {
+        "properties": {
+          "party_role": {
+            "$ref": "#/components/schemas/PartyRole"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "party_role",
+          "url",
+          "expires_at"
+        ],
+        "title": "Invite",
+        "description": "A link the client assistant gives its client to pass to the other party."
+      },
+      "LegalDecision": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "title": "Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "LegalDecision"
+      },
+      "LegalQuestion": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "integer",
+            "title": "Case Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LegalQuestionKind"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LegalQuestionStatus"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "decided_by_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Id"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "kind",
+          "question",
+          "status",
+          "decision",
+          "decided_by_id",
+          "decided_at"
+        ],
+        "title": "LegalQuestion"
+      },
+      "LegalQuestionKind": {
+        "type": "string",
+        "enum": [
+          "spouse_consent",
+          "mortgage"
+        ],
+        "title": "LegalQuestionKind"
+      },
+      "LegalQuestionStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "decided"
+        ],
+        "title": "LegalQuestionStatus"
+      },
+      "Login": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username"
+        ],
+        "title": "Login"
+      },
+      "NeedsYou": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "booking",
+              "fields_to_confirm",
+              "legal_question",
+              "draft_to_approve"
+            ],
+            "title": "Kind"
+          },
+          "ref_id": {
+            "type": "integer",
+            "title": "Ref Id"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "appointment_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Appointment At"
+          },
+          "outside_hours": {
+            "type": "boolean",
+            "title": "Outside Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "ref_id",
+          "case_id",
+          "title",
+          "appointment_at",
+          "outside_hours"
+        ],
+        "title": "NeedsYou",
+        "description": "One thing that waits on the notary."
+      },
+      "Party": {
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "party_role": {
+            "$ref": "#/components/schemas/PartyRole"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "display_name",
+          "party_role"
+        ],
+        "title": "Party"
+      },
+      "PartyFacts": {
+        "properties": {
+          "facts": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Facts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "facts"
+        ],
+        "title": "PartyFacts",
+        "description": "A party's own answers (married, divorced, ...); the property's (mortgage, ...) come from the seller."
+      },
+      "PartyRole": {
+        "type": "string",
+        "enum": [
+          "seller",
+          "buyer"
+        ],
+        "title": "PartyRole"
+      },
+      "PendingApproval": {
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "title": "Call Id"
+          },
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "args": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Args"
+          }
+        },
+        "type": "object",
+        "required": [
+          "call_id",
+          "tool",
+          "args"
+        ],
+        "title": "PendingApproval",
+        "description": "A paused tool call waiting for the user, reloaded after a browser refresh."
+      },
+      "Phase": {
+        "type": "string",
+        "enum": [
+          "must_have",
+          "later"
+        ],
+        "title": "Phase"
+      },
+      "PropertyType": {
+        "type": "string",
+        "enum": [
+          "apartment",
+          "house"
+        ],
+        "title": "PropertyType"
+      },
+      "RequestKind": {
+        "type": "string",
+        "enum": [
+          "document",
+          "clarification"
+        ],
+        "title": "RequestKind"
+      },
+      "RequestStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "answered",
+          "cancelled"
+        ],
+        "title": "RequestStatus"
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "notary",
+          "seller",
+          "buyer"
+        ],
+        "title": "Role",
+        "description": "A human user's role. A human office assistant may be added later (product.md 2)."
+      },
+      "Rule": {
+        "type": "string",
+        "enum": [
+          "allowed",
+          "needs_approval",
+          "user_only",
+          "denied"
+        ],
+        "title": "Rule"
+      },
+      "Slot": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "Slot"
+      },
+      "User": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "display_name",
+          "role"
+        ],
+        "title": "User"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ValidityKind": {
+        "type": "string",
+        "enum": [
+          "none",
+          "expiry_date",
+          "working_days",
+          "days",
+          "months",
+          "years"
+        ],
+        "title": "ValidityKind"
+      }
+    }
+  }
+}

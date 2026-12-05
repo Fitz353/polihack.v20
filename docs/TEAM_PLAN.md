@@ -197,6 +197,7 @@ One repo (a monorepo), with `backend/`, `agent2/` and `frontend/` side by side. 
 <repo>/
 ├── CLAUDE.md                  # short rules + pointers; Claude loads it every session
 ├── README.md                  # for judges: purpose, capability table, protocol roles, live URL, quick start
+├── contracts/                 # generated contracts both sides test against (openapi.json, a2a.schema.json, a2ui-catalog.json)
 ├── compose.yaml               # Docker Compose: db, plus a "full" profile (app + agent2) for demo/CI/backup
 ├── Dockerfile                 # the app image: builds frontend/, then serves it from the backend
 ├── .env.example               # every env var with dummy values (the real .env is gitignored)
@@ -312,12 +313,14 @@ Frontend gotchas from the scaffold (2026-12-05): create-vite now defaults to Oxl
 | `uv sync` | Installs the exact versions from `uv.lock`, and the right Python. Run it after every pull |
 | `uv add <pkg>` / `uv add --dev <pkg>` | Adds a dependency. It changes `pyproject.toml` and `uv.lock`, so mention it in the PR |
 | `uv run fastapi dev app/main.py` | Starts the API with hot reload on http://localhost:8000 (API docs at /docs) |
-| `uv run pytest` | Runs the tests (the database must be up: `docker compose up -d db`) |
+| `uv run pytest` | Runs the tests (the database must be up and migrated: `docker compose up -d db`, then `uv run alembic upgrade head`). DB tests run in a transaction that is rolled back (the `db` fixture) |
 | `uv run ruff check .` / `uv run ruff format .` | Lint / format the code |
 | `uv run pyright` | Type check |
 | `uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest` | The full check CI runs. Run it before every PR, so CI doesn't fail on something you could have caught |
 | `uv run alembic revision --autogenerate -m "add orders"` | Creates a migration from model changes. Read the generated file before committing it |
 | `uv run alembic upgrade head` | Applies all migrations to your local database |
+| `uv run python -m app.seed` | Adds the demo users and the document checklist. Safe to run again |
+| `UPDATE_CONTRACTS=1 uv run pytest tests/test_api_contract.py` | Rewrites `contracts/openapi.json` after an API change (the test fails until you do). Endpoints not built yet answer 501 |
 
 ### 5.4 Frontend (from `frontend/`)
 
