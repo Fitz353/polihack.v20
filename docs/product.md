@@ -98,7 +98,7 @@ AI interprets and coordinates; code checks and enforces; the notary confirms and
 
 ### Capability table (first version)
 
-Generated from `backend/app/policy.py` once it exists; until then this table is the contract.
+Generated from `backend/app/policy.py` (`POLICY`; served at `GET /api/capabilities`, every row tested in `backend/tests/test_policy.py`). The policy splits two rows: booking (`request_booking` / `accept_booking`) and answering (`answer_from_uploads` on its own, `answer_request` with the client's OK). Outside agents over MCP may read and run checks; their writes need approval.
 
 | Capability | Notary | Seller / buyer | Office agent | Client assistant |
 | --- | --- | --- | --- | --- |

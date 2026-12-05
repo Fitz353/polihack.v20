@@ -61,6 +61,7 @@ Romanian strings in, the late-document moment rehearsed.
 **Phase 4: hours 21–24:** feature freeze, rehearsals on the demo laptop, backup video, README for judges.
 
 ## Proposed (ideas not yet agreed)
+- Agent 2's agent card advertises `http://localhost:8001`; with `docker compose --profile full` the backend reaches it at `http://agent2:8001`, so make the card URL a setting before a Docker demo (Vlad)
 - Real login: email + password or phone + SMS code, 30-day session (Vlad)
 - Human office-assistant role: the notary's rights minus approval (Vlad)
 - Booking by phone (flow B): the notary creates the case and sends invite links (Vlad)

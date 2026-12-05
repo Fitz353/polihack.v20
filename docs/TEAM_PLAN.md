@@ -197,6 +197,7 @@ One repo (a monorepo), with `backend/`, `agent2/` and `frontend/` side by side. 
 <repo>/
 ├── CLAUDE.md                  # short rules + pointers; Claude loads it every session
 ├── README.md                  # for judges: purpose, capability table, protocol roles, live URL, quick start
+├── contracts/                 # generated contracts both sides test against (openapi.json, a2a.schema.json, a2ui-catalog.json)
 ├── compose.yaml               # Docker Compose: db, plus a "full" profile (app + agent2) for demo/CI/backup
 ├── Dockerfile                 # the app image: builds frontend/, then serves it from the backend
 ├── .env.example               # every env var with dummy values (the real .env is gitignored)
@@ -319,6 +320,7 @@ Frontend gotchas from the scaffold (2026-12-05): create-vite now defaults to Oxl
 | `uv run alembic revision --autogenerate -m "add orders"` | Creates a migration from model changes. Read the generated file before committing it |
 | `uv run alembic upgrade head` | Applies all migrations to your local database |
 | `uv run python -m app.seed` | Adds the demo users and the document checklist. Safe to run again |
+| `UPDATE_CONTRACTS=1 uv run pytest tests/test_api_contract.py` | Rewrites `contracts/openapi.json` after an API change (the test fails until you do). Endpoints not built yet answer 501 |
 
 ### 5.4 Frontend (from `frontend/`)
 
@@ -332,6 +334,7 @@ Frontend gotchas from the scaffold (2026-12-05): create-vite now defaults to Oxl
 | `npm test` | Runs the Vitest tests once (the same as CI) |
 | `npx vitest` | Watch mode: reruns tests as you edit |
 | `npm run build` | Type check (`tsc -b`) plus the production bundle in `dist/`. Run it before every PR |
+| `npm run contracts` | Rewrites `contracts/a2ui-catalog.json` from the A2UI catalog (`src/a2ui/catalog.tsx`). Run it after changing a component, then the backend tests (`app/a2ui.py` builds against it) |
 | `npm run preview` | Serves the built `dist/` to check the production build |
 
 ### 5.5 Database and Docker (from the repo root)

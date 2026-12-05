@@ -1,0 +1,330 @@
+{
+  "protocolVersion": "1.0",
+  "catalogId": "https://notarly.local/a2ui/catalog/v1.json",
+  "components": {
+    "Stack": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Stack"
+        },
+        "title": {
+          "type": "string"
+        },
+        "children": {
+          "$ref": "common_types.json#/$defs/ChildList"
+        }
+      },
+      "required": [
+        "component",
+        "children"
+      ]
+    },
+    "SlotPicker": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "SlotPicker"
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Free slot start times, ISO 8601 with offset"
+        },
+        "selected": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Represents a string"
+        },
+        "onPick": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Defines an interaction handler that can either trigger an agent-side event or execute a local renderer-side function."
+        }
+      },
+      "required": [
+        "component",
+        "slots",
+        "selected",
+        "onPick"
+      ]
+    },
+    "CaseField": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "CaseField"
+        },
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "unconfirmed",
+            "confirmed",
+            "out_of_date"
+          ]
+        },
+        "flag": {
+          "type": "string",
+          "enum": [
+            "conflict",
+            "needs_review",
+            "missing"
+          ],
+          "description": "Why it is not clean"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "document": {
+                "type": "string",
+                "description": "Document name, e.g. \"Property title\""
+              },
+              "documentId": {
+                "type": "integer",
+                "description": "Opens the document in the case workspace"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": "string",
+                "description": "The exact text the value was read from"
+              }
+            },
+            "required": [
+              "document"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "onConfirm": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Defines an interaction handler that can either trigger an agent-side event or execute a local renderer-side function."
+        }
+      },
+      "required": [
+        "component",
+        "label",
+        "value",
+        "status",
+        "sources",
+        "onConfirm"
+      ]
+    },
+    "ConfirmCleanFields": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "ConfirmCleanFields"
+        },
+        "count": {
+          "type": "integer",
+          "description": "Fields with the same value in two documents and no conflict"
+        },
+        "onConfirmAll": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Defines an interaction handler that can either trigger an agent-side event or execute a local renderer-side function."
+        }
+      },
+      "required": [
+        "component",
+        "count",
+        "onConfirmAll"
+      ]
+    },
+    "ConflictComparison": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "ConflictComparison"
+        },
+        "label": {
+          "type": "string"
+        },
+        "left": {
+          "type": "object",
+          "properties": {
+            "document": {
+              "type": "string",
+              "description": "Document name, e.g. \"Property title\""
+            },
+            "documentId": {
+              "type": "integer",
+              "description": "Opens the document in the case workspace"
+            },
+            "page": {
+              "type": "integer"
+            },
+            "quote": {
+              "type": "string",
+              "description": "The exact text the value was read from"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "document",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "right": {
+          "type": "object",
+          "properties": {
+            "document": {
+              "type": "string",
+              "description": "Document name, e.g. \"Property title\""
+            },
+            "documentId": {
+              "type": "integer",
+              "description": "Opens the document in the case workspace"
+            },
+            "page": {
+              "type": "integer"
+            },
+            "quote": {
+              "type": "string",
+              "description": "The exact text the value was read from"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "document",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "onPickLeft": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Defines an interaction handler that can either trigger an agent-side event or execute a local renderer-side function."
+        },
+        "onPickRight": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Defines an interaction handler that can either trigger an agent-side event or execute a local renderer-side function."
+        },
+        "onRequestDocument": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Defines an interaction handler that can either trigger an agent-side event or execute a local renderer-side function."
+        }
+      },
+      "required": [
+        "component",
+        "label",
+        "left",
+        "right",
+        "onPickLeft",
+        "onPickRight",
+        "onRequestDocument"
+      ]
+    },
+    "UploadRequest": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "UploadRequest"
+        },
+        "document": {
+          "type": "string",
+          "description": "Which document, in the client’s words"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "dueAt": {
+          "type": "string",
+          "description": "ISO 8601 with offset"
+        },
+        "onUpload": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Defines an interaction handler that can either trigger an agent-side event or execute a local renderer-side function."
+        }
+      },
+      "required": [
+        "component",
+        "document",
+        "reason",
+        "onUpload"
+      ]
+    },
+    "ApprovalCard": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "ApprovalCard"
+        },
+        "summary": {
+          "type": "string",
+          "description": "What will happen, in one sentence, in the user’s language"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The tool call’s arguments, shown on request"
+        },
+        "comment": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Represents a string"
+        },
+        "onApprove": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Defines an interaction handler that can either trigger an agent-side event or execute a local renderer-side function."
+        },
+        "onReject": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Defines an interaction handler that can either trigger an agent-side event or execute a local renderer-side function."
+        }
+      },
+      "required": [
+        "component",
+        "summary",
+        "args",
+        "onApprove",
+        "onReject"
+      ]
+    }
+  },
+  "$defs": {
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/Stack"
+        },
+        {
+          "$ref": "#/components/SlotPicker"
+        },
+        {
+          "$ref": "#/components/CaseField"
+        },
+        {
+          "$ref": "#/components/ConfirmCleanFields"
+        },
+        {
+          "$ref": "#/components/ConflictComparison"
+        },
+        {
+          "$ref": "#/components/UploadRequest"
+        },
+        {
+          "$ref": "#/components/ApprovalCard"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "component"
+      }
+    },
+    "anyFunction": {
+      "not": {}
+    }
+  }
+}
