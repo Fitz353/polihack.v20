@@ -25,6 +25,7 @@ case files): docs/product.md. Read it before building a feature.
 
 ## Where to look
 - docs/product.md: what we build: roles, agents, workflow, documents and checks, screens, protocols, demo simplifications.
+- docs/demo-brief.md: the pitch and demo script basis (judging criteria, demo story, materials).
 - docs/TEAM_PLAN.md: workflow, rules and their reasons, commands, CI, agent architecture, demo setup, frontend design process.
 - docs/decisions.md: decisions already made. Read it before proposing architecture, UI or dependency changes.
 - docs/roadmap.md: milestones, proposals, and the Build phases, which are the task list (no GitHub Issues).
