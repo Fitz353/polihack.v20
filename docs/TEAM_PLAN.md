@@ -289,7 +289,16 @@ Check each library's current version on PyPI and npm while doing this; the lock 
 - **Agent 2:** the same steps in `agent2/` once its role is known, without the MCP and login packages.
 - **Frontend:** `npm create vite@latest frontend -- --template react-ts`, then follow ui.shadcn.com/docs/installation/vite. It installs Tailwind 4, sets the `@/` import alias and runs `npx shadcn@latest init`. Add `react-router`, `@ag-ui/client` and `@a2ui/react`, plus Vitest + React Testing Library, and set `"test": "vitest run"` in `package.json`.
 - **Vite proxy:** in `frontend/vite.config.ts`, proxy `/api` to `http://localhost:8000`, the AG-UI stream included. Why: the browser never hits CORS errors during development.
-- **Shared files:** `compose.yaml` (a `db` service with `postgres:18`, plus `app` and `agent2` under the `full` profile), the root `Dockerfile` (build the frontend, then a Python image that serves it), `agent2/Dockerfile`, `.env.example`, `ci.yml` and the PR template. Gotcha: the `postgres:18` image expects its volume at `/var/lib/postgresql`, not `/var/lib/postgresql/data` as in older guides.
+- **Shared files:** `compose.yaml` (a `db` service with `postgres:18`, plus `app` and `agent2` under the `full` profile), the root `Dockerfile` (build the frontend, then a Python image that serves it), `agent2/Dockerfile`, `.env.example`, `ci.yml` and the PR template. Gotcha: the `postgres:18` image expects its volume at `/var/lib/postgresql`, not `/var/lib/postgresql/data` as in older guides. Gotcha: `compose.yaml` fixes the project name to `notarly`, so containers and the volume are `notarly-…` whatever the folder is called, and an old volume from another project in a folder with the same name is never reused.
+
+**First run (everyone, once the scaffold is on `main`), from the repo root.** Both services read `.env` from the repo root.
+
+```bash
+cp .env.example .env     # then put your own Gemini key in .env; never commit it
+docker compose up -d db  # Postgres 18
+cd backend && uv sync && uv run alembic upgrade head && uv run fastapi dev app/main.py  # http://localhost:8000/api/health
+cd agent2 && uv sync && uv run fastapi dev app/main.py --port 8001                       # second terminal: http://localhost:8001/health
+```
 - **shadcn MCP:** set it up with `npx shadcn@latest mcp init --client claude` and commit the `.mcp.json` it creates. Check that Claude, started from the repo root, lists it under `/mcp`.
 
 ### 5.3 Backend (from `backend/`; the same in `agent2/`, on port 8001)
@@ -391,7 +400,9 @@ All of these come from the official `anthropics/claude-plugins-official` marketp
 | typescript-lsp | Type errors and go-to-definition for Claude in `frontend/` | Always on (needs the npm install above) |
 | pyright-lsp | The same for Python in `backend/` and `agent2/` | Always on (needs the npm install above) |
 
-Built into Claude Code, no plugin needed: plan mode (Shift+Tab), `/code-review`, `/security-review`.
+Built into Claude Code, no plugin needed: plan mode (Shift+Tab), `/code-review`, `/security-review`, `/simplify`, and the Explore and Plan subagents.
+
+When to use which is in `CLAUDE.md` ("Tools"), so every session knows it without being told.
 
 ### 6.3 Shared config committed to the repo
 
@@ -512,21 +523,21 @@ Use `<type>/<short-kebab-name>`, the standard GitHub-flow form. Git rejects bran
 
 Why: rules GitHub enforces can't be forgotten under pressure, while agent deny rules are only a seatbelt.
 
-- **Ruleset on `main`:** require a PR, 1 approval and the `backend` + `frontend` status checks (plus `agent2` once it exists); block force pushes and deletion; no bypass list.
+- **Ruleset on `main`:** require a PR, 1 approval and the `backend`, `agent2` and `frontend` status checks (add each once its job has run on a PR); block force pushes and deletion; no bypass list.
 - **Merge options:** squash merge only; automatically delete head branches.
 - **Security (free on public repos):** secret scanning with push protection, Dependabot alerts, CodeQL default setup.
 - Add Mara, Ionela, Seceac and Stefan as collaborators with write access.
 
 ## 9. Testing and CI
 
-Every PR to `main` runs these jobs. `main` only accepts a PR when `backend` and `frontend` (and `agent2`, once it exists) pass. Run the same commands locally first. Why: CI is the safety net, not the first check, and a local run is faster than waiting for CI.
+Every PR to `main` runs these jobs. `main` only accepts a PR when `backend`, `agent2` and `frontend` pass. Run the same commands locally first. Why: CI is the safety net, not the first check, and a local run is faster than waiting for CI.
 
 | Job | Runs | Catches |
 | --- | --- | --- |
 | backend | `uv sync --locked` → `ruff check` → `ruff format --check` → `pyright` → `pytest`, with a Postgres service | Lint and format errors, type errors, failing tests |
-| agent2 | The same, in `agent2/` (once it exists) | The same |
+| agent2 | The same, in `agent2/` (no Postgres service yet) | The same |
 | frontend | `npm ci` → `npm run lint` → `npm test` → `npm run build` | Lint errors, type errors, failing tests, a broken bundle |
-| docker | `docker compose --profile full build` (once the Dockerfiles exist) | A broken demo build, found before demo day |
+| docker | `docker compose --profile full build` | A broken demo build, found before demo day |
 
 Left out on purpose: real AI API calls (they're faked, 3.2), and browser end-to-end tests. One Playwright smoke test is TBD if we have time.
 
@@ -546,80 +557,13 @@ Left out on purpose: real AI API calls (they're faked, 3.2), and browser end-to-
 
 ### 9.2 Workflow file: `.github/workflows/ci.yml`
 
-Created during scaffolding (it fails until `backend/` and `frontend/` exist). Check the action versions when you add it.
+Read the file itself; this section only explains it (a copy here would go stale). Added during scaffolding, 2026-12-05.
 
-```yaml
-name: CI
-on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
-permissions:
-  contents: read
-
-jobs:
-  backend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
-    services:
-      postgres:
-        image: postgres:18
-        env:
-          POSTGRES_USER: app
-          POSTGRES_PASSWORD: app
-          POSTGRES_DB: app_test
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U app"
-          --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql+asyncpg://app:app@localhost:5432/app_test
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: true
-      - run: uv sync --locked            # exact versions from uv.lock, Python from .python-version
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run pyright
-      - run: uv run pytest
-
-  # agent2: add once agent2/ exists: a copy of the backend job with working-directory: agent2
-  # (drop the Postgres service if agent 2 has no database).
-
-  frontend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run lint
-      - run: npm test                   # vitest run
-      - run: npm run build              # tsc -b (type check) + vite build
-
-  docker:
-    runs-on: ubuntu-latest
-    needs: [backend, frontend]
-    steps:
-      - uses: actions/checkout@v7
-      - run: docker compose --profile full build
-```
+- **backend:** a Postgres 18 service, then `uv sync --locked` → ruff check → ruff format --check → pyright → `alembic upgrade head` (migrations apply to an empty database) → pytest.
+- **agent2:** the same in `agent2/`, without Postgres (add the service once agent 2 stores data).
+- **frontend:** added with `frontend/`.
+- **docker:** `docker compose --profile full build`, after the other jobs pass.
+- **Action versions** (checked 2026-12-05): `actions/checkout@v7`, `astral-sh/setup-uv@v10.4.2` (it publishes no floating major tag), `actions/setup-node@v7`.
 
 ## 10. Rules
 

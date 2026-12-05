@@ -1,0 +1,46 @@
+[project]
+name = "notarly-backend"
+version = "0.1.0"
+description = "NOTARLY app: FastAPI + the office agent (agent 1)"
+requires-python = ">=3.14"
+dependencies = [
+    "ag-ui-adk>=0.15.1",
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "fastapi[standard]>=0.165.2",
+    "fastmcp>=4.2.7",
+    "google-adk[a2a]>=2.16.0",
+    "itsdangerous>=2.2.0",
+    "pwdlib[argon2]>=0.4.2",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
+]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+# ASYNC: fails the build on blocking calls inside async functions.
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC"]
+
+[tool.pyright]
+typeCheckingMode = "standard"
+pythonVersion = "3.14"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+# One event loop for the whole run, so the pooled asyncpg connections stay on the loop that opened them.
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
