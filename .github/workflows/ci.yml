@@ -33,7 +33,7 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://app:app@localhost:5432/app_test
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2  # no floating v10 tag: pin the full version
         with:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
@@ -51,7 +51,7 @@ jobs:
         working-directory: agent2
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2  # no floating v10 tag: pin the full version
         with:
           enable-cache: true
           cache-dependency-glob: agent2/uv.lock
