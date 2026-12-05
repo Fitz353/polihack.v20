@@ -563,7 +563,7 @@ Read the file itself; this section only explains it (a copy here would go stale)
 - **agent2:** the same in `agent2/`, without Postgres (add the service once agent 2 stores data).
 - **frontend:** added with `frontend/`.
 - **docker:** `docker compose --profile full build`, after the other jobs pass.
-- **Action versions** (checked 2026-12-05): `actions/checkout@v7`, `astral-sh/setup-uv@v10`, `actions/setup-node@v7`.
+- **Action versions** (checked 2026-12-05): `actions/checkout@v7`, `astral-sh/setup-uv@v10.4.2` (it publishes no floating major tag), `actions/setup-node@v7`.
 
 ## 10. Rules
 
