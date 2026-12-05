@@ -3,6 +3,23 @@
     "name": "NOTARLY",
     "tagline": "AI agents prepare the notary's case files."
   },
+  "login": {
+    "title": "Sign in",
+    "username": "Username",
+    "continue": "Continue",
+    "demo": {
+      "title": "Demo: sign in as",
+      "notary": "Notary",
+      "seller": "Seller",
+      "buyer": "Buyer"
+    },
+    "error": {
+      "required": "Enter your username.",
+      "unknownUser": "There is no user with that username.",
+      "notBuilt": "Login isn't built yet: {{detail}}",
+      "generic": "Sign-in failed: {{detail}}"
+    }
+  },
   "health": {
     "checking": "Checking the backend…",
     "ok": "Backend and database are up.",

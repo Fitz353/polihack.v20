@@ -1,12 +1,24 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Route, Routes } from 'react-router'
+
+import LoginPage from '@/pages/LoginPage'
 
 // Placeholder start page from the scaffold: it proves the proxy, the backend and the database work.
-// The app shell (role switcher, language toggle, routes) replaces it.
+// The app shell (role switcher, language toggle) replaces it.
 
 type HealthState = { kind: 'checking' } | { kind: 'ok' } | { kind: 'error'; detail: string }
 
 export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/" element={<HealthPage />} />
+    </Routes>
+  )
+}
+
+function HealthPage() {
   const { t } = useTranslation()
   const [health, setHealth] = useState<HealthState>({ kind: 'checking' })
 
