@@ -3,6 +3,23 @@
     "name": "NOTARLY",
     "tagline": "Agenții AI pregătesc dosarele notarului."
   },
+  "login": {
+    "title": "Autentificare",
+    "username": "Nume de utilizator",
+    "continue": "Continuă",
+    "demo": {
+      "title": "Demo: intră ca",
+      "notary": "Notar",
+      "seller": "Vânzător",
+      "buyer": "Cumpărător"
+    },
+    "error": {
+      "required": "Introdu numele de utilizator.",
+      "unknownUser": "Nu există niciun utilizator cu acest nume.",
+      "notBuilt": "Autentificarea nu este gata încă: {{detail}}",
+      "generic": "Autentificarea a eșuat: {{detail}}"
+    }
+  },
   "health": {
     "checking": "Se verifică serverul…",
     "ok": "Serverul și baza de date funcționează.",

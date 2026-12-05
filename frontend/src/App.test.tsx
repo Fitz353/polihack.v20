@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
 import App from '@/App'
@@ -10,13 +11,21 @@ function mockHealth(status: number, body: unknown) {
 describe('App', () => {
   it('shows that the backend is up', async () => {
     mockHealth(200, { status: 'ok', database: 'ok' })
-    render(<App />)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
     expect(await screen.findByText('Backend and database are up.')).toBeInTheDocument()
   })
 
   it('shows the real error when the database is down', async () => {
     mockHealth(503, { status: 'error', database: 'unreachable: OSError' })
-    render(<App />)
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
     expect(await screen.findByText('Backend problem: unreachable: OSError')).toBeInTheDocument()
   })
 })
