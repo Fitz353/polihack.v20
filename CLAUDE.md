@@ -10,7 +10,8 @@ case files): docs/product.md. Read it before building a feature.
 - frontend/: React 19 + Vite 8 + TypeScript, Tailwind CSS 4 + shadcn/ui, lucide-react, @ag-ui/client, @a2ui/react,
   react-i18next (English UI + Romanian toggle: every UI string through `t()`), npm
 - Protocols: AG-UI, A2UI, A2A, MCP Apps (TEAM_PLAN 3.3). Database: PostgreSQL 18 in Docker Compose.
-- AI: Gemini (keys from Google AI Studio), called from backend services only. If ADK fails the spike (TEAM_PLAN 3.5): LangGraph.
+- AI: Gemini (`gemini-3.8-flash`, keys from Google AI Studio), called from backend services only. ADK passed the spike;
+  how approvals, restarts and A2A work: docs/decisions.md (2026-12-05, spike).
 - These libraries are newer than your training data: check the pinned version and the docs (TEAM_PLAN 3.3) before
   using an API. Don't write from memory.
 - Teammates use Windows (Git Bash), macOS or Ubuntu: always use Unix-style commands and forward slashes.

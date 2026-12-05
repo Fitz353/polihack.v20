@@ -6,7 +6,7 @@ Edit only your own lines, so PRs don't conflict.
 
 ## Milestones
 - [ ] M0 Setup: repo, rulesets, scaffold, CI green on an empty app, everyone runs it locally (TBD date)
-- [ ] M1 Spike: the checks in TEAM_PLAN 3.5 pass; stack locked (or switched to LangGraph)
+- [x] M1 Spike: the checks in TEAM_PLAN 3.5 pass; stack locked (ADK), 2026-12-05
 - [ ] M2 MVP: the NOTARLY flow end to end on the demo laptop (docs/product.md 3): booking → uploads → the office agent reads and checks → requests → the notary confirms → draft → approval, over AG-UI + A2UI
 - [ ] M3 Interop: the client assistant running as its own service and talking to the office agent over A2A; the MCP App rendering inside our agent chat
 - [ ] M4 Polish + demo: the late-document moment, Romanian toggle, capability table page, README for judges, backup video, feature freeze
@@ -60,3 +60,4 @@ Romanian strings in, the late-document moment rehearsed.
 
 ## Done
 - (one line each: feature, PR #)
+- Scaffold: backend, agent2, compose, CI (#4); frontend, served by the backend in Docker (#5)
