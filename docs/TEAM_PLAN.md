@@ -459,7 +459,7 @@ list. Post in the team chat what you take.
 | Mara, Ionela | demo documents, contract template, references, `src/locales/ro.json` wording, the pitch | `docs/product.md` (section 0) |
 
 Rules that keep it conflict-free:
-- **Small PRs, merged often** (under ~400 lines, at least one a day per person). Long branches cause conflicts.
+- **Small PRs, merged often** (under ~1000 lines, at least one a day per person). Long branches cause conflicts.
 - **Pull `main` every morning and before every PR:** `git switch main && git pull`, then `git merge main` into your
   branch. Fix conflicts on your branch, never on `main`.
 - **A contract change** (a model, an endpoint shape, a policy row, an A2A message, an A2UI prop) is its own small PR,
@@ -566,7 +566,7 @@ Use `<type>/<short-kebab-name>`, the standard GitHub-flow form. Git rejects bran
 
 ### 8.2 PR rules
 
-- **One task per PR, aim for under ~400 changed lines.** Why: small PRs get reviewed in minutes and rarely conflict.
+- **One task per PR, aim for under ~1000 changed lines.** Why: small PRs get reviewed in minutes and rarely conflict.
 - **Title in commit style** (`feat: add approval endpoint`), the template filled in, and the roadmap phase / area. Why: the history stays readable.
 - **Merge `origin/main` into your branch** before asking for review, and fix conflicts locally. Why: Vlad reviews what will actually land, and CI tests it.
 - **Vlad reviews and merges every PR.** AI review (`/code-review`, `/pr-review-toolkit:review-pr`) is welcome, but a human reads the diff. Vlad's own PRs get approved by any teammate. Why: one person with the whole picture keeps the code consistent and spots overlapping work, and AI review misses intent.
