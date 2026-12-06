@@ -11,22 +11,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import office_agent
-from app.models import AgentAction, CaseFile, CaseParty
-from app.models.enums import DocParty, DocType, PartyRole
+from app.models import AgentAction, CaseFile
+from app.models.enums import DocParty, DocType
 from tests.conftest import add_doc, user
-
-
-@pytest.fixture
-async def parties(db: AsyncSession, case: CaseFile) -> dict[str, int]:
-    ids = {name: (await user(db, name)).id for name in ("seller", "buyer")}
-    db.add_all(
-        [
-            CaseParty(case_id=case.id, user_id=ids["seller"], party_role=PartyRole.SELLER),
-            CaseParty(case_id=case.id, user_id=ids["buyer"], party_role=PartyRole.BUYER),
-        ]
-    )
-    await db.commit()
-    return ids
 
 
 async def login(api: AsyncClient, username: str) -> None:

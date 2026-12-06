@@ -31,31 +31,22 @@ async def logged[T](
     call: Callable[[], Awaitable[T]],
     summary: Callable[[T], dict[str, Any]],
     thread_id: str | None = None,
+    actor: Actor = OFFICE,
+    approval: Approval = Approval.NOT_NEEDED,
 ) -> T:
     """Runs one tool call and writes its agent_action row. An error is logged as it is, then raised again."""
     user_id = user.id  # read now: a rollback expires the loaded rows
+    row = {"actor": actor, "on_behalf_of_user_id": user_id, "case_id": case_id, "tool": tool, "args": args}
     try:
         result = await call()
     except Exception as error:
         await db.rollback()  # nothing half-done stays
-        db.add(_action(tool, args, user_id, case_id, thread_id=thread_id, error=f"{type(error).__name__}: {error}"))
+        db.add(AgentAction(**row, thread_id=thread_id, approval=approval, error=f"{type(error).__name__}: {error}"))
         await db.commit()
         raise
-    db.add(_action(tool, args, user_id, case_id, thread_id=thread_id, result=summary(result)))
+    db.add(AgentAction(**row, thread_id=thread_id, approval=approval, result=summary(result)))
     await db.commit()
     return result
-
-
-def _action(tool: str, args: dict[str, Any], user_id: int, case_id: int | None, **outcome: Any) -> AgentAction:
-    return AgentAction(
-        actor=OFFICE,
-        on_behalf_of_user_id=user_id,
-        case_id=case_id,
-        tool=tool,
-        args=args,
-        approval=Approval.NOT_NEEDED,
-        **outcome,
-    )
 
 
 def default_reader() -> DocumentReader:
