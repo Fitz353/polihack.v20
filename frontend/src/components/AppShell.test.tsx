@@ -82,10 +82,17 @@ describe('app shell', () => {
     expect(within(nav).getByRole('link', { name: 'Cases' })).toBeInTheDocument()
   })
 
+  it('gives only the notary the office agent chat', async () => {
+    signInAs('notary')
+    renderApp('/dashboard')
+    expect(await screen.findByRole('button', { name: 'Office agent' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('keeps a seller out of notary pages', async () => {
     signInAs('seller')
     renderApp('/dashboard')
     expect(await screen.findByRole('heading', { name: 'Your portal' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Office agent' })).not.toBeInTheDocument()
   })
 
   it('View as signs in as another seeded user', async () => {

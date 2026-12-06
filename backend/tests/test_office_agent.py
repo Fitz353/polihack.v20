@@ -1,13 +1,17 @@
 """The office agent's chat over AG-UI (/api/agent) and its open approvals, on the fake model (TEAM_PLAN 9.1)."""
 
 import json
+import re
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
 import pytest
+from google.adk.models.llm_request import LlmRequest
+from google.adk.models.llm_response import LlmResponse
 from google.adk.tools import FunctionTool
+from google.genai import types
 from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,13 +19,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent import office_agent
 from app.agent.fake_model import OfficeFakeModel
 from app.agent.office_agent import MissingKeyModel
-from app.models import AgentAction, AppUser, CaseFile
-from app.models.enums import Actor, DocParty, DocType, Role
+from app.models import AgentAction, AppUser, CaseFile, DocRequest
+from app.models.enums import Actor, Approval, DocParty, DocType, Role
 from tests.conftest import add_doc
 
 
 async def needs_approval(case_id: int) -> dict[str, Any]:
-    """Test-only tool that waits for the user's approval (no real approval-gated tool exists in Phase 1)."""
+    """Test-only tool that waits for the user's approval, routed by a one-word keyword."""
     return {"approved_for_case": case_id}
 
 
@@ -129,6 +133,61 @@ async def test_reading_a_documents_fields_shows_in_the_case_activity(
     await chat(api, str(uuid.uuid4()), f"fields of document {title.id}")
     actions = (await api.get("/api/agent-actions", params={"case_id": case.id})).json()
     assert [a["tool"] for a in actions] == ["document_fields"]
+
+
+class RequestFakeModel(OfficeFakeModel):
+    """Asks the seller of the case in the message for a clearer ID photo (the fake model's routes take one argument)."""
+
+    async def generate_content_async(
+        self, llm_request: LlmRequest, stream: bool = False
+    ) -> AsyncGenerator[LlmResponse]:
+        last = llm_request.contents[-1] if llm_request.contents else None
+        said = " ".join(p.text for p in (last.parts or []) if p.text) if last else ""
+        number = re.search(r"\d+", said)
+        if "ask the seller" in said.lower() and number:
+            args = {
+                "case_id": int(number.group()),
+                "party": "seller",
+                "kind": "document",
+                "doc_type": "id_card",
+                "message": "Please upload a clearer photo of your ID card.",
+            }
+            call = types.FunctionCall(name="create_request", args=args)
+            yield LlmResponse(content=types.Content(role="model", parts=[types.Part(function_call=call)]))
+            return
+        async for response in super().generate_content_async(llm_request, stream):
+            yield response
+
+
+@pytest.mark.parametrize("confirmed", [True, False])
+async def test_a_request_to_a_client_waits_for_the_notarys_approval(
+    api: AsyncClient,
+    db: AsyncSession,
+    case: CaseFile,
+    parties: dict[str, int],
+    monkeypatch: pytest.MonkeyPatch,
+    confirmed: bool,
+) -> None:
+    monkeypatch.setattr(office_agent.root_agent, "model", RequestFakeModel())
+    await login(api, "notary")
+    thread = str(uuid.uuid4())
+    await chat(api, thread, f"Ask the seller of case {case.id} for a clearer ID photo")
+
+    pending = (await api.get("/api/agent/approvals", params={"thread_id": thread})).json()
+    assert [(p["tool"], p["args"]["message"]) for p in pending] == [
+        ("create_request", "Please upload a clearer photo of your ID card.")
+    ]
+    asked = select(DocRequest).where(DocRequest.message == "Please upload a clearer photo of your ID card.")
+    assert list(await db.scalars(asked)) == []  # nothing reaches the client before the approval
+
+    resume = [{"interruptId": pending[0]["call_id"], "status": "resolved", "payload": {"confirmed": confirmed}}]
+    events = await chat(api, thread, resume=resume)
+    assert ("request_id" in said(events)) is confirmed
+    assert len(list(await db.scalars(asked))) == (1 if confirmed else 0)
+    mine = select(AgentAction).where(AgentAction.tool == "create_request", AgentAction.thread_id == thread)
+    logged = list(await db.scalars(mine))
+    assert [row.approval for row in logged] == [Approval.APPROVED if confirmed else Approval.REJECTED]
+    assert (await api.get("/api/agent/approvals", params={"thread_id": thread})).json() == []
 
 
 async def test_another_notary_sees_nothing_of_my_thread(api: AsyncClient, db: AsyncSession, case: CaseFile) -> None:

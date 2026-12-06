@@ -327,6 +327,7 @@ Backend gotchas (2026-12-06):
 - The Word template (`backend/app/templates/apartment_sale.docx`) is Jinja: any `{{` or `{%` in its text is parsed, even in a comment. Sections use `{%p if x %}` / `{%p endif %}` paragraphs.
 - Python on Windows has no time zone data (no `tzdata`). For Romanian time, compute in Postgres: `timezone('Europe/Bucharest', column)`.
 - An upload starts the office agent's run as a background task. In API tests, override the `after_upload_job` and `upload_root` dependencies (see `tests/test_upload.py`), or the run calls the real model and writes to the real upload folder.
+- Tests run against the dev database inside a rolled-back transaction, so they don't leave rows, but they do see rows already there. A test that lists "all" rows (bookings, requests, agent actions) must filter to the rows it made, or it breaks once someone clicks through the app.
 
 ### 5.4 Frontend (from `frontend/`)
 

@@ -12,37 +12,44 @@ Edit only your own lines, so PRs don't conflict.
 - [ ] M4 Polish + demo: the late-document moment, Romanian toggle, capability table page, README for judges, backup video, feature freeze
 - [ ] M5 Pitch: slides, script, before/after number, submission (TBD)
 
-## Where we are (2026-12-06, night): read this first
-A new session on any laptop starts here. Phases 0–2 backend are merged (PRs #18–#33); see Done below for each piece.
+## Where we are (2026-12-06, late night): read this first
+A new session on any laptop starts here. Backend phases 0–2 are merged (PRs #18–#33); the frontend screens are in
+PRs #36–#41 (Stefan), stacked: merge them **in order** #36 → #37 → #38 → #39 → #40 → #41 (each is based on the one
+before; TEAM_PLAN 5.6), plus #35 (docs: PR size ~1000 lines). See Done below for each piece.
 
-**Built and on `main`:**
-- Backend (agent 1): every endpoint in `contracts/openapi.json` works, none answers 501.
-  - Cases, dashboard, checklist and documents.
-  - Upload, which starts the office agent's run: read with Gemini, then the checks.
-  - The 7 checks and legal questions.
-  - Case fields with confirm and confirm-clean.
-  - Late-document invalidation.
-  - Requests and the Word draft with approve and send back.
-  - Bookings, slots, invites and party facts.
-  - The office agent chat over AG-UI at `/api/agent` and `GET /api/agent/approvals`.
-- Agent 2 (client assistant): its tools (`my_requests`, `my_checklist`, and `answer_request`, which needs the client's confirmation). The backend tells it about each new request over A2A.
-- Frontend: only the theme, the login page and the app shell (top bar, View as, EN/RO, dark mode). Notary pages show "coming soon".
+**Built (on `main` once #36–#41 are merged):**
+- Backend (agent 1): every endpoint in `contracts/openapi.json` works.
+  - Cases, dashboard, checklist and documents; upload, which starts the office agent's run (read with Gemini, then
+    the checks); the 7 checks and legal questions; case fields with confirm and confirm-clean; late-document
+    invalidation; requests; the Word draft with approve and send back; bookings, slots, invites, party facts.
+  - The office agent chat over AG-UI at `/api/agent` and `GET /api/agent/approvals`. Its `create_request` waits
+    for the notary's approval in the chat (#41); approved and rejected requests are logged with their approval.
+- Agent 2 (client assistant): its tools (`my_requests`, `my_checklist`, `answer_request` with the client's
+  confirmation). The backend tells it about each new request over A2A.
+- Frontend:
+  - Notary: dashboard (needs you, upcoming, the agents' live feed), cases list, case workspace (Documents, Case
+    form, Findings, Requests, Draft).
+  - Seller/buyer: portal (my cases, booking requests; per case: what is still needed with upload in place, the
+    office's messages with reply, yes/no facts) and booking with the week slot picker.
+  - Office agent chat: a panel docked beside every notary page (AG-UI), with the approval card.
 
-**Next, in this order:**
-1. **Frontend screens on the real endpoints.** This is the biggest demo risk. Run the `design-brief` skill first; it asks for references (Stefan, Mara, Ionela).
-   - Notary dashboard: `GET /api/dashboard`; poll `GET /api/agent-actions` every few seconds for the live feed.
-   - Case workspace tabs:
-     - Documents: list, upload, file.
-     - Case form: `GET /api/cases/{id}/fields`, confirm one, confirm-clean.
-     - Findings: checks (`GET` and `POST .../checks/run`) and legal questions with decide.
-     - Requests.
-     - Draft: generate (409 lists what is missing), approve, send back, download Word.
-   - Client portal: my cases, checklist, upload my documents, answer requests, booking with the slot picker (`GET /api/slots`, `POST /api/bookings`) (done).
-   - Office agent chat: `@ag-ui/client` against `/api/agent`. Approval cards come back after a refresh from `GET /api/agent/approvals?thread_id=`.
-2. **The client's chat with their assistant**: the relay in Proposed below. Until it exists, agent 2 works over A2A but no client can chat with it.
-3. **A2UI**: payloads from the agent and the renderer. Also the capability page, which reads `GET /api/capabilities`.
-4. **Phase 3, then Phase 4** (below).
-5. **2026-12-07**: swap in the real contract template (the TODO below).
+**Next, in this order** (the full plan for step 1: [docs/plans/next-a2ui-chat.md](plans/next-a2ui-chat.md)):
+1. **A2UI in the office chat**: agent tools that show the case form and the conflict comparison as A2UI, the
+   renderer and its actions in the chat, pick-a-value for a conflict (an API change: get the team's OK), a
+   list-cases tool for "What's blocking tomorrow's cases?". Plus the **capability page** (`GET /api/capabilities`).
+2. **The client's chat with their assistant (A2A)**: the relay in Proposed below, a chat panel in the portal, A2UI
+   from agent 2 (slot picker for booking, upload request).
+3. **MCP server + MCP App** in our chat (stretch).
+4. **Phase 4**: README for judges, rehearsal, backup video.
+5. **2026-12-07**: swap in the real contract template (the TODO below; Mara, Ionela, Vlad).
+
+**Known issues:**
+- 4 backend tests fail when the dev database holds demo rows made by clicking through the app (bookings, requests,
+  agent actions): `test_bookings` accept, `test_assistant` open requests, two in `test_requests`. They pass on a
+  fresh database: `uv run python -m app.seed --reset-demo` doesn't clear them all, so recreate the database
+  (`docker compose down -v` deletes all data: only if you mean it) or fix the tests (Proposed below, Vlad).
+- Demo data on Stefan's laptop after testing: a pending booking (Fri 2026-12-11 14:00) and request #20 on
+  NTR-2026-001. Reset before a rehearsal.
 
 **Run everything locally:**
 1. Copy `.env.example` to `.env` and fill it in:
@@ -50,7 +57,7 @@ A new session on any laptop starts here. Phases 0–2 backend are merged (PRs #1
    - `AGENT2_SERVICE_TOKEN`: any secret string; the backend and agent 2 share it.
    - `SESSION_SECRET`: optional. Without it, logins and invite links don't survive a restart.
 2. `docker compose up -d db`.
-3. In `backend/`: `uv sync`, `uv run alembic upgrade head`, `uv run python -m app.seed --reset-demo`, then `uv run fastapi dev app/main.py`.
+3. In `backend/`: `uv sync`, `uv run alembic upgrade head`, `uv run python -m app.seed --reset-demo`, then `uv run fastapi dev app/main.py` (on Windows use `uv run fastapi run app/main.py` and restart it after backend changes: see Proposed).
 4. In `agent2/`: `uv sync`, then `uv run fastapi dev app/main.py --port 8001`.
 5. In `frontend/`: `npm ci`, then `npm run dev`.
 6. Log in as `notary`, `seller` or `buyer`.
@@ -101,7 +108,7 @@ contract template, then draft the demo script.
   approve / send back.
 - [ ] Stefan: client portal, one-click confirm, draft tab, slot picker, A2UI renderer. Phase 1's notary dashboard,
   the cases list, the whole case workspace (Documents, Case form, Findings, Requests, Draft) and the client portal
-  with booking are done (the app shell is done). Next: the office agent chat.
+  with booking and the office agent chat are done (the app shell is done). Next: A2UI in the chat.
 
 **TODO 2026-12-07 (Mara, Ionela, Vlad):** replace the PLACEHOLDER contract template `backend/app/templates/apartment_sale.docx` with the office's real one; keep its placeholder names (case field keys with `_` for `.`, plus `case_number`, `today`, `seller_married`, `buyer_married`, `mortgage`; sections with `{%p if ... %}` / `{%p endif %}`). Then run `uv run pytest tests/test_drafts.py`.
 
@@ -111,6 +118,9 @@ Romanian strings in, the late-document moment rehearsed.
 **Phase 4: hours 21–24:** feature freeze, rehearsals on the demo laptop, backup video, README for judges.
 
 ## Proposed (ideas not yet agreed)
+
+- An office agent tool that lists the notary's upcoming cases with their blockers (the dashboard's `upcoming`), so "What's blocking tomorrow's cases?" (product.md 5) works in the chat; today the agent only has per-case tools (Stefan/Vlad)
+- Backend tests share the dev database and some assume it holds no demo rows: with demo bookings, requests and agent actions present, 4 fail (`test_bookings` accept, `test_assistant` open requests, two in `test_requests`). Point the tests at their own database, or filter to the rows each test makes (Vlad)
 - On Windows, `uv run fastapi dev` restarts on file changes it sees under `backend/.venv` (seen 2026-12-06), which kills the office agent's background run after an upload, so nothing is read or logged; `uv run fastapi run app/main.py` (no reload) avoids it. Limit the reload to `app/`, and consider resuming an interrupted run (Stefan)
 - The client's chat with their assistant: the backend relays the logged-in seller/buyer to agent 2 over A2A (token + their id, the same per-client context as the office's messages) and answers its `input_required` confirmation for `answer_request`; booking over A2A; answers from existing uploads without a confirmation (`answer_from_uploads`) (Vlad)
 - Agent 2's agent card advertises `http://localhost:8001`; with `docker compose --profile full` the backend reaches it at `http://agent2:8001`, so make the card URL a setting before a Docker demo (Vlad)
@@ -151,3 +161,4 @@ Romanian strings in, the late-document moment rehearsed.
 - Case workspace, part 2: Findings (the 7 checks with what they compared, run again, decide legal questions), Requests (list with overdue, who sent it, the answer; new request to a party), Draft (generate, the 409's missing list, approve, send back with a comment, download Word)
 - Client portal: `/portal` (my cases, my booking requests with their status) and `/portal/cases/:id` (what is still needed from me and my spouse, upload in place; the office's messages, answered with a text or a document; yes/no answers about me and the apartment that shape the checklist)
 - Booking: `/portal/book`, a week at a time Monday to Friday (from Saturday on it opens on next week), the free hours under their day, property type and yes/no answers; a 409 says the hour was taken and reloads the free hours
+- Office agent chat: a panel docked beside every notary page (top bar button), the conversation over AG-UI with each tool the agent used, an approval card before a request reaches a client (Approve / Reject), the thread and its open approvals back after a refresh; the agent's `create_request` needs that approval
