@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 
 from app.agent.office_run import after_upload
 from app.api.deps import NOT_LOGGED_IN, CurrentUser
-from app.api.stub import NOT_BUILT, not_built
+from app.api.stub import NOT_BUILT
 from app.db import SessionDep
 from app.models.enums import Actor, DocParty, DocType
 from app.reading import ReadingError
@@ -32,7 +32,7 @@ from app.schemas.document import (
     LegalDecision,
     LegalQuestion,
 )
-from app.services import cases, checks, documents, drafts, fields, reading, requests
+from app.services import cases, checks, documents, drafts, fields, legal, reading, requests
 
 router = APIRouter(responses=NOT_BUILT)
 CASE_ACCESS = {
@@ -185,15 +185,27 @@ async def answer_request(request_id: int, body: DocRequestAnswer, db: SessionDep
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
 
 
-@router.get("/cases/{case_id}/legal-questions", tags=["legal questions"])
-async def list_legal_questions(case_id: int) -> list[LegalQuestion]:
-    not_built(SECEAC)
+@router.get("/cases/{case_id}/legal-questions", tags=["legal questions"], responses=CASE_ACCESS)
+async def list_legal_questions(case_id: int, db: SessionDep, user: CurrentUser) -> list[LegalQuestion]:
+    """Opened by the checks (a married party, a mortgage); only the notary decides them."""
+    return await legal.list_questions(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
-@router.post("/legal-questions/{question_id}/decide", tags=["legal questions"])
-async def decide_legal_question(question_id: int, body: LegalDecision) -> LegalQuestion:
+@router.post(
+    "/legal-questions/{question_id}/decide",
+    tags=["legal questions"],
+    responses={**CASE_ACCESS, 409: {"description": "Already decided, or no decision text"}},
+)
+async def decide_legal_question(
+    question_id: int, body: LegalDecision, db: SessionDep, user: CurrentUser
+) -> LegalQuestion:
     """Notary only."""
-    not_built(SECEAC)
+    try:
+        return await legal.decide(
+            db, actor=Actor(user.role), user=user, question_id=question_id, decision=body.decision
+        )
+    except legal.DecisionRejected as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
 
 
 @router.post(

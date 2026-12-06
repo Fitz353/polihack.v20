@@ -111,8 +111,10 @@ async def run_checks(db: AsyncSession, *, actor: Actor, user: AppUser, case_id: 
     ]
     if links:
         await db.execute(insert(check_result_document), links)
-    from app.services.fields import sync_fields  # fields imports this module
+    from app.services.fields import sync_fields  # these import this module
+    from app.services.legal import open_questions
 
     await sync_fields(db, case)
+    await open_questions(db, case, findings)
     await db.commit()
     return await _results(db, case.id)

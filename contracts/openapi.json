@@ -1424,6 +1424,7 @@
           "legal questions"
         ],
         "summary": "List Legal Questions",
+        "description": "Opened by the checks (a married party, a mortgage); only the notary decides them.",
         "operationId": "list_legal_questions_api_cases__case_id__legal_questions_get",
         "parameters": [
           {
@@ -1453,6 +1454,15 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
           },
           "422": {
             "description": "Validation Error",
@@ -1509,6 +1519,18 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
+          },
+          "409": {
+            "description": "Already decided, or no decision text"
           },
           "422": {
             "description": "Validation Error",
