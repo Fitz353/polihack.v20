@@ -36,3 +36,21 @@ export async function login(username: string): Promise<User> {
   if (!response.ok) throw await errorFrom(response)
   return (await response.json()) as User
 }
+
+export async function getMe(): Promise<User> {
+  const response = await fetch('/api/me')
+  if (!response.ok) throw await errorFrom(response)
+  return (await response.json()) as User
+}
+
+// The seeded users the demo "View as" switcher offers (backend/app/seed.py).
+export async function demoUsers(): Promise<User[]> {
+  const response = await fetch('/api/auth/users')
+  if (!response.ok) throw await errorFrom(response)
+  return (await response.json()) as User[]
+}
+
+export async function logout(): Promise<void> {
+  const response = await fetch('/api/auth/logout', { method: 'POST' })
+  if (!response.ok) throw await errorFrom(response)
+}

@@ -20,6 +20,44 @@
       "generic": "Autentificarea a eșuat: {{detail}}"
     }
   },
+  "session": {
+    "loading": "Se verifică cine este autentificat…",
+    "error": "Nu s-a putut verifica cine este autentificat: {{detail}}"
+  },
+  "shell": {
+    "nav": {
+      "label": "Principal",
+      "dashboard": "Panou",
+      "cases": "Dosare",
+      "portal": "Portal"
+    },
+    "viewAs": "Vezi ca",
+    "language": "Limba",
+    "theme": {
+      "dark": "Treci la modul întunecat",
+      "light": "Treci la modul luminos"
+    },
+    "menu": "Meniul contului",
+    "logout": "Deconectare",
+    "usersError": "Nu am putut încărca utilizatorii demo: {{detail}}",
+    "switchError": "Nu s-a putut schimba utilizatorul: {{detail}}",
+    "logoutError": "Deconectarea a eșuat: {{detail}}"
+  },
+  "pages": {
+    "notBuilt": "Încă nu este gata",
+    "dashboard": {
+      "title": "Panou",
+      "body": "Aici vor apărea ce așteaptă după tine, programările următoare și ce au făcut agenții."
+    },
+    "cases": {
+      "title": "Dosare",
+      "body": "Aici va apărea lista dosarelor tale."
+    },
+    "portal": {
+      "title": "Portalul tău",
+      "body": "Aici vor apărea lista ta de documente, încărcările și mesajele."
+    }
+  },
   "health": {
     "checking": "Se verifică serverul…",
     "ok": "Serverul și baza de date funcționează.",

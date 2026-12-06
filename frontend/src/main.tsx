@@ -5,11 +5,17 @@ import { BrowserRouter } from 'react-router'
 import '@/i18n'
 import '@/index.css'
 import App from '@/App'
+import SessionProvider from '@/components/SessionProvider'
+import { applyStoredTheme } from '@/lib/preferences'
+
+applyStoredTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <SessionProvider>
+        <App />
+      </SessionProvider>
     </BrowserRouter>
   </StrictMode>,
 )
