@@ -128,6 +128,23 @@ describe('notary dashboard', () => {
     await vi.waitFor(() => expect(api.getDashboard).toHaveBeenCalledTimes(2))
   })
 
+  it('a slower, older poll does not bring back a booking already accepted', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.mocked(api.acceptBooking).mockResolvedValue()
+    let resolveSlowPoll: (value: Dashboard) => void = () => {}
+    vi.mocked(api.getDashboard)
+      .mockResolvedValueOnce(DASHBOARD) // first load
+      .mockReturnValueOnce(new Promise((resolve) => (resolveSlowPoll = resolve))) // the 15 s poll, still running
+      .mockResolvedValueOnce(EMPTY) // the reload after Accept
+    renderPage()
+    const accept = await screen.findByRole('button', { name: 'Accept' })
+    await act(() => vi.advanceTimersByTimeAsync(15_000))
+    fireEvent.click(accept)
+    expect(await screen.findByText('Nothing waits on you.')).toBeInTheDocument()
+    await act(async () => resolveSlowPoll(DASHBOARD))
+    expect(screen.queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument()
+  })
+
   it('shows why a booking decision failed on its row', async () => {
     vi.mocked(api.declineBooking).mockRejectedValue(new ApiError(409, 'Booking already decided'))
     renderPage()

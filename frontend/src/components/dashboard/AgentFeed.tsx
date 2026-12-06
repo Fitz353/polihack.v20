@@ -31,6 +31,7 @@ export default function AgentFeed({
 }) {
   const { t, i18n } = useTranslation()
   const actions = feed.data?.slice(0, SHOWN) ?? []
+  const toolLabel = (tool: string) => t(`dashboard.feed.tool.${tool}`, { defaultValue: tool })
 
   return (
     <Card>
@@ -53,6 +54,10 @@ export default function AgentFeed({
         )}
       </CardHeader>
       <CardContent>
+        {/* Announces only a new latest action, not every "2 minutes ago" tick. */}
+        <p className="sr-only" aria-live="polite">
+          {actions[0] && t('dashboard.feed.latest', { action: toolLabel(actions[0].tool) })}
+        </p>
         {feed.loading ? (
           <div className="flex flex-col gap-3" aria-label={t('dashboard.loading')}>
             {[0, 1, 2, 3].map((row) => (
@@ -62,7 +67,7 @@ export default function AgentFeed({
         ) : actions.length === 0 ? (
           !feed.error && <p className="py-6 text-center text-muted-foreground">{t('dashboard.feed.empty')}</p>
         ) : (
-          <ol className="flex flex-col gap-3" aria-live="polite">
+          <ol className="flex flex-col gap-3">
             {actions.map((action) => {
               const Icon = ACTOR_ICONS[action.actor]
               const caseLabel =
@@ -76,9 +81,9 @@ export default function AgentFeed({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm">
-                      {t(`dashboard.feed.tool.${action.tool}`, { defaultValue: action.tool })}
+                      {toolLabel(action.tool)}
                       {action.approval === 'pending' && (
-                        <Badge className="ml-2" variant="outline">
+                        <Badge className="ml-2 text-card-foreground" variant="outline">
                           {t('dashboard.feed.pending')}
                         </Badge>
                       )}
@@ -88,7 +93,11 @@ export default function AgentFeed({
                       {caseLabel && <> · <span className="font-mono">{caseLabel}</span></>} ·{' '}
                       <time dateTime={action.created_at}>{formatRelative(action.created_at, now, i18n.language)}</time>
                     </p>
-                    {action.error && <p className="mt-0.5 text-xs text-destructive">{action.error}</p>}
+                    {action.error && (
+                      <p className="mt-0.5 line-clamp-2 text-xs break-words text-destructive" title={action.error}>
+                        {action.error}
+                      </p>
+                    )}
                   </div>
                 </li>
               )

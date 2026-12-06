@@ -76,7 +76,7 @@ function NeedsYouRow({ item, onChanged }: { item: NeedsYou; onChanged: () => Pro
                 <time dateTime={item.appointment_at}>{formatAppointment(item.appointment_at, i18n.language)}</time>
               </>
             )}
-            {item.outside_hours && <Badge variant="outline">{t('dashboard.needsYou.outsideHours')}</Badge>}
+            {item.outside_hours && <Badge variant="outline" className="text-card-foreground">{t('dashboard.needsYou.outsideHours')}</Badge>}
           </p>
           {error && (
             <p role="alert" className="mt-1 text-xs text-destructive">
@@ -91,13 +91,13 @@ function NeedsYouRow({ item, onChanged }: { item: NeedsYou; onChanged: () => Pro
             <Button size="sm" disabled={busy !== null} onClick={() => void decide('accept')}>
               {t('dashboard.needsYou.accept')}
             </Button>
-            <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void decide('decline')}>
+            <Button size="sm" variant="outline" className="bg-card text-card-foreground hover:bg-muted hover:text-card-foreground" disabled={busy !== null} onClick={() => void decide('decline')}>
               {t('dashboard.needsYou.decline')}
             </Button>
           </>
         ) : (
           item.case_id !== null && (
-            <Button size="sm" variant="outline" asChild>
+            <Button size="sm" variant="outline" className="bg-card text-card-foreground hover:bg-muted hover:text-card-foreground" asChild>
               <Link to={`/cases/${item.case_id}`}>
                 {t('dashboard.needsYou.open')}
                 <ChevronRight aria-hidden />

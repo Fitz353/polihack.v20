@@ -104,6 +104,7 @@
       "title": "Ce au făcut agenții",
       "description": "Fiecare acțiune a agenților pe dosarele tale, cele mai noi primele.",
       "live": "Live",
+      "latest": "Ultima acțiune a agenților: {{action}}",
       "empty": "Agenții nu au făcut încă nimic.",
       "error": "Fluxul nu s-a putut actualiza: {{detail}}",
       "pending": "Așteaptă aprobare",

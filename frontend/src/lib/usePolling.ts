@@ -13,18 +13,23 @@ export type Polled<T> = {
 export function usePolling<T>(load: () => Promise<T>, intervalMs: number): Polled<T> {
   const [state, setState] = useState<Omit<Polled<T>, 'reload'>>({ data: null, error: null, loading: true })
   const mounted = useRef(true)
+  // Only the latest load may set state: an older, slower one must not overwrite newer data.
+  const latest = useRef(0)
 
   const reload = useCallback(
-    () =>
-      load().then(
+    () => {
+      const id = ++latest.current
+      const current = () => mounted.current && id === latest.current
+      return load().then(
         (data) => {
-          if (mounted.current) setState({ data, error: null, loading: false })
+          if (current()) setState({ data, error: null, loading: false })
         },
         (err: unknown) => {
           const error = err instanceof Error ? err.message : String(err)
-          if (mounted.current) setState((previous) => ({ ...previous, error, loading: false }))
+          if (current()) setState((previous) => ({ ...previous, error, loading: false }))
         },
-      ),
+      )
+    },
     [load],
   )
 

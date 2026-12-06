@@ -40,7 +40,10 @@ export default function UpcomingCard({ cases }: { cases: CaseSummary[] }) {
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs font-medium">{item.number}</span>
-                      <Badge variant={STATUS_VARIANT[item.status]}>{t(`dashboard.upcoming.status.${item.status}`)}</Badge>
+                      <Badge
+                        variant={STATUS_VARIANT[item.status]}
+                        className={item.status === 'cancelled' ? 'text-card-foreground' : undefined}
+                      >{t(`dashboard.upcoming.status.${item.status}`)}</Badge>
                     </p>
                     <p className="truncate text-sm">
                       {item.parties.map((party) => party.display_name).join(' · ') || t('dashboard.upcoming.noParties')}

@@ -101,6 +101,7 @@
       "title": "What the agents did",
       "description": "Every agent action on your cases, newest first.",
       "live": "Live",
+      "latest": "Latest agent action: {{action}}",
       "empty": "The agents haven't done anything yet.",
       "error": "Couldn't refresh the feed: {{detail}}",
       "pending": "Waiting for approval",

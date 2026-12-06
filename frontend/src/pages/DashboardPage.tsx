@@ -78,7 +78,7 @@ export default function DashboardPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant="outline" onClick={() => void dashboard.reload()}>
+                <Button variant="outline" className="bg-card text-card-foreground hover:bg-muted hover:text-card-foreground" onClick={() => void dashboard.reload()}>
                   <RotateCw aria-hidden />
                   {t('dashboard.retry')}
                 </Button>
