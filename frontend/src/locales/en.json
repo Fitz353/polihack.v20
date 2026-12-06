@@ -20,6 +20,44 @@
       "generic": "Sign-in failed: {{detail}}"
     }
   },
+  "session": {
+    "loading": "Checking who is signed in…",
+    "error": "Couldn't check who is signed in: {{detail}}"
+  },
+  "shell": {
+    "nav": {
+      "label": "Main",
+      "dashboard": "Dashboard",
+      "cases": "Cases",
+      "portal": "Portal"
+    },
+    "viewAs": "View as",
+    "language": "Language",
+    "theme": {
+      "dark": "Switch to dark mode",
+      "light": "Switch to light mode"
+    },
+    "menu": "Account menu",
+    "logout": "Log out",
+    "usersError": "Couldn't load the demo users: {{detail}}",
+    "switchError": "Couldn't switch user: {{detail}}",
+    "logoutError": "Couldn't log out: {{detail}}"
+  },
+  "pages": {
+    "notBuilt": "Not built yet",
+    "dashboard": {
+      "title": "Dashboard",
+      "body": "What needs you, upcoming appointments and what the agents did will appear here."
+    },
+    "cases": {
+      "title": "Cases",
+      "body": "The list of your cases will appear here."
+    },
+    "portal": {
+      "title": "Your portal",
+      "body": "Your checklist, uploads and messages will appear here."
+    }
+  },
   "health": {
     "checking": "Checking the backend…",
     "ok": "Backend and database are up.",
