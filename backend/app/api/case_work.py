@@ -7,6 +7,7 @@ from typing import Annotated
 from urllib.parse import quote
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Response, UploadFile, status
+from fastapi.responses import JSONResponse
 
 from app.agent.office_run import after_upload
 from app.api.deps import NOT_LOGGED_IN, CurrentUser
@@ -31,7 +32,7 @@ from app.schemas.document import (
     LegalDecision,
     LegalQuestion,
 )
-from app.services import cases, checks, documents, fields, reading, requests
+from app.services import cases, checks, documents, drafts, fields, reading, requests
 
 router = APIRouter(responses=NOT_BUILT)
 CASE_ACCESS = {
@@ -199,33 +200,60 @@ async def decide_legal_question(question_id: int, body: LegalDecision) -> LegalQ
     "/cases/{case_id}/drafts",
     tags=["drafts"],
     status_code=201,
-    responses={409: {"model": DraftBlocked, "description": "Not ready: what is missing"}},
+    response_model=Draft,
+    responses={**CASE_ACCESS, 409: {"model": DraftBlocked, "description": "Not ready: what is missing"}},
 )
-async def generate_draft(case_id: int) -> Draft:
+async def generate_draft(case_id: int, db: SessionDep, user: CurrentUser, root: UploadRoot) -> Draft | JSONResponse:
     """From confirmed data only; a missing placeholder fails the generation, it is never guessed."""
-    not_built(SECEAC)
+    try:
+        return await drafts.generate(db, actor=Actor(user.role), user=user, case_id=case_id, root=root)
+    except drafts.NotReady as error:
+        return JSONResponse(error.blocked.model_dump(), status_code=status.HTTP_409_CONFLICT)
 
 
-@router.get("/cases/{case_id}/drafts/current", tags=["drafts"])
-async def current_draft(case_id: int) -> Draft:
-    not_built(SECEAC)
+@router.get("/cases/{case_id}/drafts/current", tags=["drafts"], responses=CASE_ACCESS)
+async def current_draft(case_id: int, db: SessionDep, user: CurrentUser) -> Draft:
+    """The newest draft version; 404 when there is none yet."""
+    return await drafts.current(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
-@router.post("/drafts/{draft_id}/approve", tags=["drafts"])
-async def approve_draft(draft_id: int) -> Draft:
+DECIDE = {**CASE_ACCESS, 409: {"description": "Not the newest generated draft, or no comment"}}
+
+
+@router.post("/drafts/{draft_id}/approve", tags=["drafts"], responses=DECIDE)
+async def approve_draft(draft_id: int, db: SessionDep, user: CurrentUser) -> Draft:
     """Notary only: locks the data the draft was built from."""
-    not_built(SECEAC)
+    try:
+        return await drafts.approve(db, actor=Actor(user.role), user=user, draft_id=draft_id)
+    except drafts.DraftStateError as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
 
 
-@router.post("/drafts/{draft_id}/send-back", tags=["drafts"])
-async def send_back_draft(draft_id: int, body: DraftSendBack) -> Draft:
-    not_built(SECEAC)
+@router.post("/drafts/{draft_id}/send-back", tags=["drafts"], responses=DECIDE)
+async def send_back_draft(draft_id: int, body: DraftSendBack, db: SessionDep, user: CurrentUser) -> Draft:
+    try:
+        return await drafts.send_back(db, actor=Actor(user.role), user=user, draft_id=draft_id, comment=body.comment)
+    except drafts.DraftStateError as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
 
 
-@router.get("/drafts/{draft_id}/file", tags=["drafts"])
-async def draft_file(draft_id: int) -> None:
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+@router.get(
+    "/drafts/{draft_id}/file",
+    tags=["drafts"],
+    response_class=Response,
+    responses={**CASE_ACCESS, 200: {"description": "The Word file", "content": {DOCX: {}}}},
+)
+async def draft_file(draft_id: int, db: SessionDep, user: CurrentUser, root: UploadRoot) -> Response:
     """The Word file, for the notary's final edits."""
-    not_built(SECEAC)
+    try:
+        draft, data = await drafts.file_of(db, actor=Actor(user.role), user=user, draft_id=draft_id, root=root)
+    except ReadingError as error:
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, str(error)) from error
+    name = f"draft-v{draft.version}.docx"
+    return Response(data, media_type=DOCX, headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
 @router.get("/agent-actions", tags=["agents"], responses=CASE_ACCESS)

@@ -20,7 +20,7 @@ from app.models import (
     case_field_source,
     check_result_document,
 )
-from app.models.enums import Actor, CheckStatus, DocParty, DocType, DraftStatus, FieldStatus
+from app.models.enums import Actor, CaseStatus, CheckStatus, DocParty, DocType, DraftStatus, FieldStatus
 from app.policy import AGENTS, Capability, check
 from app.schemas.document import CaseField as CaseFieldOut
 from app.schemas.document import Confirmed
@@ -123,6 +123,12 @@ async def mark_out_of_date(db: AsyncSession, case_id: int, old_document_id: int)
         update(Draft)
         .where(Draft.case_id == case_id, Draft.status.in_([DraftStatus.GENERATED, DraftStatus.APPROVED]))
         .values(status=DraftStatus.OUT_OF_DATE)
+    )
+    # An approved case reopens: its approval was of data that just changed.
+    await db.execute(
+        update(CaseFile)
+        .where(CaseFile.id == case_id, CaseFile.status == CaseStatus.APPROVED)
+        .values(status=CaseStatus.OPEN)
     )
 
 
