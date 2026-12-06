@@ -110,7 +110,7 @@ Romanian strings in, the late-document moment rehearsed.
 **Phase 4: hours 21–24:** feature freeze, rehearsals on the demo laptop, backup video, README for judges.
 
 ## Proposed (ideas not yet agreed)
-- On Windows, `uv run fastapi dev` restarts on file changes it sees under `backend/.venv` (seen 2026-12-06), which kills the office agent's background run after an upload, so nothing is read or logged; `uv run fastapi run app/main.py` (no reload) avoids it. Limit the reload to `app/`, and consider resuming an interrupted run (needs an owner)
+- On Windows, `uv run fastapi dev` restarts on file changes it sees under `backend/.venv` (seen 2026-12-06), which kills the office agent's background run after an upload, so nothing is read or logged; `uv run fastapi run app/main.py` (no reload) avoids it. Limit the reload to `app/`, and consider resuming an interrupted run (Stefan)
 - The client's chat with their assistant: the backend relays the logged-in seller/buyer to agent 2 over A2A (token + their id, the same per-client context as the office's messages) and answers its `input_required` confirmation for `answer_request`; booking over A2A; answers from existing uploads without a confirmation (`answer_from_uploads`) (Vlad)
 - Agent 2's agent card advertises `http://localhost:8001`; with `docker compose --profile full` the backend reaches it at `http://agent2:8001`, so make the card URL a setting before a Docker demo (Vlad)
 - Real login: email + password or phone + SMS code, 30-day session (Vlad)
