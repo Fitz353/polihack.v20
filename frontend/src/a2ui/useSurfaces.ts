@@ -10,7 +10,7 @@ export type SurfaceStatus = { kind: 'busy' } | { kind: 'done'; text: string } | 
 // Handles one action; resolves with what to tell the user, throws with the real error.
 export type ActionHandler = (action: ActionPayload) => Promise<string>
 
-type A2uiMessage = Record<string, unknown>
+export type A2uiMessage = Record<string, unknown>
 
 // The A2UI messages a tool result carries ({"summary", "a2ui"}: docs/decisions.md, the transport rule).
 export function a2uiOf(message: Message): A2uiMessage[] | null {
@@ -23,11 +23,28 @@ export function a2uiOf(message: Message): A2uiMessage[] | null {
   }
 }
 
-// One renderer per conversation. Each tool result's surface is fed once (its id is the tool call id), so it
-// renders under the call that made it, also after a refresh (the result is in the thread history).
+// The A2UI messages of one tool call: the office chat reads them from the AG-UI tool result, the client's chat
+// from its relayed conversation.
+export type A2uiLookup = (toolCallId: string) => A2uiMessage[] | null
+
+// What the office chat looks up: the tool result in the AG-UI thread.
+export function fromToolResults(messages: Message[]): A2uiLookup {
+  return (toolCallId) => {
+    const result = messages.find((m) => m.role === 'tool' && m.toolCallId === toolCallId)
+    return result ? a2uiOf(result) : null
+  }
+}
+
+function surfaceIdOf(a2ui: A2uiMessage[]): string | undefined {
+  const created = a2ui.find((m) => typeof m.createSurface === 'object')?.createSurface as { surfaceId?: unknown } | undefined
+  return typeof created?.surfaceId === 'string' ? created.surfaceId : undefined
+}
+
+// One renderer per conversation. Each tool call's surface is fed once, so it renders under the call that made it,
+// also after a refresh (the result is in the conversation history).
 // The processor lives as long as the conversation's component and is never disposed by hand: React's StrictMode
 // runs effect clean-ups once in development, and a disposed processor silently drops every surface after that.
-export function useSurfaces(messages: Message[], onAction: ActionHandler) {
+export function useSurfaces(a2uiFor: A2uiLookup, onAction: ActionHandler) {
   const [status, setStatus] = useState<Record<string, SurfaceStatus>>({})
   // Clicks queue here; the effect below runs each one once with the current handler.
   const [clicked, setClicked] = useState<ActionPayload[]>([])
@@ -54,27 +71,26 @@ export function useSurfaces(messages: Message[], onAction: ActionHandler) {
   }, [clicked, onAction])
 
   // Each tool call's surface, or why it couldn't be shown (a malformed surface never takes the chat down).
-  const fed = useRef(new Map<string, string | null>())
+  const fed = useRef(new Map<string, { surfaceId?: string; error?: string }>())
 
   // A new surface is fed while rendering, before it is shown: it only adds to the renderer's own model, once per
   // tool call (the ref remembers which), so nothing else re-renders.
   function surface(toolCallId: string) {
     if (!fed.current.has(toolCallId)) {
-      const result = messages.find((m) => m.role === 'tool' && m.toolCallId === toolCallId)
-      const a2ui = result ? a2uiOf(result) : null
+      const a2ui = a2uiFor(toolCallId)
       if (!a2ui) return undefined
       try {
         processor.processMessages(a2ui as never)
-        fed.current.set(toolCallId, null)
+        fed.current.set(toolCallId, { surfaceId: surfaceIdOf(a2ui) })
       } catch (err) {
-        fed.current.set(toolCallId, err instanceof Error ? err.message : String(err))
+        fed.current.set(toolCallId, { error: err instanceof Error ? err.message : String(err) })
       }
     }
-    const error = fed.current.get(toolCallId)
+    const { surfaceId, error } = fed.current.get(toolCallId) ?? {}
     if (error) return { error }
-    const model = processor.model.surfacesMap.get(toolCallId)
-    return model ? { model } : undefined
+    const model = surfaceId ? processor.model.surfacesMap.get(surfaceId) : undefined
+    return model ? { model, status: status[model.id] } : undefined
   }
 
-  return { surface, status }
+  return { surface }
 }

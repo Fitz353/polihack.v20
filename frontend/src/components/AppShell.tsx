@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { Bot, LogOut, Menu, UserRound } from 'lucide-react'
+import { Bot, LogOut, Menu, MessageCircle, UserRound } from 'lucide-react'
 
 import logo from '@/assets/notarly-logo.png'
+import AssistantChatPanel from '@/components/assistant/AssistantChatPanel'
 import OfficeChatPanel from '@/components/chat/OfficeChatPanel'
 import LanguageToggle from '@/components/LanguageToggle'
 import ThemeToggle from '@/components/ThemeToggle'
@@ -45,7 +46,8 @@ export default function AppShell() {
   // Demo role switcher (docs/product.md 7): the seeded users from the server; it signs in as the one picked,
   // so permissions stay real.
   const [users, setUsers] = useState<User[]>([])
-  // The office agent chat, docked beside the notary's pages; stays open across pages and reloads.
+  // The chat, docked beside every page: the notary's office agent, or a client's own assistant. Stays open across
+  // pages and reloads.
   const [chatOpen, setChatOpen] = useState(() => localStorage.getItem(CHAT_OPEN) === 'true')
 
   function toggleChat(open: boolean) {
@@ -92,7 +94,6 @@ export default function AppShell() {
     }
   }
 
-  const showChat = user.role === 'notary' && chatOpen
 
   return (
     <div className="flex min-h-svh">
@@ -110,17 +111,15 @@ export default function AppShell() {
             </nav>
 
             <div className="ml-auto flex items-center gap-3">
-              {user.role === 'notary' && (
-                <Button
-                  variant="ghost"
-                  aria-pressed={chatOpen}
-                  onClick={() => toggleChat(!chatOpen)}
-                  className="h-9 rounded-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground aria-pressed:bg-sidebar-accent"
-                >
-                  <Bot aria-hidden />
-                  <span className="hidden sm:inline">{t('chat.open')}</span>
-                </Button>
-              )}
+              <Button
+                variant="ghost"
+                aria-pressed={chatOpen}
+                onClick={() => toggleChat(!chatOpen)}
+                className="h-9 rounded-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground aria-pressed:bg-sidebar-accent"
+              >
+                {user.role === 'notary' ? <Bot aria-hidden /> : <MessageCircle aria-hidden />}
+                <span className="hidden sm:inline">{t(user.role === 'notary' ? 'chat.open' : 'assistant.open')}</span>
+              </Button>
               <div className="hidden items-center gap-2 lg:flex">
                 <span className="text-xs text-sidebar-foreground/70">{t('shell.viewAs')}</span>
                 <div role="group" aria-label={t('shell.viewAs')} className={pillTrack}>
@@ -211,7 +210,12 @@ export default function AppShell() {
           <Outlet />
         </main>
       </div>
-      {showChat && <OfficeChatPanel key={user.id} userId={user.id} onClose={() => toggleChat(false)} />}
+      {chatOpen &&
+        (user.role === 'notary' ? (
+          <OfficeChatPanel key={user.id} userId={user.id} onClose={() => toggleChat(false)} />
+        ) : (
+          <AssistantChatPanel key={user.id} role={user.role} onClose={() => toggleChat(false)} />
+        ))}
     </div>
   )
 }

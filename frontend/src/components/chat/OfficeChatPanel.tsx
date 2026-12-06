@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Bot, LoaderCircle, Send, SquarePen, Square, X } from 'lucide-react'
 
 import { officeActions } from '@/a2ui/actions'
-import { useSurfaces } from '@/a2ui/useSurfaces'
+import { fromToolResults, useSurfaces } from '@/a2ui/useSurfaces'
 import ApprovalCard from '@/components/chat/ApprovalCard'
 import ChatThread from '@/components/chat/ChatThread'
 import { useOfficeChat } from '@/components/chat/useOfficeChat'
@@ -59,7 +59,7 @@ export default function OfficeChatPanel({ userId, onClose }: { userId: number; o
 function Conversation({ threadId }: { threadId: string }) {
   const { t } = useTranslation()
   const chat = useOfficeChat(threadId)
-  const surfaces = useSurfaces(chat.messages, officeActions(t, chat.send))
+  const surfaces = useSurfaces(fromToolResults(chat.messages), officeActions(t, chat.send))
   const [text, setText] = useState('')
   const end = useRef<HTMLDivElement>(null)
   const waiting = chat.approvals.length > 0

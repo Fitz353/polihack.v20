@@ -577,5 +577,42 @@
       "generate_draft": "Generează proiectul",
       "approve_draft": "Aprobă proiectul"
     }
+  },
+  "assistant": {
+    "open": "Asistentul meu",
+    "title": "Asistentul tău",
+    "protocol": "Agent 2 · prin A2A",
+    "refresh": "Reîncarcă conversația",
+    "empty": "Întreabă-ți asistentul ce mai are nevoie biroul de la tine sau roagă-l să răspundă la o întrebare a biroului. Cererile biroului apar tot aici.",
+    "thread": "Conversația cu asistentul tău",
+    "input": "Mesaj către asistentul tău",
+    "placeholder": "Întreabă-ți asistentul…",
+    "working": "Asistentul tău lucrează…",
+    "error": "Asistentul tău nu a putut răspunde: {{detail}}",
+    "decideFirst": "Trimite sau anulează mai întâi răspunsul de mai sus.",
+    "fromOffice": "De la birou: {{text}}",
+    "tool": {
+      "my_requests": "A citit cererile tale deschise",
+      "show_my_requests": "A arătat ce trebuie să încarci",
+      "my_checklist": "A citit lista ta de documente",
+      "answer_request": "Răspuns către birou"
+    },
+    "status": {
+      "waiting": "așteaptă acordul tău",
+      "rejected": "netrimis"
+    },
+    "pending": {
+      "label": "E nevoie de acordul tău",
+      "action": {
+        "answer_request": "Trimiți acest răspuns biroului?"
+      },
+      "generic": "Permiți asta: {{tool}}?",
+      "send": "Trimite",
+      "dontSend": "Nu trimite"
+    },
+    "upload": {
+      "cancelled": "Niciun fișier ales; nu s-a încărcat nimic.",
+      "sent": "Am încărcat {{name}} și l-am trimis biroului."
+    }
   }
 }

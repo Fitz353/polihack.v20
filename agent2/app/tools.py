@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 from google.adk.tools import FunctionTool, ToolContext
 
+from app import a2ui
 from app.config import settings
 
 # Tests swap in an httpx.MockTransport; None means the real network.
@@ -43,6 +44,25 @@ async def my_requests(tool_context: ToolContext) -> dict[str, Any]:
     return found if isinstance(found, dict) else {"requests": found}
 
 
+async def show_my_requests(tool_context: ToolContext) -> dict[str, Any]:
+    """Shows your client their open document requests as cards they can upload from (questions stay in the chat:
+    use my_requests and answer_request for those). Use it instead of describing what to upload."""
+    found = await _backend(tool_context, "GET", "/requests")
+    if isinstance(found, dict):
+        return found
+    documents = [r for r in found if r["kind"] == "document"]
+    summary = f"{len(documents)} document request(s) shown to the client; {len(found) - len(documents)} question(s)"
+    if not documents:
+        return {"summary": summary}
+    surface = tool_context.function_call_id or "my-requests"
+    cards = [
+        a2ui.upload_request(f"request_{r['id']}", r["id"], r["case_id"], r["doc_type"], r["message"], r["due_at"])
+        for r in documents
+    ]
+    root = a2ui.stack("root", [c["id"] for c in cards])
+    return {"summary": summary, "a2ui": [a2ui.create_surface(surface), a2ui.update_components(surface, [root, *cards])]}
+
+
 async def my_checklist(tool_context: ToolContext) -> dict[str, Any]:
     """Per case of your client: the documents their side brings, and which are missing, uploaded or expired."""
     found = await _backend(tool_context, "GET", "/checklist")
@@ -58,4 +78,4 @@ async def answer_request(request_id: int, answer_text: str, tool_context: ToolCo
     return await _backend(tool_context, "POST", f"/requests/{request_id}/answer", body)
 
 
-TOOLS = [my_requests, my_checklist, FunctionTool(answer_request, require_confirmation=True)]
+TOOLS = [my_requests, show_my_requests, my_checklist, FunctionTool(answer_request, require_confirmation=True)]

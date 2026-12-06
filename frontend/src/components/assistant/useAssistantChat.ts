@@ -1,0 +1,56 @@
+import { useCallback, useEffect, useState } from 'react'
+
+import {
+  decideAssistantStep,
+  getAssistantChat,
+  sendAssistantMessage,
+  type AssistantConversation,
+} from '@/lib/api'
+
+// The client's conversation with their assistant. Every call returns the whole conversation as agent 2 keeps it,
+// so what is shown is always what the assistant has, never a guess (rule 6).
+export function useAssistantChat() {
+  const [chat, setChat] = useState<AssistantConversation | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  // The client's message while the assistant works on it.
+  const [sending, setSending] = useState<string | null>(null)
+
+  const run = useCallback(async (call: () => Promise<AssistantConversation>) => {
+    setBusy(true)
+    setError(null)
+    try {
+      setChat(await call())
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    getAssistantChat()
+      .then((found) => active && setChat(found))
+      .catch((err: unknown) => active && setError(err instanceof Error ? err.message : String(err)))
+      .finally(() => active && setLoading(false))
+    return () => {
+      active = false
+    }
+  }, [])
+
+  async function send(text: string) {
+    setSending(text)
+    await run(() => sendAssistantMessage(text))
+    setSending(null)
+  }
+
+  async function decide(confirmed: boolean) {
+    const pending = chat?.pending
+    if (pending) await run(() => decideAssistantStep(pending, confirmed))
+  }
+
+  return { chat, loading, busy, error, sending, send, decide, reload: () => run(getAssistantChat) }
+}

@@ -41,7 +41,7 @@ def backend(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[httpx.Request]]:
 
 
 def context(user_id: str = CLIENT) -> Any:
-    return SimpleNamespace(user_id=user_id)
+    return SimpleNamespace(user_id=user_id, function_call_id="c1")
 
 
 async def test_it_calls_the_backend_as_its_client(backend: list[httpx.Request]) -> None:
@@ -90,3 +90,56 @@ async def test_an_answer_waits_for_the_clients_confirmation(backend: list[httpx.
         assert request.content == b'{"answer_text":"Not married","approved":true}'
     else:
         assert backend == []
+
+
+DOC_REQUEST = {
+    "id": 9,
+    "case_id": 14,
+    "kind": "document",
+    "doc_type": "id_card",
+    "message": "The photo is unreadable.",
+    "due_at": "2026-12-07T09:00:00Z",
+}
+
+
+async def test_open_document_requests_are_shown_as_upload_cards(monkeypatch: pytest.MonkeyPatch) -> None:
+    listed = [DOC_REQUEST, {"id": 7, "case_id": 14, "kind": "clarification", "doc_type": None, "message": "Married?"}]
+    monkeypatch.setattr(settings, "agent2_service_token", SecretStr(TOKEN))
+    monkeypatch.setattr(tools, "transport", httpx.MockTransport(lambda _: httpx.Response(200, json=listed)))
+    model = ScriptedModel(script={"upload": ("show_my_requests", {})})
+    agent = client_assistant(model)
+    runner = Runner(app_name=agent.name, agent=agent, session_service=InMemorySessionService())
+    session = await runner.session_service.create_session(app_name=agent.name, user_id=CLIENT)
+
+    said = types.Content(role="user", parts=[types.Part(text="What must I upload?")])
+    events = await _run(runner, session.id, said)
+
+    [call] = [c for e in events for c in e.get_function_calls()]
+    [shown] = [r.response for e in events for r in e.get_function_responses()]
+    assert shown is not None
+    assert shown["summary"] == "1 document request(s) shown to the client; 1 question(s)"
+    created, components = shown["a2ui"]
+    assert created["createSurface"]["surfaceId"] == call.id  # one surface per tool call
+    root, card = components["updateComponents"]["components"]
+    assert root == {"id": "root", "component": "Stack", "children": ["request_9"]}
+    assert (card["document"], card["reason"], card["dueAt"]) == (
+        "id_card",
+        "The photo is unreadable.",
+        DOC_REQUEST["due_at"],
+    )
+    assert card["onUpload"] == {
+        "event": {"name": "upload", "context": {"request_id": 9, "case_id": 14, "doc_type": "id_card"}}
+    }
+
+
+async def test_no_document_requests_means_no_cards(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "agent2_service_token", SecretStr(TOKEN))
+    monkeypatch.setattr(tools, "transport", httpx.MockTransport(lambda _: httpx.Response(200, json=[])))
+    shown = await tools.show_my_requests(context())
+    assert shown == {"summary": "0 document request(s) shown to the client; 0 question(s)"}
+
+
+async def test_a_failed_listing_shows_the_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "agent2_service_token", None)
+    shown = await tools.show_my_requests(context())
+    assert "error" in shown and "a2ui" not in shown

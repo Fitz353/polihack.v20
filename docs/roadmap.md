@@ -33,10 +33,11 @@ screens and the office agent chat in #36–#41 (Stefan). Phase 3 is next. See Do
   - Office agent chat: a panel docked beside every notary page (AG-UI), with the approval card, and A2UI
     surfaces from the agent (the case form, the conflicts side by side); capability page `/capabilities`.
 
-**Next, in this order** (step 1 done on branch `feature/a2ui-chat`; plan: [docs/plans/next-a2ui-chat.md](plans/next-a2ui-chat.md)):
+**Next, in this order** (steps 1–2 done on local branches `feature/a2ui-chat` and `feature/client-chat`, stacked, not pushed; plan: [docs/plans/next-a2ui-chat.md](plans/next-a2ui-chat.md)):
 1. [x] **A2UI in the office chat** + the **capability page** (branch `feature/a2ui-chat`, not merged yet).
-2. **The client's chat with their assistant (A2A)**: the relay in Proposed below, a chat panel in the portal, A2UI
-   from agent 2 (slot picker for booking, upload request).
+2. [x] **The client's chat with their assistant (A2A)** (branch `feature/client-chat`): the backend relay
+   (`/api/my-assistant/*`), the chat panel for sellers/buyers, agent 2's upload cards (A2UI). Still to do (Part 2b):
+   booking over A2A (`GET /api/assistant/slots`, `show_free_slots`, the slot picker's `book`).
 3. **MCP server + MCP App** in our chat (stretch).
 4. **Phase 4**: README for judges, rehearsal, backup video.
 5. **2026-12-07**: swap in the real contract template (the TODO below; Mara, Ionela, Vlad).
@@ -116,7 +117,7 @@ strings in; the late-document moment rehearsed. Order and plan: "Next" in Where 
 
 - An office agent tool that lists the notary's upcoming cases with their blockers (the dashboard's `upcoming`), so "What's blocking tomorrow's cases?" (product.md 5) works in the chat; today the agent only has per-case tools (Stefan/Vlad)
 - On Windows, `uv run fastapi dev` restarts on file changes it sees under `backend/.venv` (seen 2026-12-06), which kills the office agent's background run after an upload, so nothing is read or logged; `uv run fastapi run app/main.py` (no reload) avoids it. Limit the reload to `app/`, and consider resuming an interrupted run (Stefan)
-- The client's chat with their assistant: the backend relays the logged-in seller/buyer to agent 2 over A2A (token + their id, the same per-client context as the office's messages) and answers its `input_required` confirmation for `answer_request`; booking over A2A; answers from existing uploads without a confirmation (`answer_from_uploads`) (Vlad)
+- Client assistant: answers from existing uploads without a confirmation (`answer_from_uploads`) (Vlad)
 - Agent 2's agent card advertises `http://localhost:8001`; with `docker compose --profile full` the backend reaches it at `http://agent2:8001`, so make the card URL a setting before a Docker demo (Vlad)
 - Real login: email + password or phone + SMS code, 30-day session (Vlad)
 - Human office-assistant role: the notary's rights minus approval (Vlad)

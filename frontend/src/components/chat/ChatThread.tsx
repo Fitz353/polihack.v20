@@ -84,7 +84,7 @@ export default function ChatThread({
                   {state.kind === 'error' && <span className="pl-5 break-words text-destructive">{state.detail}</span>}
                   {surface?.model && (
                     <div className="mt-1.5">
-                      <SurfaceBlock surface={surface.model} status={surfaces?.status[call.id]} />
+                      <SurfaceBlock surface={surface.model} status={surface.status} />
                     </div>
                   )}
                   {surface?.error && (

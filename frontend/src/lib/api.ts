@@ -512,3 +512,36 @@ export type CapabilityRow = { capability: string; rules: Record<string, Rule> }
 export function getCapabilities(): Promise<CapabilityRow[]> {
   return getJson<CapabilityRow[]>('/api/capabilities')
 }
+
+// The client's chat with their own assistant (agent 2), relayed by the backend over A2A as the logged-in client.
+export type AssistantChatMessage = {
+  id: string
+  // office: a request the office's agent sent to this client's assistant.
+  role: 'client' | 'assistant' | 'office'
+  text: string | null
+  tool: { name: string; status: 'running' | 'done' | 'error' | 'waiting' | 'rejected'; error: string | null } | null
+  a2ui: Record<string, unknown>[] | null
+}
+// A step the assistant paused on until the client says yes or no (sending an answer to the office).
+export type AssistantPending = { task_id: string; call_id: string; tool: string; args: Record<string, unknown> }
+export type AssistantConversation = { messages: AssistantChatMessage[]; pending: AssistantPending | null }
+
+export function getAssistantChat(): Promise<AssistantConversation> {
+  return getJson<AssistantConversation>('/api/my-assistant/messages')
+}
+
+export function sendAssistantMessage(text: string): Promise<AssistantConversation> {
+  return getJson<AssistantConversation>('/api/my-assistant/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  })
+}
+
+export function decideAssistantStep(pending: AssistantPending, confirmed: boolean): Promise<AssistantConversation> {
+  return getJson<AssistantConversation>('/api/my-assistant/confirmations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ task_id: pending.task_id, call_id: pending.call_id, confirmed }),
+  })
+}

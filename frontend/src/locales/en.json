@@ -569,5 +569,42 @@
       "generate_draft": "Generate the draft",
       "approve_draft": "Approve the draft"
     }
+  },
+  "assistant": {
+    "open": "My assistant",
+    "title": "Your assistant",
+    "protocol": "Agent 2 · over A2A",
+    "refresh": "Refresh the conversation",
+    "empty": "Ask your assistant what the office still needs from you, or to answer one of the office's questions. The office's requests show up here too.",
+    "thread": "Conversation with your assistant",
+    "input": "Message to your assistant",
+    "placeholder": "Ask your assistant…",
+    "working": "Your assistant is working…",
+    "error": "Your assistant could not answer: {{detail}}",
+    "decideFirst": "Send or cancel the answer above first.",
+    "fromOffice": "From the office: {{text}}",
+    "tool": {
+      "my_requests": "Read your open requests",
+      "show_my_requests": "Showed what you need to upload",
+      "my_checklist": "Read your checklist",
+      "answer_request": "Answer to the office"
+    },
+    "status": {
+      "waiting": "waiting for your OK",
+      "rejected": "not sent"
+    },
+    "pending": {
+      "label": "Your OK needed",
+      "action": {
+        "answer_request": "Send this answer to the office?"
+      },
+      "generic": "Allow this: {{tool}}?",
+      "send": "Send it",
+      "dontSend": "Don't send"
+    },
+    "upload": {
+      "cancelled": "No file chosen; nothing was uploaded.",
+      "sent": "Uploaded {{name}} and sent it to the office."
+    }
   }
 }
