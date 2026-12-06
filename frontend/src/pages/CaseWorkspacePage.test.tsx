@@ -192,6 +192,16 @@ describe('case workspace', () => {
     expect(api.getDocuments).toHaveBeenCalledTimes(2)
   })
 
+  it('says so when a checklist refresh fails, keeping the last checklist', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.mocked(api.getChecklist).mockResolvedValueOnce(CHECKLIST).mockRejectedValue(new Error('Network down'))
+    renderAt('/cases/1/documents')
+    expect(await screen.findByText('Missing')).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(10_000))
+    expect(await screen.findByText("Couldn't refresh: Network down. Showing the last data.")).toBeInTheDocument()
+    expect(screen.getByText('Missing')).toBeInTheDocument()
+  })
+
   it('shows why an upload failed', async () => {
     vi.mocked(api.uploadDocument).mockRejectedValue(new ApiError(415, 'Only PDF, JPEG or PNG'))
     renderAt('/cases/1/documents')
@@ -222,9 +232,27 @@ describe('case form', () => {
 
   it('confirms every clean value at once and says how many', async () => {
     vi.mocked(api.confirmCleanFields).mockResolvedValue(1)
+    vi.mocked(api.getCaseFields).mockResolvedValueOnce([AREA, NAME]).mockResolvedValue([{ ...AREA, status: 'confirmed' }, NAME])
     renderAt('/cases/1/form')
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm all clean fields' }))
     expect(await screen.findByText('Confirmed 1 value.')).toBeInTheDocument()
+  })
+
+  it('asks again when new clean values arrive after confirming the others', async () => {
+    vi.mocked(api.confirmCleanFields).mockResolvedValue(1)
+    vi.mocked(api.getCaseFields)
+      .mockResolvedValueOnce([AREA, NAME])
+      .mockResolvedValue([{ ...AREA, status: 'confirmed' }, { ...AREA, id: 12, field_key: 'property.rooms' }, NAME])
+    renderAt('/cases/1/form')
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm all clean fields' }))
+    expect(await screen.findByText('1 fields match in two documents with no conflict.')).toBeInTheDocument()
+    expect(screen.queryByText('Confirmed 1 value.')).not.toBeInTheDocument()
+  })
+
+  it("says so when the documents' names can't be loaded", async () => {
+    vi.mocked(api.getDocuments).mockRejectedValue(new Error('Network down'))
+    renderAt('/cases/1/form')
+    expect(await screen.findByText("Couldn't load the documents' names: Network down")).toBeInTheDocument()
   })
 
   it('says what to do when nothing was read yet', async () => {

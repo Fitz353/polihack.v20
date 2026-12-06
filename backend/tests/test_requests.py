@@ -70,14 +70,16 @@ async def test_the_office_agent_asks_a_side_never_a_user_id(
     db: AsyncSession, case: CaseFile, parties: dict[str, int], tool_context: Any
 ) -> None:
     tool_context.state[office_agent.USER_KEY] = (await user(db, "notary")).id
+    case_id = case.id  # read now: the failed step rolls back, which expires loaded rows
     result = await office_agent.create_request(
-        case.id, "seller", "document", "The ID photo is unreadable", tool_context, doc_type="id_card"
+        case_id, "seller", "document", "The ID photo is unreadable", tool_context, doc_type="id_card"
     )
     assert result["status"] == "open"
-    bad = await office_agent.create_request(case.id, "cousin", "document", "x", tool_context, doc_type="id_card")
+    bad = await office_agent.create_request(case_id, "cousin", "document", "x", tool_context, doc_type="id_card")
     assert "error" in bad  # the model is told, nothing is stored
 
-    actions = list(await db.scalars(select(AgentAction).where(AgentAction.tool == "create_request")))
+    ours = (AgentAction.tool == "create_request", AgentAction.case_id == case_id)  # not the dev database's demo rows
+    actions = list(await db.scalars(select(AgentAction).where(*ours)))
     assert [(a.error is None, a.thread_id) for a in actions] == [(True, "thread-1"), (False, "thread-1")]
 
 
@@ -120,7 +122,8 @@ async def test_a_failed_notification_is_logged_and_told_never_claimed(
     assert result["status"] == "open"  # the request is stored and shows in the seller's app
     assert result["assistant_notified"] is False and "agent 2 is down" in result["notify_error"]
 
-    [action] = await db.scalars(select(AgentAction).where(AgentAction.tool == "notify_assistant"))
+    ours = (AgentAction.tool == "notify_assistant", AgentAction.case_id == case_id)  # not the dev database's demo rows
+    [action] = await db.scalars(select(AgentAction).where(*ours))
     assert action.args == {"request_id": result["request_id"]} and action.case_id == case_id
     assert action.error == "ConnectionError: agent 2 is down"
 

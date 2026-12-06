@@ -7,6 +7,7 @@ import { HomeRedirect, RequireAuth, RequireRole } from '@/components/RequireAuth
 import CasesPage from '@/pages/CasesPage'
 import CaseWorkspacePage from '@/pages/CaseWorkspacePage'
 import BookingPage from '@/pages/BookingPage'
+import CapabilitiesPage from '@/pages/CapabilitiesPage'
 import DashboardPage from '@/pages/DashboardPage'
 import PortalCasePage from '@/pages/PortalCasePage'
 import PortalPage from '@/pages/PortalPage'
@@ -28,6 +29,7 @@ export default function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/cases" element={<CasesPage />} />
             <Route path="/cases/:caseId/:tab?" element={<CaseWorkspacePage />} />
+            <Route path="/capabilities" element={<CapabilitiesPage />} />
           </Route>
           <Route element={<RequireRole roles={['seller', 'buyer']} />}>
             <Route path="/portal" element={<PortalPage />} />

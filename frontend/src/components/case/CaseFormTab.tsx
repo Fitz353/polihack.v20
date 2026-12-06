@@ -48,6 +48,8 @@ export default function CaseFormTab({ caseId }: { caseId: number }) {
 
   const cleanOpen = fields.data.filter((field) => field.clean && field.status === 'unconfirmed').length
   const documentsById = new Map((documents.data ?? []).map((document) => [document.id, document]))
+  // "N confirmed" is old news once new clean values arrive: show the prompt for those instead.
+  const shownMessage = cleanMessage?.kind === 'ok' && cleanOpen > 0 ? null : cleanMessage
 
   async function confirmClean() {
     setCleanBusy(true)
@@ -74,15 +76,20 @@ export default function CaseFormTab({ caseId }: { caseId: number }) {
             {t('dashboard.refreshError', { detail: fields.error })}
           </p>
         )}
+        {documents.error && (
+          <p role="alert" className="text-xs text-destructive">
+            {t('workspace.form.documentsError', { detail: documents.error })}
+          </p>
+        )}
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        {(cleanOpen > 0 || cleanMessage) && (
+        {(cleanOpen > 0 || shownMessage) && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg bg-accent p-3 text-accent-foreground">
             <CheckCheck className="size-4" aria-hidden />
             <p className="flex-1 text-sm">
-              {cleanMessage ? (
-                <span role={cleanMessage.kind === 'error' ? 'alert' : 'status'} className={cleanMessage.kind === 'error' ? 'text-destructive' : undefined}>
-                  {cleanMessage.text}
+              {shownMessage ? (
+                <span role={shownMessage.kind === 'error' ? 'alert' : 'status'} className={shownMessage.kind === 'error' ? 'text-destructive' : undefined}>
+                  {shownMessage.text}
                 </span>
               ) : (
                 t('a2ui.confirmClean.text', { count: cleanOpen })

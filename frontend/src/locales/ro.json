@@ -29,7 +29,8 @@
       "label": "Principal",
       "dashboard": "Panou",
       "cases": "Dosare",
-      "portal": "Portal"
+      "portal": "Portal",
+      "capabilities": "Cine ce poate face"
     },
     "viewAs": "Vezi ca",
     "language": "Limba",
@@ -125,7 +126,12 @@
         "generate_draft": "A generat proiectul",
         "my_requests": "A căutat cererile deschise ale clientului",
         "my_checklist": "A căutat lista de documente a clientului",
-        "answer_request": "A răspuns la o cerere pentru client"
+        "answer_request": "A răspuns la o cerere pentru client",
+        "show_case_form": "A arătat formularul dosarului",
+        "show_conflicts": "A arătat conflictele",
+        "list_upcoming_cases": "A listat dosarele următoare",
+        "open_document_comparison": "A deschis compararea documentelor",
+        "compare_documents": "A comparat documentele (MCP)"
       }
     }
   },
@@ -173,7 +179,17 @@
     "confirmClean": {
       "text": "{{count}} câmpuri coincid în două documente, fără neconcordanțe.",
       "action": "Confirmă toate câmpurile curate"
-    }
+    },
+    "tag": "A2UI",
+    "result": {
+      "confirmed": "Confirmat: {{value}}",
+      "askAgain": "Cere-i clientului din nou {{document}}: valorile nu se potrivesc.",
+      "asked": "I-am cerut agentului să o solicite: aprobă cererea de mai jos.",
+      "unknown": "Acest buton nu este suportat: {{name}}",
+      "error": "Nu a mers: {{detail}}",
+      "invalid": "Agentul a trimis ceva ce aplicația nu poate afișa: {{detail}}"
+    },
+    "open": "Deschide"
   },
   "cases": {
     "empty": "Încă niciun dosar. Cererile de programare acceptate devin dosare.",
@@ -238,6 +254,7 @@
       "matches_few": "Se potrivește în {{count}} documente",
       "matches_other": "Se potrivește în {{count}} de documente",
       "confirmError": "Nu s-a putut confirma: {{detail}}",
+      "documentsError": "Nu s-au putut încărca numele documentelor: {{detail}}",
       "document": "Documentul #{{id}}"
     },
     "findings": {
@@ -443,7 +460,8 @@
       "send": "Trimite răspunsul",
       "sendDocument": "Trimite {{document}}",
       "sentDocument": "Ai trimis un document.",
-      "error": "Nu am putut trimite răspunsul: {{detail}}"
+      "error": "Nu am putut trimite răspunsul: {{detail}}",
+      "uploadedNotSent": "Documentul a fost încărcat, dar răspunsul nu a fost trimis: {{detail}}"
     },
     "facts": {
       "title": "Despre tine",
@@ -493,7 +511,9 @@
     "empty": "Cere-i agentului biroului să verifice dosare, să ceară un document unui client sau să pregătească un proiect. Lucrează prin aplicație și îți spune ce a făcut.",
     "suggestions": {
       "checks": "Rulează verificările pe dosarul 2",
-      "draft": "Pregătește proiectul pentru dosarul 2"
+      "draft": "Pregătește proiectul pentru dosarul 2",
+      "blocking": "Ce blochează dosarele de mâine?",
+      "conflicts": "Arată-mi conflictele din dosarul 2"
     },
     "input": "Mesaj pentru agentul biroului",
     "placeholder": "Întreabă agentul biroului…",
@@ -523,5 +543,96 @@
       "generic": "Aprobi această acțiune: {{tool}}?"
     },
     "thread": "Conversația cu agentul biroului"
+  },
+  "capabilities": {
+    "title": "Cine ce poate face",
+    "subtitle": "Permisiuni: oameni și agenți",
+    "description": "Generat din politica de permisiuni a aplicației. Un agent nu primește niciodată mai multe drepturi decât persoana pentru care lucrează.",
+    "empty": "Politica nu conține permisiuni.",
+    "loadError": "Nu s-a putut încărca tabelul de permisiuni",
+    "capability": "Permisiune",
+    "actor": {
+      "notary": "Notar",
+      "seller": "Vânzător",
+      "buyer": "Cumpărător",
+      "office_agent": "Agentul biroului",
+      "client_assistant": "Asistentul clientului",
+      "mcp_agent": "Agent MCP"
+    },
+    "rule": {
+      "allowed": "Permis",
+      "needs_approval": "Cu aprobare",
+      "user_only": "Doar persoana",
+      "denied": "Interzis"
+    },
+    "capabilityName": {
+      "request_booking": "Cere o programare",
+      "accept_booking": "Acceptă o programare",
+      "upload_document": "Încarcă un document",
+      "read_documents": "Citește documentele",
+      "run_checks": "Rulează verificările",
+      "create_request": "Cere ceva unui client",
+      "answer_from_uploads": "Răspunde din documentele încărcate",
+      "answer_request": "Răspunde la o cerere",
+      "confirm_fields": "Confirmă datele dosarului",
+      "decide_legal_question": "Decide o problemă juridică",
+      "generate_draft": "Generează proiectul",
+      "approve_draft": "Aprobă proiectul"
+    }
+  },
+  "assistant": {
+    "open": "Paperclip",
+    "title": "Paperclip",
+    "protocol": "agent 2 prin A2A",
+    "refresh": "Reîncarcă conversația",
+    "empty": "Întreabă-l pe Paperclip ce mai are nevoie biroul de la tine sau roagă-l să răspundă la o întrebare a biroului. Cererile biroului apar tot aici.",
+    "thread": "Conversația cu Paperclip",
+    "input": "Mesaj către Paperclip",
+    "placeholder": "Întreabă-l pe Paperclip…",
+    "working": "Paperclip lucrează…",
+    "error": "Paperclip nu a putut răspunde: {{detail}}",
+    "decideFirst": "Trimite sau anulează mai întâi răspunsul de mai sus.",
+    "fromOffice": "De la birou: {{text}}",
+    "tool": {
+      "my_requests": "A citit cererile tale deschise",
+      "show_my_requests": "A arătat ce trebuie să încarci",
+      "my_checklist": "A citit lista ta de documente",
+      "answer_request": "Răspuns către birou",
+      "show_free_slots": "A arătat orele libere"
+    },
+    "status": {
+      "waiting": "așteaptă acordul tău",
+      "rejected": "netrimis"
+    },
+    "pending": {
+      "label": "E nevoie de acordul tău",
+      "action": {
+        "answer_request": "Trimiți acest răspuns biroului?"
+      },
+      "generic": "Permiți asta: {{tool}}?",
+      "send": "Trimite",
+      "dontSend": "Nu trimite"
+    },
+    "upload": {
+      "cancelled": "Niciun fișier ales; nu s-a încărcat nimic.",
+      "sent": "Am încărcat {{name}} și l-am trimis biroului."
+    },
+    "book": {
+      "pickFirst": "Alege mai întâi o oră.",
+      "sent": "Programare cerută pentru {{when}}. Biroul o acceptă sau o refuză; o vezi în portal."
+    },
+    "chats": {
+      "label": "Conversații",
+      "new": "Conversație nouă",
+      "main": "Conversația principală",
+      "started": "Conversația din {{when}}",
+      "close": "Închide {{chat}}"
+    }
+  },
+  "mcpApp": {
+    "tag": "MCP App",
+    "title": "Aplicația {{tool}}",
+    "loading": "Se deschide aplicația",
+    "error": "Aplicația nu s-a putut deschide: {{detail}}"
   }
 }

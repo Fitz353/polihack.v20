@@ -1,6 +1,7 @@
 # Next: A2UI in the office chat + capability page (then the A2A client chat, MCP, wrap-up)
 
-Handoff plan, written 2026-12-06 by Stefan's session after PRs #36–#41. Not started. The next session reads
+Handoff plan, written 2026-12-06 by Stefan's session after PRs #36–#41. Part 1 (A2UI + capability page) is built on
+branch `feature/a2ui-chat`; "After this PR" item 1 is next. The next session reads
 `docs/roadmap.md` "Where we are" first, then this file, then runs `start-task` and plan mode as usual.
 Owner: Stefan (frontend) with the small backend parts in `office_agent.py` / `a2ui.py` / `fields.py`.
 

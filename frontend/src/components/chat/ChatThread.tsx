@@ -2,6 +2,10 @@ import { useTranslation } from 'react-i18next'
 import type { Message, ToolCall } from '@ag-ui/client'
 import { CircleAlert, CircleCheck, CircleSlash, LoaderCircle, Wrench } from 'lucide-react'
 
+import SurfaceBlock from '@/a2ui/SurfaceBlock'
+import ChatText from '@/components/chat/ChatText'
+import McpAppFrame from '@/components/chat/McpAppFrame'
+import type { useSurfaces } from '@/a2ui/useSurfaces'
 import { CONFIRMATION_TOOL } from '@/lib/officeAgent'
 
 type ToolOutcome =
@@ -13,6 +17,18 @@ type ToolOutcome =
 
 // ADK answers a paused call with this error until the notary decides.
 const AWAITING = 'requires confirmation'
+
+// A tool that opened an MCP App says which MCP tool to call for it: {"mcp_app": {"tool", "arguments"}}.
+function mcpAppOf(callId: string, messages: Message[]): { tool: string; argsJson: string } | null {
+  const result = messages.find((m) => m.role === 'tool' && m.toolCallId === callId)
+  if (typeof result?.content !== 'string') return null
+  try {
+    const app = (JSON.parse(result.content) as { mcp_app?: { tool?: unknown; arguments?: unknown } }).mcp_app
+    return typeof app?.tool === 'string' ? { tool: app.tool, argsJson: JSON.stringify(app.arguments ?? {}) } : null
+  } catch {
+    return null
+  }
+}
 
 function outcome(call: ToolCall, messages: Message[], running: boolean): ToolOutcome {
   const results = messages.filter((m) => m.role === 'tool' && m.toolCallId === call.id)
@@ -32,7 +48,16 @@ function outcome(call: ToolCall, messages: Message[], running: boolean): ToolOut
 }
 
 // The conversation: the notary's messages, the agent's replies, and each tool the agent used with how it went.
-export default function ChatThread({ messages, running }: { messages: Message[]; running: boolean }) {
+// A tool that showed something (A2UI) has its surface under it.
+export default function ChatThread({
+  messages,
+  running,
+  surfaces,
+}: {
+  messages: Message[]
+  running: boolean
+  surfaces?: ReturnType<typeof useSurfaces>
+}) {
   const { t } = useTranslation()
 
   return (
@@ -58,6 +83,8 @@ export default function ChatThread({ messages, running }: { messages: Message[];
                 unfinished: CircleSlash,
                 error: CircleAlert,
               }[state.kind]
+              const surface = surfaces?.surface(call.id)
+              const app = state.kind === 'done' ? mcpAppOf(call.id, messages) : null
               return (
                 <div key={call.id} className="flex flex-col text-xs text-sidebar-foreground/70">
                   <span className="flex items-center gap-1.5">
@@ -70,13 +97,28 @@ export default function ChatThread({ messages, running }: { messages: Message[];
                     {state.kind === 'unfinished' && <span>· {t('chat.tool.unfinished')}</span>}
                   </span>
                   {state.kind === 'error' && <span className="pl-5 break-words text-destructive">{state.detail}</span>}
+                  {surface?.model && (
+                    <div className="mt-1.5">
+                      <SurfaceBlock surface={surface.model} status={surface.status} />
+                    </div>
+                  )}
+                  {app && (
+                    <div className="mt-1.5">
+                      <McpAppFrame tool={app.tool} argsJson={app.argsJson} />
+                    </div>
+                  )}
+                  {surface?.error && (
+                    <span role="alert" className="pl-5 break-words text-destructive">
+                      {t('a2ui.result.invalid', { detail: surface.error })}
+                    </span>
+                  )}
                 </div>
               )
             })}
             {typeof message.content === 'string' && message.content && (
-              <p className="rounded-2xl rounded-bl-sm bg-sidebar-accent px-3 py-2 text-sm whitespace-pre-wrap text-sidebar-foreground">
-                {message.content}
-              </p>
+              <div className="rounded-2xl rounded-bl-sm bg-sidebar-accent px-3 py-2 text-sm text-sidebar-foreground">
+                <ChatText text={message.content} />
+              </div>
             )}
           </li>
         )

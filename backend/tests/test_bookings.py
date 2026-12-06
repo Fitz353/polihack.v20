@@ -81,13 +81,14 @@ async def test_accepting_a_booking_creates_the_case_with_facts_and_the_party(
     api: AsyncClient, db: AsyncSession
 ) -> None:
     await login(api, "seller")
+    earlier = [b["id"] for b in (await api.get("/api/bookings")).json()]  # the dev database may hold demo bookings
     slot = (await slots(api))[2]
     sent = await api.post("/api/bookings", json=booking(slot, married=True, mortgage=False, note="ground floor"))
     assert sent.status_code == 201 and sent.json()["status"] == "pending"
     assert (await api.post("/api/bookings", json=booking(slot))).status_code == 409  # taken now
     assert (await api.post("/api/bookings", json=booking("2030-01-12T08:00:00Z"))).status_code == 409  # Saturday
     booking_id = sent.json()["id"]
-    assert [b["id"] for b in (await api.get("/api/bookings")).json()] == [booking_id]
+    assert [b["id"] for b in (await api.get("/api/bookings")).json() if b["id"] not in earlier] == [booking_id]
     assert (await api.post(f"/api/bookings/{booking_id}/accept")).status_code == 403
     seller = await user(db, "seller")
     with pytest.raises(PermissionDenied):
@@ -107,7 +108,7 @@ async def test_accepting_a_booking_creates_the_case_with_facts_and_the_party(
     assert slot not in await slots(api)  # the case holds the slot now
 
     await login(api, "seller")
-    [mine] = (await api.get("/api/bookings")).json()
+    [mine] = [b for b in (await api.get("/api/bookings")).json() if b["id"] not in earlier]
     assert mine["status"] == "accepted" and mine["case_id"] == case["id"]
     assert case["id"] in [c["id"] for c in (await api.get("/api/cases")).json()]
 

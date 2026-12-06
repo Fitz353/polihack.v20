@@ -81,7 +81,8 @@ describe('A2UI catalog', () => {
       },
     ])
 
-    expect(screen.getByText('Not confirmed · Conflict')).toBeInTheDocument()
+    expect(screen.getByText('Not confirmed')).toBeInTheDocument()
+    expect(screen.getByText('Conflict')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
 
     await waitFor(() =>
@@ -104,7 +105,8 @@ describe('A2UI catalog', () => {
       },
     ])
 
-    expect(screen.getByText('Conflict: Area')).toBeInTheDocument()
+    expect(screen.getByText('Area')).toBeInTheDocument()
+    expect(screen.getByText('Conflict')).toBeInTheDocument()
     expect(screen.getByText('74.50 m²')).toBeInTheDocument()
     expect(screen.getByText('68.20 m²')).toBeInTheDocument()
   })

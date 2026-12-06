@@ -73,6 +73,11 @@ class Confirmed(Schema):
     confirmed: int
 
 
+class FieldConfirm(Schema):
+    # One of the values the field's documents were read with; empty confirms the current value.
+    value: str | None = None
+
+
 class CheckResult(Schema):
     check_key: CheckKey
     status: CheckStatus

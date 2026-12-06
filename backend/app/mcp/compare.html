@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NOTARLY · document comparison</title>
+<!-- The MCP App of the compare_documents tool (app/mcp/server.py). It speaks the MCP Apps protocol (2026-01-26) with
+     its host over postMessage: ui/initialize, then it receives the tool's input and result, and reports its size.
+     No outside scripts: everything is inline, so the default deny-all CSP holds. Text is set with textContent only. -->
+<style>
+  :root { --navy: #121a33; --ink: #1c2340; --muted: #5d6480; --gold: #e7a83a; --line: #e2e4ec; --bad: #b4232a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; }
+  header { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 15px; }
+  header span { color: var(--muted); font-size: 12px; }
+  main { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px 14px; }
+  .field h2 { margin: 0 0 6px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+  .tag { font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 8px; }
+  .tag.open { background: #fdecec; color: var(--bad); }
+  .tag.done { background: #e8f5ec; color: #1f7a3d; }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .side { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .side .doc { font-size: 12px; color: var(--muted); }
+  .side .value { font-size: 16px; font-weight: 700; margin: 2px 0 4px; }
+  .side.differs .value { color: var(--bad); }
+  .side blockquote { margin: 0; padding-left: 8px; border-left: 3px solid var(--gold); font-style: italic; color: var(--muted); }
+  .empty, .error { padding: 14px; color: var(--muted); }
+  .error { color: var(--bad); }
+</style>
+</head>
+<body>
+<header><h1>Document comparison</h1><span id="case">waiting for the tool's result…</span></header>
+<main id="out"></main>
+<script>
+  "use strict";
+  const out = document.getElementById("out");
+  const caseLine = document.getElementById("case");
+  let nextId = 1;
+  const waiting = new Map();
+
+  function post(message) { window.parent.postMessage({ jsonrpc: "2.0", ...message }, "*"); }
+  function request(method, params) {
+    const id = nextId++;
+    post({ id, method, params });
+    return new Promise((resolve, reject) => waiting.set(id, { resolve, reject }));
+  }
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function side(read, differs) {
+    const box = el("div", "side" + (differs ? " differs" : ""));
+    box.append(el("div", "doc", read.document + (read.page ? " · page " + read.page : "")));
+    box.append(el("div", "value", read.value));
+    if (read.quote) box.append(el("blockquote", "", "“" + read.quote + "”"));
+    return box;
+  }
+
+  function render(result) {
+    out.replaceChildren();
+    if (result.isError) {
+      const text = (result.content || []).map((c) => c.text || "").join(" ");
+      out.append(el("p", "error", text || "The tool failed"));
+      return;
+    }
+    const data = result.structuredContent || JSON.parse((result.content || [{}])[0].text || "{}");
+    caseLine.textContent = "Case " + (data.case_number || data.case_id);
+    if (!data.conflicts || data.conflicts.length === 0) {
+      out.append(el("p", "empty", "Every field reads the same in all documents."));
+      return;
+    }
+    for (const c of data.conflicts) {
+      const box = el("section", "field");
+      const title = el("h2", "", c.field);
+      title.append(el("span", "tag " + (c.confirmed ? "done" : "open"), c.confirmed ? "Confirmed: " + c.value : "Conflict"));
+      const sides = el("div", "sides");
+      sides.append(side(c.left, !c.confirmed || c.left.value !== c.value), side(c.right, !c.confirmed || c.right.value !== c.value));
+      box.append(title, sides);
+      out.append(box);
+    }
+  }
+
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent) return;
+    const m = event.data;
+    if (!m || m.jsonrpc !== "2.0") return;
+    if (m.id !== undefined && waiting.has(m.id)) {
+      const { resolve, reject } = waiting.get(m.id);
+      waiting.delete(m.id);
+      if (m.error) reject(new Error(m.error.message)); else resolve(m.result);
+      return;
+    }
+    if (m.method === "ui/notifications/tool-result") render(m.params || {});
+    if (m.method === "ui/notifications/tool-input" && m.params && m.params.arguments) {
+      caseLine.textContent = "Case " + m.params.arguments.case_id + " · loading…";
+    }
+  });
+
+  new ResizeObserver(() => {
+    post({ method: "ui/notifications/size-changed", params: { width: document.body.scrollWidth, height: document.documentElement.scrollHeight } });
+  }).observe(document.body);
+
+  request("ui/initialize", {
+    protocolVersion: "2026-01-26",
+    appInfo: { name: "notarly-compare", version: "1.0.0" },
+    appCapabilities: {},
+  }).then(() => post({ method: "ui/notifications/initialized", params: {} }))
+    .catch((error) => { out.replaceChildren(el("p", "error", "The host refused the app: " + error.message)); });
+</script>
+</body>
+</html>

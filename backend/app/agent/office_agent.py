@@ -15,14 +15,16 @@ from ag_ui_adk import ADKAgent
 from fastapi import Request
 from google.adk.agents import LlmAgent
 from google.adk.apps import App, ResumabilityConfig
+from google.adk.models import Gemini
 from google.adk.models.base_llm import BaseLlm
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from google.adk.sessions import DatabaseSessionService
 from google.adk.tools import FunctionTool, ToolContext
+from google.genai import types
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent import assistant_link
+from app.agent import assistant_link, views
 from app.agent.office_run import logged
 from app.api.deps import SESSION_USER_ID
 from app.config import settings
@@ -30,10 +32,14 @@ from app.db import SessionLocal, engine
 from app.models import AppUser, CaseFile, Document
 from app.models.enums import Actor, Approval, DocType, PartyRole, RequestKind
 from app.schemas.document import DocRequestCreate, DraftBlocked
-from app.services import checks, drafts, reading, requests
+from app.services import cases, checks, drafts, fields, reading, requests
 
 APP_NAME = "notarly_office"
-MODEL = "gemini-3.8-flash"
+# Two tries, then the model's real error reaches the chat: the default retries an overloaded model (503) with growing
+# waits, which looks like a run that hangs for minutes.
+RETRIES = types.HttpRetryOptions(initial_delay=1, attempts=2)
+# A model call that never answers ends with a timeout error in the chat after a minute, not a turn that spins forever.
+CALL_LIMIT = types.GenerateContentConfig(http_options=types.HttpOptions(timeout=60_000))
 USER_KEY = "notarly_user_id"  # set by the server from the login on every run, over anything the client sends
 OFFICE = Actor.OFFICE_AGENT
 
@@ -133,6 +139,80 @@ async def agent_activity(case_id: int, tool_context: ToolContext) -> dict[str, A
     )
 
 
+async def _case_view(db: AsyncSession, user: AppUser, case_id: int) -> tuple[list[Any], list[Any]]:
+    """The case form and the documents it was read from (names, page links), both through the policy."""
+    form = await fields.list_fields(db, actor=OFFICE, user=user, case_id=case_id)
+    documents = await cases.list_documents(db, actor=OFFICE, user=user, case_id=case_id)
+    return form, documents
+
+
+async def show_case_form(case_id: int, tool_context: ToolContext) -> dict[str, Any]:
+    """Shows the notary the case form in the chat: a button to confirm every clean field at once, and a card for
+    each field to review (a conflict, one source only, out of date). Only the notary confirms."""
+    surface = tool_context.function_call_id or f"case-form-{case_id}"
+    return await _call(
+        tool_context,
+        "show_case_form",
+        {"case_id": case_id},
+        case_id,
+        lambda db, user: _case_view(db, user, case_id),
+        lambda view: views.case_form(surface, case_id, *view),
+    )
+
+
+async def show_conflicts(case_id: int, tool_context: ToolContext) -> dict[str, Any]:
+    """Shows the notary each field whose documents disagree (e.g. the area), side by side with page and quote,
+    so they pick the right value or ask for the document again."""
+    surface = tool_context.function_call_id or f"conflicts-{case_id}"
+    return await _call(
+        tool_context,
+        "show_conflicts",
+        {"case_id": case_id},
+        case_id,
+        lambda db, user: _case_view(db, user, case_id),
+        lambda view: views.conflicts(surface, *view),
+    )
+
+
+async def _comparison(db: AsyncSession, user: AppUser, case_id: int) -> dict[str, Any]:
+    form = await fields.list_fields(db, actor=OFFICE, user=user, case_id=case_id)
+    disagree = [f.field_key for f in form if views.differing(f) is not None]
+    return {
+        "summary": f"Opened the document comparison app (MCP App) for case {case_id}: {len(disagree)} field(s) "
+        f"disagree ({', '.join(disagree) or 'none'}). It shows each side with its page and quote.",
+        # The chat calls this MCP tool itself (as the logged-in notary) and renders the app it names.
+        "mcp_app": {"tool": "compare_documents", "arguments": {"case_id": case_id}},
+    }
+
+
+async def open_document_comparison(case_id: int, tool_context: ToolContext) -> dict[str, Any]:
+    """Opens the document comparison app in the chat (an MCP App): each field of the case whose documents disagree,
+    both readings side by side with page and quote, confirmed or not. Use it when the notary wants to compare the
+    documents or see a conflict in detail; to pick a value, use show_conflicts."""
+    return await _call(
+        tool_context,
+        "open_document_comparison",
+        {"case_id": case_id},
+        case_id,
+        lambda db, user: _comparison(db, user, case_id),
+        lambda found: found,
+    )
+
+
+async def list_upcoming_cases(tool_context: ToolContext) -> dict[str, Any]:
+    """The notary's cases, soonest appointment first, each with its one-line reason (what blocks it, or Ready)."""
+    return await _call(
+        tool_context,
+        "list_upcoming_cases",
+        {},
+        None,
+        lambda db, user: cases.list_cases(db, user=user),
+        lambda found: {
+            "cases": [c.model_dump(mode="json", include={"id", "number", "appointment_at", "reason"}) for c in found]
+        },
+    )
+
+
 async def create_request(
     case_id: int, party: str, kind: str, message: str, tool_context: ToolContext, doc_type: str | None = None
 ) -> dict[str, Any]:
@@ -202,7 +282,10 @@ INSTRUCTION = """You are the office agent of a Romanian notary's office. You pre
 Work only through your tools and report what they return. Never claim a result a tool didn't return; if a tool
 returns an error, say so plainly. You never confirm data, decide legal questions (spouse consent, mortgage) or
 approve drafts: point the notary to do it. A request to a client waits for the notary's approval in the chat:
-if it is rejected, say it was not sent. Be short, in plain text without Markdown."""
+if it is rejected, say it was not sent. To show the case form or a conflict, call show_case_form or show_conflicts;
+to compare the documents in detail, open_document_comparison (an app). The notary sees it in the chat, so
+don't repeat its contents, just say what to look at. Be short, in plain text
+without Markdown."""
 
 
 async def ask_the_notary(
@@ -227,6 +310,10 @@ TOOLS = [
     list_checks,
     document_fields,
     agent_activity,
+    show_case_form,
+    show_conflicts,
+    open_document_comparison,
+    list_upcoming_cases,
     # ADK awaits an async callable here (FunctionTool._invoke_callable); its type hint only names sync ones.
     FunctionTool(create_request, require_confirmation=cast(Callable[..., bool], ask_the_notary)),
     generate_draft,
@@ -250,11 +337,17 @@ def default_model() -> BaseLlm | str:
         return MissingKeyModel()
     # ADK's Gemini client reads the key from the environment.
     os.environ.setdefault("GOOGLE_API_KEY", settings.google_api_key.get_secret_value())
-    return MODEL
+    return Gemini(model=settings.gemini_model, retry_options=RETRIES)
 
 
 def build_office_agent(model: BaseLlm | str, tools: list[Any] | None = None) -> LlmAgent:
-    return LlmAgent(name="office_agent", model=model, instruction=INSTRUCTION, tools=list(tools or TOOLS))
+    return LlmAgent(
+        name="office_agent",
+        model=model,
+        instruction=INSTRUCTION,
+        tools=list(tools or TOOLS),
+        generate_content_config=CALL_LIMIT,
+    )
 
 
 def user_id_from_state(run_input: RunAgentInput) -> str:

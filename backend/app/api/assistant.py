@@ -3,6 +3,7 @@ the client's user id (app/api/deps.py: assistant_client); these endpoints call t
 own screens, as Actor.CLIENT_ASSISTANT, so the policy and the case scoping apply. Each call is one agent_action
 row. Owner: Vlad."""
 
+from datetime import date
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, status
@@ -13,9 +14,10 @@ from app.db import SessionDep
 from app.models import AppUser, DocRequest
 from app.models.enums import Actor, Approval, RequestStatus
 from app.schemas.assistant import AssistantAnswer, CaseChecklist
+from app.schemas.case import Slot
 from app.schemas.document import DocRequest as DocRequestOut
 from app.schemas.document import DocRequestAnswer
-from app.services import cases, requests
+from app.services import bookings, cases, requests
 
 CLIENT = Actor.CLIENT_ASSISTANT
 router = APIRouter(prefix="/assistant", tags=["client assistant"])
@@ -107,4 +109,22 @@ async def answer_request(
             approval=Approval.APPROVED if body.approved else Approval.PENDING,
         )
     except requests.RequestRejected as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
+
+
+@router.get("/slots", responses={**ACCESS, 400: {"description": "Bad range (max 31 days)"}})
+async def free_slots(start: date, end: date, db: SessionDep, client: AssistantClient) -> list[Slot]:
+    """Free 1-hour slots, as the client's own booking page sees them (read only: the client books themselves)."""
+    try:
+        return await logged(
+            db,
+            tool="free_slots",
+            args={"start": start.isoformat(), "end": end.isoformat()},
+            user=client,
+            case_id=None,
+            call=lambda: bookings.free_slots(db, start=start, end=end),
+            summary=lambda found: {"slots": len(found)},
+            actor=CLIENT,
+        )
+    except bookings.BookingRejected as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error

@@ -262,8 +262,14 @@ export function getCaseFields(caseId: number): Promise<CaseField[]> {
   return getJson<CaseField[]>(`/api/cases/${caseId}/fields`)
 }
 
-export function confirmField(fieldId: number): Promise<CaseField> {
-  return getJson<CaseField>(`/api/fields/${fieldId}/confirm`, { method: 'POST' })
+// With a value: the notary picks one of the values the field's documents were read with (a conflict).
+export function confirmField(fieldId: number, value?: string): Promise<CaseField> {
+  const init: RequestInit = { method: 'POST' }
+  if (value !== undefined) {
+    init.headers = { 'Content-Type': 'application/json' }
+    init.body = JSON.stringify({ value })
+  }
+  return getJson<CaseField>(`/api/fields/${fieldId}/confirm`, init)
 }
 
 export async function confirmCleanFields(caseId: number): Promise<number> {
@@ -497,4 +503,52 @@ export async function getAgentThread(threadId: string): Promise<Message[]> {
     body: JSON.stringify({ threadId }),
   })
   return body.messages ?? []
+}
+
+// The capability table, generated from the backend's permission policy (backend/app/policy.py).
+export type Rule = 'allowed' | 'needs_approval' | 'user_only' | 'denied'
+export type CapabilityRow = { capability: string; rules: Record<string, Rule> }
+
+export function getCapabilities(): Promise<CapabilityRow[]> {
+  return getJson<CapabilityRow[]>('/api/capabilities')
+}
+
+// The client's chat with their own assistant (agent 2), relayed by the backend over A2A as the logged-in client.
+export type AssistantChatMessage = {
+  id: string
+  // office: a request the office's agent sent to this client's assistant.
+  role: 'client' | 'assistant' | 'office'
+  text: string | null
+  tool: { name: string; status: 'running' | 'done' | 'error' | 'waiting' | 'rejected'; error: string | null } | null
+  a2ui: Record<string, unknown>[] | null
+}
+// A step the assistant paused on until the client says yes or no (sending an answer to the office).
+export type AssistantPending = { task_id: string; call_id: string; tool: string; args: Record<string, unknown> }
+export type AssistantConversation = { messages: AssistantChatMessage[]; pending: AssistantPending | null }
+
+// chat: one of the client's chats; null is their main chat, where the office's messages arrive.
+const inChat = (path: string, chat: string | null) => (chat ? `${path}?${new URLSearchParams({ chat })}` : path)
+
+export function getAssistantChat(chat: string | null = null): Promise<AssistantConversation> {
+  return getJson<AssistantConversation>(inChat('/api/my-assistant/messages', chat))
+}
+
+export function sendAssistantMessage(text: string, chat: string | null = null): Promise<AssistantConversation> {
+  return getJson<AssistantConversation>(inChat('/api/my-assistant/messages', chat), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  })
+}
+
+export function decideAssistantStep(
+  pending: AssistantPending,
+  confirmed: boolean,
+  chat: string | null = null,
+): Promise<AssistantConversation> {
+  return getJson<AssistantConversation>(inChat('/api/my-assistant/confirmations', chat), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ task_id: pending.task_id, call_id: pending.call_id, confirmed }),
+  })
 }

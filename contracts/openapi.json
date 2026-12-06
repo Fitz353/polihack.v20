@@ -1043,7 +1043,7 @@
           "fields"
         ],
         "summary": "Confirm Field",
-        "description": "Notary only.",
+        "description": "Notary only. With a value: one of the values the field's documents were read with (a conflict's pick).",
         "operationId": "confirm_field_api_fields__field_id__confirm_post",
         "parameters": [
           {
@@ -1056,6 +1056,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/FieldConfirm"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1075,6 +1092,9 @@
           },
           "404": {
             "description": "No such case, or not yours"
+          },
+          "400": {
+            "description": "Not a value this field was read with"
           },
           "422": {
             "description": "Validation Error",
@@ -2150,6 +2170,294 @@
         }
       }
     },
+    "/api/assistant/slots": {
+      "get": {
+        "tags": [
+          "client assistant"
+        ],
+        "summary": "Free Slots",
+        "description": "Free 1-hour slots, as the client's own booking page sees them (read only: the client books themselves).",
+        "operationId": "free_slots_api_assistant_slots_get",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "End"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Slot"
+                  },
+                  "title": "Response Free Slots Api Assistant Slots Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not the client assistant's service token"
+          },
+          "403": {
+            "description": "Not a seller or a buyer, or the policy refuses it (an answer needs the client's OK)"
+          },
+          "400": {
+            "description": "Bad range (max 31 days)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/my-assistant/messages": {
+      "get": {
+        "tags": [
+          "client assistant chat"
+        ],
+        "summary": "Conversation",
+        "description": "One conversation with the client's assistant, oldest first (the main one includes the office's requests).",
+        "operationId": "conversation_api_my_assistant_messages_get",
+        "parameters": [
+          {
+            "name": "chat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9-]{1,36}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Chat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conversation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only a seller or a buyer has an assistant"
+          },
+          "502": {
+            "description": "The assistant could not be reached or failed; the detail says why"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "client assistant chat"
+        ],
+        "summary": "Say",
+        "description": "Sends the client's message; returns the conversation with the assistant's answer.",
+        "operationId": "say_api_my_assistant_messages_post",
+        "parameters": [
+          {
+            "name": "chat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9-]{1,36}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Chat"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatText"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conversation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only a seller or a buyer has an assistant"
+          },
+          "502": {
+            "description": "The assistant could not be reached or failed; the detail says why"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/my-assistant/confirmations": {
+      "post": {
+        "tags": [
+          "client assistant chat"
+        ],
+        "summary": "Decide",
+        "description": "The client's yes or no for the step their assistant paused on (sending an answer to the office).",
+        "operationId": "decide_api_my_assistant_confirmations_post",
+        "parameters": [
+          {
+            "name": "chat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9-]{1,36}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Chat"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conversation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only a seller or a buyer has an assistant"
+          },
+          "502": {
+            "description": "The assistant could not be reached or failed; the detail says why"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/agent/approvals": {
       "get": {
         "tags": [
@@ -2905,6 +3213,139 @@
         ],
         "title": "CaseSummary"
       },
+      "ChatDecision": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "title": "Task Id"
+          },
+          "call_id": {
+            "type": "string",
+            "title": "Call Id"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "call_id",
+          "confirmed"
+        ],
+        "title": "ChatDecision"
+      },
+      "ChatMessage": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "client",
+              "assistant",
+              "office"
+            ],
+            "title": "Role"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatTool"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "a2ui": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A2Ui"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "role"
+        ],
+        "title": "ChatMessage"
+      },
+      "ChatText": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "ChatText"
+      },
+      "ChatTool": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "error",
+              "waiting",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "ChatTool"
+      },
       "CheckKey": {
         "type": "string",
         "enum": [
@@ -3043,6 +3484,32 @@
           "apartment_sale"
         ],
         "title": "ContractType"
+      },
+      "Conversation": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingConfirmation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "title": "Conversation"
       },
       "Dashboard": {
         "properties": {
@@ -3517,6 +3984,23 @@
         ],
         "title": "ExtractedField"
       },
+      "FieldConfirm": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "title": "FieldConfirm"
+      },
       "FieldStatus": {
         "type": "string",
         "enum": [
@@ -3833,6 +4317,36 @@
         ],
         "title": "PendingApproval",
         "description": "A paused tool call waiting for the user, reloaded after a browser refresh."
+      },
+      "PendingConfirmation": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "title": "Task Id"
+          },
+          "call_id": {
+            "type": "string",
+            "title": "Call Id"
+          },
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "args": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Args"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "call_id",
+          "tool",
+          "args"
+        ],
+        "title": "PendingConfirmation",
+        "description": "A tool call the assistant paused on until the client says yes or no (answering a request)."
       },
       "Phase": {
         "type": "string",

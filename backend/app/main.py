@@ -6,11 +6,12 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.api import assistant, auth, capabilities, case_work, cases, health
+from app.api import assistant, auth, capabilities, case_work, cases, health, my_assistant
 from app.api.agent import mount_agent
 from app.config import settings
 from app.db import engine
 from app.frontend import mount_frontend
+from app.mcp import server as mcp_server
 from app.policy import PermissionDenied
 from app.services.checks import CaseNotFound
 
@@ -21,7 +22,8 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
         logging.getLogger("uvicorn.error").warning(
             "SESSION_SECRET is not set: a random key is used, so every restart logs everyone out (see .env.example)"
         )
-    yield
+    async with mcp_server.http_app.lifespan(_app):  # the MCP endpoint's session manager
+        yield
     await engine.dispose()
 
 
@@ -49,7 +51,9 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(cases.router, prefix="/api")
 app.include_router(case_work.router, prefix="/api")
 app.include_router(assistant.router, prefix="/api")
+app.include_router(my_assistant.router, prefix="/api")
 mount_agent(app)
+app.mount("/api/mcp", mcp_server.http_app)  # MCP (app/mcp/server.py); clients post to /api/mcp/
 
 # Last: the frontend's catch-all route must not shadow the API.
 if settings.frontend_dist is not None:

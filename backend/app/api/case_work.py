@@ -28,6 +28,7 @@ from app.schemas.document import (
     DraftBlocked,
     DraftSendBack,
     ExtractedField,
+    FieldConfirm,
     LegalDecision,
     LegalQuestion,
 )
@@ -134,10 +135,21 @@ async def list_fields(case_id: int, db: SessionDep, user: CurrentUser) -> list[C
     return await fields.list_fields(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
-@router.post("/fields/{field_id}/confirm", tags=["fields"], responses=CASE_ACCESS)
-async def confirm_field(field_id: int, db: SessionDep, user: CurrentUser) -> CaseField:
-    """Notary only."""
-    return await fields.confirm_field(db, actor=Actor(user.role), user=user, field_id=field_id)
+@router.post(
+    "/fields/{field_id}/confirm",
+    tags=["fields"],
+    responses={**CASE_ACCESS, 400: {"description": "Not a value this field was read with"}},
+)
+async def confirm_field(
+    field_id: int, db: SessionDep, user: CurrentUser, body: FieldConfirm | None = None
+) -> CaseField:
+    """Notary only. With a value: one of the values the field's documents were read with (a conflict's pick)."""
+    try:
+        return await fields.confirm_field(
+            db, actor=Actor(user.role), user=user, field_id=field_id, value=(body.value or None) if body else None
+        )
+    except fields.ValueNotRead as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
 
 
 @router.post("/cases/{case_id}/fields/confirm-clean", tags=["fields"], responses=CASE_ACCESS)

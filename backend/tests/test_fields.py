@@ -130,3 +130,56 @@ async def test_a_late_document_marks_only_what_read_the_old_version(
     assert (rows["property.area_m2"].status, rows["property.area_m2"].clean) == ("out_of_date", False)
     confirmed = await fields.confirm_field(db, actor=Actor.NOTARY, user=notary, field_id=rows["property.area_m2"].id)
     assert confirmed.status == "confirmed"
+
+
+async def conflicting_area(db: AsyncSession, case: CaseFile) -> int:
+    await add_doc(db, case, DocType.PROPERTY_TITLE, DocParty.SELLER, property__area_m2="68.20")
+    await add_doc(db, case, DocType.LAND_REGISTRY_EXTRACT, DocParty.OFFICE, property__area_m2="74,50 mp")
+    await checks.run_checks(db, actor=Actor.OFFICE_AGENT, user=await user(db, "notary"), case_id=case.id)
+    notary = await user(db, "notary")
+    form = await fields.list_fields(db, actor=Actor.NOTARY, user=notary, case_id=case.id)
+    [area] = [field for field in form if field.field_key == "property.area_m2"]
+    return area.id
+
+
+async def test_the_notary_picks_one_of_the_values_read(api: AsyncClient, db: AsyncSession, case: CaseFile) -> None:
+    field_id = await conflicting_area(db, case)
+    await login(api, "notary")
+
+    foreign = await api.post(f"/api/fields/{field_id}/confirm", json={"value": "99.00"})
+    assert foreign.status_code == 400 and "99.00" in foreign.json()["detail"]
+
+    picked = await api.post(f"/api/fields/{field_id}/confirm", json={"value": "68.20"})
+    assert picked.status_code == 200, picked.text
+    assert (picked.json()["value"], picked.json()["status"]) == ("68.20", "confirmed")
+
+
+async def test_an_agent_cannot_pick_a_value(db: AsyncSession, case: CaseFile) -> None:
+    field_id = await conflicting_area(db, case)
+    with pytest.raises(PermissionDenied):
+        await fields.confirm_field(
+            db, actor=Actor.OFFICE_AGENT, user=await user(db, "notary"), field_id=field_id, value="68.20"
+        )
+
+
+async def test_a_picked_value_survives_the_next_checks_run(api: AsyncClient, db: AsyncSession, case: CaseFile) -> None:
+    field_id = await conflicting_area(db, case)
+    await login(api, "notary")
+    # The extract is read first; the notary picks the title's value instead.
+    assert (await api.post(f"/api/fields/{field_id}/confirm", json={"value": "68.20"})).status_code == 200
+
+    await checks.run_checks(db, actor=Actor.OFFICE_AGENT, user=await user(db, "notary"), case_id=case.id)
+
+    [area] = [f for f in (await api.get(f"/api/cases/{case.id}/fields")).json() if f["id"] == field_id]
+    assert (area["value"], area["status"]) == ("68.20", "confirmed")
+
+
+async def test_a_value_only_a_replaced_version_read_cannot_be_picked(
+    api: AsyncClient, db: AsyncSession, case: CaseFile
+) -> None:
+    field_id = await conflicting_area(db, case)
+    await add_doc(db, case, DocType.PROPERTY_TITLE, DocParty.SELLER, version=2, property__area_m2="74.50")
+    await login(api, "notary")
+
+    refused = await api.post(f"/api/fields/{field_id}/confirm", json={"value": "68.20"})
+    assert refused.status_code == 400 and "current documents" in refused.json()["detail"]

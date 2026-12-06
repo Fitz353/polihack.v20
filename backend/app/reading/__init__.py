@@ -8,9 +8,8 @@ from google import genai
 from google.genai import types
 
 from app.checks.fields import BY_DOC_TYPE
+from app.config import settings
 from app.models.enums import DocType
-
-MODEL = "gemini-3.8-flash"
 
 
 class ReadingError(Exception):
@@ -95,7 +94,7 @@ class GeminiReader:
         models = self._models()
         try:
             response = await models.generate_content(
-                model=MODEL,
+                model=settings.gemini_model,
                 contents=[
                     types.Part.from_bytes(data=data, mime_type=mime_type),
                     PROMPT.format(doc_type=doc_type.replace("_", " "), keys=", ".join(keys)),

@@ -64,18 +64,27 @@ NORMALIZE: dict[str, Callable[[str], object]] = {
 }
 
 
+def normalized(field_key: str, value: str) -> object:
+    """The value as the checks compare it (68,20 = 68.20 m²). Raises ValueError if it can't be read."""
+    return NORMALIZE.get(field_key, normalize_name if field_key.endswith("full_name") else _plain)(value)
+
+
 def is_clean(field_key: str, values: list[str]) -> bool:
     """Clean: read from two documents or more, all with the same value (product.md 3, step 6)."""
-    normalize = NORMALIZE.get(field_key, normalize_name if field_key.endswith("full_name") else _plain)
     try:
-        return len(values) >= 2 and len({normalize(v) for v in values}) == 1
+        return len(values) >= 2 and len({normalized(field_key, v) for v in values}) == 1
     except ValueError:
         return False
 
 
+class ValueNotRead(ValueError):
+    """The notary may confirm only a value one of the field's documents was read with."""
+
+
 async def sync_fields(db: AsyncSession, case: CaseFile) -> None:
     """Builds the case fields from the current documents (called with the checks, in their transaction).
-    A confirmed field whose value changed goes out of date; nothing is ever confirmed here."""
+    A confirmed field keeps the value the notary confirmed (maybe picked from a conflict) while a current document
+    still reads it; otherwise it goes out of date. Nothing is ever confirmed here."""
     rows = await db.execute(
         select(ExtractedField, Document.doc_type, Document.party)
         .join(Document, Document.id == ExtractedField.document_id)
@@ -85,12 +94,16 @@ async def sync_fields(db: AsyncSession, case: CaseFile) -> None:
     stored = {c.field_key: c for c in await db.scalars(select(CaseField).where(CaseField.case_id == case.id))}
     for key, sources in CASE_FIELDS.items():
         found = [read[s] for s in sources if s in read]
-        if not found:
-            continue  # nothing read yet: no value is made up
         row = stored.get(key)
+        if not found:  # nothing read (any more): no value is made up, and no old version stays its source
+            if row is not None:
+                await db.execute(delete(case_field_source).where(case_field_source.c.case_field_id == row.id))
+            continue
         if row is None:
             row = CaseField(case_id=case.id, field_key=key, value=found[0].value, status=FieldStatus.UNCONFIRMED)
             db.add(row)
+        elif row.status == FieldStatus.CONFIRMED and row.value in {e.value for e in found}:
+            pass  # the notary's confirmed value is still read from a current document
         elif row.value != found[0].value:
             if row.status == FieldStatus.CONFIRMED:
                 row.status = FieldStatus.OUT_OF_DATE
@@ -172,13 +185,26 @@ def _confirm(row: CaseField, user: AppUser) -> None:
     row.status, row.confirmed_by_id, row.confirmed_at = FieldStatus.CONFIRMED, user.id, datetime.now(UTC)
 
 
-async def confirm_field(db: AsyncSession, *, actor: Actor, user: AppUser, field_id: int) -> CaseFieldOut:
-    """Notary only, never an agent (the policy says USER_ONLY)."""
+async def confirm_field(
+    db: AsyncSession, *, actor: Actor, user: AppUser, field_id: int, value: str | None = None
+) -> CaseFieldOut:
+    """Notary only, never an agent (the policy says USER_ONLY). With a value, the notary picks one of the values
+    the field's documents were read with (a conflict: 68.20 vs 62.40); any other value is refused."""
     check(actor, Capability.CONFIRM_FIELDS)
     row = await db.get(CaseField, field_id, with_for_update=True)
     if row is None:
         raise CaseNotFound(field_id)
     await own_case(db, user, row.case_id)
+    if value is not None:
+        read = await db.scalars(
+            select(ExtractedField.value)
+            .join(case_field_source, case_field_source.c.extracted_field_id == ExtractedField.id)
+            .join(Document, Document.id == ExtractedField.document_id)
+            .where(case_field_source.c.case_field_id == row.id, Document.is_current)
+        )
+        if value not in set(read):  # only a current version's value: never one a newer upload replaced
+            raise ValueNotRead(f"{value!r} was not read from any of this field's current documents")
+        row.value = value
     _confirm(row, user)
     await db.commit()
     [out] = await _out(db, [row])
