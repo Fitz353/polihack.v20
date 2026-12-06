@@ -49,7 +49,7 @@ screens and the office agent chat in #36–#41 (Stefan). Phase 3 is next. See Do
 5. **2026-12-07**: swap in the real contract template (the TODO below; Mara, Ionela, Vlad).
 
 **Known issues:**
-- `gemini-3.8-flash` answered 503 "high demand" on 2026-12-06 (3.7 too); `GEMINI_MODEL=gemini-3.6-flash` in `.env` works. Demo data from that check: booking #184 (seller, Mon 2026-12-07 14:00), pending.
+- Default model is `gemini-3.5-flash-lite` since 2026-12-06 (answers in ~1 s; 3.8, 3.7 and 3.6 answered 503 or took 30+ s that day). Smarter but slower: `GEMINI_MODEL=gemini-3.6-flash`. A `GEMINI_MODEL` line in `.env` overrides the default.
 - Demo data on Stefan's laptop after testing: a pending booking (Fri 2026-12-11 14:00) and request #20 on
   NTR-2026-001. Reset before a rehearsal.
 
