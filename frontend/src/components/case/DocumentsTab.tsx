@@ -80,6 +80,11 @@ export default function DocumentsTab({ caseId }: { caseId: number }) {
             <CardHeader>
               <CardTitle className="text-lg">{t('workspace.checklist.title')}</CardTitle>
               <CardDescription>{t('workspace.checklist.description')}</CardDescription>
+              {checklist.data && checklist.error && (
+                <p role="alert" className="text-xs text-destructive">
+                  {t('dashboard.refreshError', { detail: checklist.error })}
+                </p>
+              )}
             </CardHeader>
             <CardContent>
               {checklist.data ? (

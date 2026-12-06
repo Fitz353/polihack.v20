@@ -72,10 +72,11 @@ async def test_it_sees_only_its_clients_open_requests_and_checklist(
     parties: dict[str, int],
     open_request: DocRequest,
 ) -> None:
+    # the demo seller and buyer are also in the seed's demo case, which may hold requests: look at this case only
     seller = await api.get("/api/assistant/requests", headers=as_assistant(parties["seller"]))
-    assert [r["id"] for r in seller.json()] == [open_request.id]
+    assert [r["id"] for r in seller.json() if r["case_id"] == case.id] == [open_request.id]
     buyer = await api.get("/api/assistant/requests", headers=as_assistant(parties["buyer"]))
-    assert buyer.json() == []
+    assert [r for r in buyer.json() if r["case_id"] == case.id] == []
 
     checklist = (await api.get("/api/assistant/checklist", headers=as_assistant(parties["seller"]))).json()
     ours = [c for c in checklist if c["case_id"] == case.id]  # the seed's demo case has the same seller

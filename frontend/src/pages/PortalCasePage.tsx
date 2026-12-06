@@ -41,6 +41,11 @@ export default function PortalCasePage() {
               ? t('workspace.appointment', { when: formatAppointment(caseFile.data.appointment_at, i18n.language) })
               : t('dashboard.upcoming.noTime')}
           </p>
+          {caseFile.error && (
+            <p role="alert" className="text-sm text-destructive">
+              {t('dashboard.refreshError', { detail: caseFile.error })}
+            </p>
+          )}
         </header>
       ) : caseFile.loading ? (
         <Skeleton className="h-16 w-80 bg-sidebar-accent" aria-label={t('dashboard.loading')} />

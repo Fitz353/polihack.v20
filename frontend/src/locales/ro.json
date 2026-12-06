@@ -238,6 +238,7 @@
       "matches_few": "Se potrivește în {{count}} documente",
       "matches_other": "Se potrivește în {{count}} de documente",
       "confirmError": "Nu s-a putut confirma: {{detail}}",
+      "documentsError": "Nu s-au putut încărca numele documentelor: {{detail}}",
       "document": "Documentul #{{id}}"
     },
     "findings": {
@@ -443,7 +444,8 @@
       "send": "Trimite răspunsul",
       "sendDocument": "Trimite {{document}}",
       "sentDocument": "Ai trimis un document.",
-      "error": "Nu am putut trimite răspunsul: {{detail}}"
+      "error": "Nu am putut trimite răspunsul: {{detail}}",
+      "uploadedNotSent": "Documentul a fost încărcat, dar răspunsul nu a fost trimis: {{detail}}"
     },
     "facts": {
       "title": "Despre tine",

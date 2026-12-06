@@ -232,6 +232,7 @@
       "matches_one": "Read in {{count}} document",
       "matches_other": "Matches in {{count}} documents",
       "confirmError": "Couldn't confirm: {{detail}}",
+      "documentsError": "Couldn't load the documents' names: {{detail}}",
       "document": "Document #{{id}}"
     },
     "findings": {
@@ -435,7 +436,8 @@
       "send": "Send reply",
       "sendDocument": "Send {{document}}",
       "sentDocument": "You sent a document.",
-      "error": "Couldn't send your answer: {{detail}}"
+      "error": "Couldn't send your answer: {{detail}}",
+      "uploadedNotSent": "Your document was uploaded, but the answer wasn't sent: {{detail}}"
     },
     "facts": {
       "title": "About you",

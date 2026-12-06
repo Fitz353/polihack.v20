@@ -74,6 +74,8 @@ function Message({
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // A document that was uploaded but whose answer failed: a retry sends it again, without a second upload.
+  const [unsentDocumentId, setUnsentDocumentId] = useState<number | null>(null)
   const From = request.created_by_actor === 'office_agent' ? Bot : UserRound
   const fieldId = `reply-${request.id}`
 
@@ -83,9 +85,12 @@ function Message({
     try {
       await answerRequest(request.id, answer)
       setText('')
+      setUnsentDocumentId(null)
       await onAnswered()
     } catch (err) {
-      setError(t('portal.messages.error', { detail: err instanceof Error ? err.message : String(err) }))
+      const detail = err instanceof Error ? err.message : String(err)
+      setUnsentDocumentId(answer.answer_document_id)
+      setError(t(answer.answer_document_id ? 'portal.messages.uploadedNotSent' : 'portal.messages.error', { detail }))
     } finally {
       setBusy(false)
     }
@@ -124,9 +129,21 @@ function Message({
             )}
           </div>
           {error && (
-            <p role="alert" className="text-xs text-destructive">
-              {error}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p role="alert" className="text-xs text-destructive">
+                {error}
+              </p>
+              {unsentDocumentId !== null && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void send({ answer_text: null, answer_document_id: unsentDocumentId })}
+                >
+                  {t('dashboard.retry')}
+                </Button>
+              )}
+            </div>
           )}
         </div>
       ) : null}

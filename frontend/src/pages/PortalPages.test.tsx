@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as api from '@/lib/api'
 import { ApiError, type Booking, type Case, type CaseDocument, type ChecklistItem, type DocRequest, type User } from '@/lib/api'
@@ -123,6 +123,10 @@ beforeEach(() => {
   vi.mocked(api.getRequests).mockResolvedValue([REQUEST])
 })
 
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 describe('client portal', () => {
   it('lists the client cases and booking requests', async () => {
     renderAt('/portal')
@@ -206,6 +210,33 @@ describe('client portal', () => {
     fireEvent.change(await screen.findByLabelText('Your reply'), { target: { value: 'Tomorrow' } })
     fireEvent.click(screen.getByRole('button', { name: 'Send reply' }))
     expect(await screen.findByText("Couldn't send your answer: Request already answered")).toBeInTheDocument()
+  })
+
+  it('after an upload whose answer failed, says the file is in and retries without uploading again', async () => {
+    vi.mocked(api.uploadDocument).mockResolvedValue(UPLOADED)
+    vi.mocked(api.answerRequest)
+      .mockRejectedValueOnce(new ApiError(500, 'Server error'))
+      .mockResolvedValue({ ...REQUEST, status: 'answered', answer_document_id: 21 })
+    renderAt('/portal/cases/1')
+    const input = await screen.findByLabelText('Send Fiscal certificate')
+    fireEvent.change(input, { target: { files: [new File(['%PDF'], 'fiscal.pdf', { type: 'application/pdf' })] } })
+    expect(
+      await screen.findByText("Your document was uploaded, but the answer wasn't sent: Server error"),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await vi.waitFor(() => expect(api.answerRequest).toHaveBeenCalledTimes(2))
+    expect(api.answerRequest).toHaveBeenLastCalledWith(8, { answer_text: null, answer_document_id: 21 })
+    expect(api.uploadDocument).toHaveBeenCalledTimes(1)
+  })
+
+  it('says so when a case refresh fails, keeping the case on screen', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.mocked(api.getCase).mockResolvedValueOnce(CASE).mockRejectedValue(new Error('Network down'))
+    renderAt('/portal/cases/1')
+    expect(await screen.findByText('NTR-2026-001')).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(30_000))
+    expect(await screen.findByText("Couldn't refresh: Network down. Showing the last data.")).toBeInTheDocument()
+    expect(screen.getByText('NTR-2026-001')).toBeInTheDocument()
   })
 
   it('shows an answered request with its answer and no reply box', async () => {
