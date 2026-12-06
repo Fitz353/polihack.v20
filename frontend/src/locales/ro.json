@@ -483,5 +483,45 @@
       "property": "Ce se vinde?",
       "description": "Răspunsurile tale îi spun biroului ce documente să îți ceară."
     }
+  },
+  "chat": {
+    "open": "Agentul biroului",
+    "title": "Agentul biroului",
+    "protocol": "În timp real prin AG-UI",
+    "new": "Conversație nouă",
+    "close": "Închide chatul",
+    "empty": "Cere-i agentului biroului să verifice dosare, să ceară un document unui client sau să pregătească un proiect. Lucrează prin aplicație și îți spune ce a făcut.",
+    "suggestions": {
+      "checks": "Rulează verificările pe dosarul 2",
+      "draft": "Pregătește proiectul pentru dosarul 2"
+    },
+    "input": "Mesaj pentru agentul biroului",
+    "placeholder": "Întreabă agentul biroului…",
+    "send": "Trimite",
+    "working": "Agentul lucrează…",
+    "stop": "Oprește",
+    "error": "Rularea agentului a eșuat: {{detail}}",
+    "decideFirst": "Aprobă sau respinge mai întâi cererea de mai sus.",
+    "tool": {
+      "waiting": "așteaptă aprobarea ta",
+      "unfinished": "fără rezultat: oprit sau eșuat"
+    },
+    "approval": {
+      "label": "Este nevoie de aprobare",
+      "to": "Către",
+      "party": "{{party}}, dosarul #{{case}}",
+      "asks": "Cere",
+      "question": "Un răspuns la o întrebare",
+      "message": "Mesaj",
+      "approve": "Aprobă și trimite",
+      "reject": "Respinge",
+      "willApprove": "Aprobat; se așteaptă celelalte decizii.",
+      "willReject": "Respins; se așteaptă celelalte decizii.",
+      "action": {
+        "create_request": "Trimiți această cerere clientului?"
+      },
+      "generic": "Aprobi această acțiune: {{tool}}?"
+    },
+    "thread": "Conversația cu agentul biroului"
   }
 }

@@ -475,5 +475,45 @@
       "property": "What is being sold?",
       "description": "Your answers tell the office which documents to ask you for."
     }
+  },
+  "chat": {
+    "open": "Office agent",
+    "title": "Office agent",
+    "protocol": "Live over AG-UI",
+    "new": "New conversation",
+    "close": "Close the chat",
+    "empty": "Ask the office agent to check cases, ask a client for a document or prepare a draft. It works through the app and tells you what it did.",
+    "suggestions": {
+      "checks": "Run the checks on case 2",
+      "draft": "Prepare the draft for case 2"
+    },
+    "input": "Message to the office agent",
+    "placeholder": "Ask the office agent…",
+    "send": "Send",
+    "working": "The agent is working…",
+    "stop": "Stop",
+    "error": "The agent run failed: {{detail}}",
+    "decideFirst": "Approve or reject the request above first.",
+    "tool": {
+      "waiting": "waiting for your approval",
+      "unfinished": "no result: stopped or failed"
+    },
+    "approval": {
+      "label": "Approval needed",
+      "to": "To",
+      "party": "{{party}}, case #{{case}}",
+      "asks": "Asks for",
+      "question": "An answer to a question",
+      "message": "Message",
+      "approve": "Approve and send",
+      "reject": "Reject",
+      "willApprove": "Approved; waiting for the other decisions.",
+      "willReject": "Rejected; waiting for the other decisions.",
+      "action": {
+        "create_request": "Send this request to the client?"
+      },
+      "generic": "Approve this action: {{tool}}?"
+    },
+    "thread": "Conversation with the office agent"
   }
 }

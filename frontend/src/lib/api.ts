@@ -1,6 +1,8 @@
 // Calls to our backend. Shapes follow contracts/openapi.json; errors carry the real status and detail
 // so the UI can show what is actually broken (CLAUDE.md rule 6).
 
+import type { Message } from '@ag-ui/client'
+
 export type Role = 'notary' | 'seller' | 'buyer'
 
 export type User = {
@@ -476,4 +478,23 @@ export function createBooking(body: BookingCreate): Promise<Booking> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
+}
+
+// The office agent's chat (AG-UI at /api/agent, served by ag_ui_adk): its history and its paused tool calls.
+
+export type PendingApproval = { call_id: string; tool: string; args: Record<string, unknown> }
+
+// Open approvals of this thread, so the cards come back after a refresh.
+export function getAgentApprovals(threadId: string): Promise<PendingApproval[]> {
+  return getJson<PendingApproval[]>(`/api/agent/approvals?${new URLSearchParams({ thread_id: threadId })}`)
+}
+
+// The thread's messages so far (ag_ui_adk's /agents/state), to show the conversation again after a refresh.
+export async function getAgentThread(threadId: string): Promise<Message[]> {
+  const body = await getJson<{ messages?: Message[] }>('/api/agents/state', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ threadId }),
+  })
+  return body.messages ?? []
 }

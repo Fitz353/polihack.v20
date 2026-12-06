@@ -1,0 +1,86 @@
+import { useTranslation } from 'react-i18next'
+import type { Message, ToolCall } from '@ag-ui/client'
+import { CircleAlert, CircleCheck, CircleSlash, LoaderCircle, Wrench } from 'lucide-react'
+
+import { CONFIRMATION_TOOL } from '@/lib/officeAgent'
+
+type ToolOutcome =
+  | { kind: 'running' }
+  | { kind: 'waiting' }
+  | { kind: 'done' }
+  | { kind: 'unfinished' }
+  | { kind: 'error'; detail: string }
+
+// ADK answers a paused call with this error until the notary decides.
+const AWAITING = 'requires confirmation'
+
+function outcome(call: ToolCall, messages: Message[], running: boolean): ToolOutcome {
+  const results = messages.filter((m) => m.role === 'tool' && m.toolCallId === call.id)
+  const last = results.at(-1)
+  // No result and no run going: it was stopped or the run failed. Never shown as done.
+  if (!last) return running ? { kind: 'running' } : { kind: 'unfinished' }
+  const content = typeof last.content === 'string' ? last.content : ''
+  try {
+    const parsed = JSON.parse(content) as { error?: unknown }
+    if (typeof parsed.error === 'string') {
+      return parsed.error.includes(AWAITING) ? { kind: 'waiting' } : { kind: 'error', detail: parsed.error }
+    }
+  } catch {
+    // A plain-text result is a result.
+  }
+  return { kind: 'done' }
+}
+
+// The conversation: the notary's messages, the agent's replies, and each tool the agent used with how it went.
+export default function ChatThread({ messages, running }: { messages: Message[]; running: boolean }) {
+  const { t } = useTranslation()
+
+  return (
+    <ol className="flex flex-col gap-3" role="log" aria-label={t('chat.thread')}>
+      {messages.map((message) => {
+        if (message.role === 'user') {
+          return (
+            <li key={message.id} className="ml-8 self-end rounded-2xl rounded-br-sm bg-primary px-3 py-2 text-sm text-primary-foreground">
+              {typeof message.content === 'string' ? message.content : ''}
+            </li>
+          )
+        }
+        if (message.role !== 'assistant') return null
+        const calls = (message.toolCalls ?? []).filter((call) => call.function.name !== CONFIRMATION_TOOL)
+        return (
+          <li key={message.id} className="mr-8 flex flex-col gap-1.5">
+            {calls.map((call) => {
+              const state = outcome(call, messages, running)
+              const Icon = {
+                running: LoaderCircle,
+                waiting: Wrench,
+                done: CircleCheck,
+                unfinished: CircleSlash,
+                error: CircleAlert,
+              }[state.kind]
+              return (
+                <div key={call.id} className="flex flex-col text-xs text-sidebar-foreground/70">
+                  <span className="flex items-center gap-1.5">
+                    <Icon
+                      className={`size-3.5 ${state.kind === 'running' ? 'animate-spin motion-reduce:animate-none' : ''} ${state.kind === 'error' ? 'text-destructive' : ''}`}
+                      aria-hidden
+                    />
+                    {t(`dashboard.feed.tool.${call.function.name}`, { defaultValue: call.function.name })}
+                    {state.kind === 'waiting' && <span>· {t('chat.tool.waiting')}</span>}
+                    {state.kind === 'unfinished' && <span>· {t('chat.tool.unfinished')}</span>}
+                  </span>
+                  {state.kind === 'error' && <span className="pl-5 break-words text-destructive">{state.detail}</span>}
+                </div>
+              )
+            })}
+            {typeof message.content === 'string' && message.content && (
+              <p className="rounded-2xl rounded-bl-sm bg-sidebar-accent px-3 py-2 text-sm whitespace-pre-wrap text-sidebar-foreground">
+                {message.content}
+              </p>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}

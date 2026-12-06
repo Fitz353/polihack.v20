@@ -8,7 +8,7 @@ row. A failed tool returns its error to the model, never a success (CLAUDE.md ru
 
 import os
 from collections.abc import AsyncGenerator, Awaitable, Callable
-from typing import Any
+from typing import Any, cast
 
 from ag_ui.core import RunAgentInput
 from ag_ui_adk import ADKAgent
@@ -19,7 +19,7 @@ from google.adk.models.base_llm import BaseLlm
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from google.adk.sessions import DatabaseSessionService
-from google.adk.tools import ToolContext
+from google.adk.tools import FunctionTool, ToolContext
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import assistant_link
@@ -28,7 +28,7 @@ from app.api.deps import SESSION_USER_ID
 from app.config import settings
 from app.db import SessionLocal, engine
 from app.models import AppUser, CaseFile, Document
-from app.models.enums import Actor, DocType, PartyRole, RequestKind
+from app.models.enums import Actor, Approval, DocType, PartyRole, RequestKind
 from app.schemas.document import DocRequestCreate, DraftBlocked
 from app.services import checks, drafts, reading, requests
 
@@ -49,6 +49,7 @@ async def _call(
     run: Callable[[AsyncSession, AppUser], Awaitable[Any]],
     summary: Callable[[Any], dict[str, Any]],
     document_id: int | None = None,
+    approval: Approval = Approval.NOT_NEEDED,
 ) -> dict[str, Any]:
     user_id = ctx.state.get(USER_KEY)
     async with open_session() as db:
@@ -70,6 +71,7 @@ async def _call(
                 call=lambda: run(db, user),
                 summary=summary,
                 thread_id=ctx.session.id,
+                approval=approval,
             )
         except Exception as error:
             return {"error": f"{type(error).__name__}: {error}"}
@@ -151,8 +153,15 @@ async def create_request(
             raise requests.RequestRejected(str(error)) from error
         return await requests.create_request(db, actor=OFFICE, user=user, case_id=case_id, body=body)
 
+    # Runs only after the notary approved it in the chat (TOOLS below); the row says so.
     created = await _call(
-        tool_context, "create_request", args, case_id, run, lambda r: {"request_id": r.id, "status": r.status}
+        tool_context,
+        "create_request",
+        args,
+        case_id,
+        run,
+        lambda r: {"request_id": r.id, "status": r.status},
+        approval=Approval.APPROVED,
     )
     if "error" in created:
         return created
@@ -192,9 +201,36 @@ async def generate_draft(case_id: int, tool_context: ToolContext) -> dict[str, A
 INSTRUCTION = """You are the office agent of a Romanian notary's office. You prepare apartment-sale case files.
 Work only through your tools and report what they return. Never claim a result a tool didn't return; if a tool
 returns an error, say so plainly. You never confirm data, decide legal questions (spouse consent, mortgage) or
-approve drafts: point the notary to do it. Be short."""
+approve drafts: point the notary to do it. A request to a client waits for the notary's approval in the chat:
+if it is rejected, say it was not sent. Be short, in plain text without Markdown."""
 
-TOOLS = [run_checks, list_checks, document_fields, agent_activity, create_request, generate_draft]
+
+async def ask_the_notary(
+    case_id: int, party: str, kind: str, message: str, tool_context: ToolContext, doc_type: str | None = None
+) -> bool:
+    """create_request always needs the notary's approval. ADK asks this again when the answer comes back: a
+    rejection never runs the tool, so its agent_action row is written here."""
+    confirmation = tool_context.tool_confirmation
+    if confirmation is not None and not confirmation.confirmed:
+        args = {"case_id": case_id, "party": party, "kind": kind, "doc_type": doc_type, "message": message}
+
+        async def rejected(_db: AsyncSession, _user: AppUser) -> dict[str, Any]:
+            return {"sent": False}
+
+        await _call(tool_context, "create_request", args, case_id, rejected, lambda r: r, approval=Approval.REJECTED)
+    return True
+
+
+# A request reaches the client (their portal and their assistant), so the notary approves its exact text first.
+TOOLS = [
+    run_checks,
+    list_checks,
+    document_fields,
+    agent_activity,
+    # ADK awaits an async callable here (FunctionTool._invoke_callable); its type hint only names sync ones.
+    FunctionTool(create_request, require_confirmation=cast(Callable[..., bool], ask_the_notary)),
+    generate_draft,
+]
 
 
 class MissingKeyModel(BaseLlm):
