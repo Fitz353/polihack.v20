@@ -21,10 +21,13 @@ def test_the_api_matches_the_contract() -> None:
 
 
 @pytest.mark.parametrize(
-    ("method", "path"), [("POST", "/api/bookings/1/decline"), ("GET", "/api/cases/1/legal-questions")]
+    ("method", "path", "body"),
+    [("POST", "/api/legal-questions/1/decide", {"decision": "x"}), ("GET", "/api/cases/1/legal-questions", None)],
 )
-async def test_an_endpoint_not_built_yet_says_so(client: AsyncClient, method: str, path: str) -> None:
-    response = await client.request(method, path)
+async def test_an_endpoint_not_built_yet_says_so(
+    client: AsyncClient, method: str, path: str, body: dict | None
+) -> None:
+    response = await client.request(method, path, json=body)
 
     assert response.status_code == 501
     assert response.json()["detail"].startswith("Not built yet")
