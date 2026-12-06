@@ -320,7 +320,13 @@ Frontend gotchas from the scaffold (2026-12-05): create-vite now defaults to Oxl
 | `uv run alembic revision --autogenerate -m "add orders"` | Creates a migration from model changes. Read the generated file before committing it |
 | `uv run alembic upgrade head` | Applies all migrations to your local database |
 | `uv run python -m app.seed` | Adds the demo users and the document checklist. Safe to run again |
-| `UPDATE_CONTRACTS=1 uv run pytest tests/test_api_contract.py` | Rewrites `contracts/openapi.json` after an API change (the test fails until you do). Endpoints not built yet answer 501 |
+| `UPDATE_CONTRACTS=1 uv run pytest tests/test_api_contract.py` | Rewrites `contracts/openapi.json` after an API change (the test fails until you do). Endpoints not built yet answer 501; when you build one that the test uses as its 501 example, point the example at a stub that is still unbuilt |
+
+Backend gotchas (2026-12-06):
+- On Windows, Python's `open(path, "w")` writes CRLF line endings. In scripts that edit repo files, pass `newline=""`, or use the editor.
+- The Word template (`backend/app/templates/apartment_sale.docx`) is Jinja: any `{{` or `{%` in its text is parsed, even in a comment. Sections use `{%p if x %}` / `{%p endif %}` paragraphs.
+- Python on Windows has no time zone data (no `tzdata`). For Romanian time, compute in Postgres: `timezone('Europe/Bucharest', column)`.
+- An upload starts the office agent's run as a background task. In API tests, override the `after_upload_job` and `upload_root` dependencies (see `tests/test_upload.py`), or the run calls the real model and writes to the real upload folder.
 
 ### 5.4 Frontend (from `frontend/`)
 
@@ -365,6 +371,8 @@ Frontend gotchas from the scaffold (2026-12-05): create-vite now defaults to Oxl
 | `git push -u origin feature/<name>` | First push of the branch; after that, plain `git push` |
 | `gh pr create --base main --fill` | Opens the PR (then fill in the template) |
 | `gh pr checks` | Shows the CI status of your PR |
+
+Stacked PRs (a branch made from another open PR's branch): merge them in order. We squash-merge, so after each merge the next PR conflicts on the files both changed (add/add). Fix it with `git merge origin/main` on the next branch. For code, keep the branch's side (`git checkout --ours <file>`), since it already contains the merged PR. For docs, keep both sides' lines and remove duplicates. Then run the checks and push.
 
 ## 6. Claude Code team setup
 
