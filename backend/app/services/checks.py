@@ -22,7 +22,7 @@ def _allow(actor: Actor, user: AppUser) -> None:
     check(actor, Capability.RUN_CHECKS, on_behalf_of=user.role if actor in AGENTS else None)
 
 
-async def _own_case(db: AsyncSession, user: AppUser, case_id: int, *, lock: bool = False) -> CaseFile:
+async def own_case(db: AsyncSession, user: AppUser, case_id: int, *, lock: bool = False) -> CaseFile:
     case = await db.get(CaseFile, case_id, with_for_update=lock)
     if case is None or user.role != Role.NOTARY or case.notary_id != user.id:
         raise CaseNotFound(case_id)
@@ -81,7 +81,7 @@ async def _results(db: AsyncSession, case_id: int) -> list[CheckResultOut]:
 
 async def list_checks(db: AsyncSession, *, actor: Actor, user: AppUser, case_id: int) -> list[CheckResultOut]:
     _allow(actor, user)
-    await _own_case(db, user, case_id)
+    await own_case(db, user, case_id)
     return await _results(db, case_id)
 
 
@@ -90,7 +90,7 @@ async def run_checks(db: AsyncSession, *, actor: Actor, user: AppUser, case_id: 
     document versions it read, so a later version finds exactly the results it makes out of date."""
     _allow(actor, user)
     # Locked until the commit: the notary and the office agent may run the checks at the same moment.
-    case = await _own_case(db, user, case_id, lock=True)
+    case = await own_case(db, user, case_id, lock=True)
     findings = run_all(await snapshot(db, case))
     stored = {r.check_key: r for r in await db.scalars(select(CheckResult).where(CheckResult.case_id == case.id))}
     for finding in findings:

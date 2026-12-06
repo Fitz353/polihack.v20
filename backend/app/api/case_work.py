@@ -27,7 +27,7 @@ from app.schemas.document import (
     LegalQuestion,
     PendingApproval,
 )
-from app.services import checks
+from app.services import checks, reading
 
 router = APIRouter(responses=NOT_BUILT)
 CASE_ACCESS = {
@@ -63,10 +63,10 @@ async def document_file(document_id: int) -> None:
     not_built(SECEAC)
 
 
-@router.get("/documents/{document_id}/fields", tags=["documents"])
-async def document_fields(document_id: int) -> list[ExtractedField]:
+@router.get("/documents/{document_id}/fields", tags=["documents"], responses=CASE_ACCESS)
+async def document_fields(document_id: int, user: CurrentUser, db: SessionDep) -> list[ExtractedField]:
     """Every value read from one document, with page and quote: for showing two documents side by side."""
-    not_built(VLAD)
+    return await reading.document_fields(db, actor=Actor(user.role), user=user, document_id=document_id)
 
 
 @router.get("/cases/{case_id}/fields", tags=["fields"])
@@ -157,10 +157,10 @@ async def draft_file(draft_id: int) -> None:
     not_built(SECEAC)
 
 
-@router.get("/agent-actions", tags=["agents"])
-async def list_agent_actions(case_id: int | None = None) -> list[AgentAction]:
-    """The audit trail: every agent action."""
-    not_built(VLAD)
+@router.get("/agent-actions", tags=["agents"], responses=CASE_ACCESS)
+async def list_agent_actions(user: CurrentUser, db: SessionDep, case_id: int | None = None) -> list[AgentAction]:
+    """The audit trail: every agent action on the notary's cases, newest first."""
+    return await reading.list_agent_actions(db, user=user, case_id=case_id)
 
 
 @router.get("/agent/approvals", tags=["agents"])
