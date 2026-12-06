@@ -411,3 +411,44 @@ export function sendBackDraft(draftId: number, comment: string): Promise<Draft> 
 export function draftFileUrl(draftId: number): string {
   return `/api/drafts/${draftId}/file`
 }
+
+// Client portal: the client's own booking requests, answers to the office's requests, and their own facts.
+
+export type Booking = {
+  id: number
+  party_role: PartyRole
+  property_type: string
+  slot_start: string
+  answers: Record<string, boolean | string>
+  requested_by_id: number
+  contract_type: string
+  status: 'pending' | 'accepted' | 'declined'
+  case_id: number | null
+  created_at: string
+}
+
+// The notary sees the pending ones; a seller or buyer their own.
+export function getBookings(): Promise<Booking[]> {
+  return getJson<Booking[]>('/api/bookings')
+}
+
+// Only the client the request is addressed to, once: with a text or one of their own documents.
+export function answerRequest(
+  requestId: number,
+  answer: { answer_text: string | null; answer_document_id: number | null },
+): Promise<DocRequest> {
+  return getJson<DocRequest>(`/api/requests/${requestId}/answer`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(answer),
+  })
+}
+
+// A party's own yes/no answers (married, divorced; the seller also about the apartment); the checklist follows them.
+export function setMyFacts(caseId: number, facts: Record<string, boolean>): Promise<Case> {
+  return getJson<Case>(`/api/cases/${caseId}/parties/me/facts`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ facts }),
+  })
+}

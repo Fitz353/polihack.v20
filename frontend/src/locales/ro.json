@@ -44,18 +44,14 @@
     "logoutError": "Deconectarea a eșuat: {{detail}}"
   },
   "pages": {
-    "notBuilt": "Încă nu este gata",
     "dashboard": {
-      "title": "Panou",
-      "body": "Aici vor apărea ce așteaptă după tine, programările următoare și ce au făcut agenții."
+      "title": "Panou"
     },
     "cases": {
-      "title": "Dosare",
-      "body": "Aici va apărea lista dosarelor tale."
+      "title": "Dosare"
     },
     "portal": {
-      "title": "Portalul tău",
-      "body": "Aici vor apărea lista ta de documente, încărcările și mesajele."
+      "title": "Portalul tău"
     }
   },
   "dashboard": {
@@ -399,5 +395,68 @@
     "expiry": "Nimic nu expiră înainte de programare",
     "marriage": "Căsătorie",
     "mortgage": "Ipotecă"
+  },
+  "portal": {
+    "hello": "Bună, {{name}}",
+    "cases": {
+      "title": "Dosarele tale",
+      "empty": "Nu ai încă un dosar. Programează o întâlnire, iar biroul deschide unul când o acceptă."
+    },
+    "bookings": {
+      "title": "Cererile tale de programare",
+      "description": "Biroul acceptă sau refuză fiecare cerere.",
+      "empty": "Nicio cerere de programare încă.",
+      "openCase": "Deschide dosarul",
+      "status": {
+        "pending": "Așteaptă răspunsul biroului",
+        "accepted": "Acceptată",
+        "declined": "Refuzată"
+      },
+      "property": {
+        "apartment": "Apartament",
+        "house": "Casă"
+      }
+    },
+    "needed": {
+      "title": "Ce mai avem nevoie de la tine",
+      "open_one": "Mai este necesar {{count}} document",
+      "open_few": "Mai sunt necesare {{count}} documente",
+      "open_other": "Mai sunt necesare {{count}} de documente",
+      "allDone": "Ai trimis tot ce ne trebuie deocamdată.",
+      "empty": "Nu avem nevoie de nimic de la tine în acest dosar.",
+      "beforeAppointment": "Înainte de întâlnire",
+      "upload": "Încarcă {{document}}",
+      "replace": "Înlocuiește {{document}}",
+      "later": "Poate veni mai târziu",
+      "uploadShort": "Încarcă",
+      "replaceShort": "Înlocuiește"
+    },
+    "messages": {
+      "title": "Mesaje de la birou",
+      "description": "Întrebări și cereri adresate ție. Răspunde la fiecare aici.",
+      "empty": "Niciun mesaj de la birou.",
+      "from": {
+        "agent": "Asistentul biroului",
+        "notary": "Notarul"
+      },
+      "reply": "Răspunsul tău",
+      "send": "Trimite răspunsul",
+      "sendDocument": "Trimite {{document}}",
+      "sentDocument": "Ai trimis un document.",
+      "error": "Nu am putut trimite răspunsul: {{detail}}"
+    },
+    "facts": {
+      "title": "Despre tine",
+      "description": "Răspunsurile tale stabilesc ce documente îi trebuie biroului. Le poți schimba oricând.",
+      "yes": "Da",
+      "no": "Nu",
+      "error": "Nu am putut salva răspunsul: {{detail}}",
+      "q": {
+        "married": "Ești căsătorit(ă)?",
+        "divorced": "Ai divorțat vreodată?",
+        "mortgage": "Există o ipotecă pe imobil?",
+        "acquired_during_marriage": "Ai cumpărat imobilul în timpul unei căsătorii?"
+      }
+    }
   }
 }
