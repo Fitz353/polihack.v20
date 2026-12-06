@@ -42,7 +42,10 @@ screens and the office agent chat in #36–#41 (Stefan). Phase 3 is next. See Do
    (`list_cases`, `run_checks`, `compare_documents` with its app); ask the office agent "Compare the documents in case
    N" and the comparison opens in the chat. Outside clients: set `MCP_TOKEN` and point them at
    `http://localhost:8000/api/mcp/` with `Authorization: Bearer <token>`.
-4. **Phase 4**: README for judges, rehearsal, backup video.
+4. **Phase 4** (feature freeze, 2026-12-06): [x] README for judges (`README.md`); rehearsal, backup video.
+   Before the demo: merge `feature/a2ui-chat` → `feature/client-chat` → `feature/mcp-app` into `main` (stacked, in
+   that order); Gemini key with billing on; `SESSION_SECRET` set; `--reset-demo`; upload the demo documents with the
+   area conflict (title 68.20 vs land registry 74,50 mp) so the comparison shows it.
 5. **2026-12-07**: swap in the real contract template (the TODO below; Mara, Ionela, Vlad).
 
 **Known issues:**
@@ -119,7 +122,13 @@ strings in; the late-document moment rehearsed. Order and plan: "Next" in Where 
 
 ## Proposed (ideas not yet agreed)
 
-- An office agent tool that lists the notary's upcoming cases with their blockers (the dashboard's `upcoming`), so "What's blocking tomorrow's cases?" (product.md 5) works in the chat; today the agent only has per-case tools (Stefan/Vlad)
+- After the hackathon (technical, from the 2026-12-06 build):
+  - A failed model call (timeout, 429 quota, 503) ends the office chat's run with no message: ag_ui_adk logs the error but the chat shows nothing. Emit RUN_ERROR and show it (rule 6) (Vlad)
+  - Model fallback: on 429/503 retry the turn on a second `GEMINI_MODEL`, and show which model answered (Vlad)
+  - MCP App actions: pick the right value inside the comparison app (`tools/call` from the app through the host, as the notary), not only in the A2UI surface (Vlad)
+  - MCP Apps in outside hosts: tested with our own host only; check Claude Desktop with `MCP_TOKEN`, and serve the app from a separate origin as the spec's sandbox proxy (Vlad)
+  - Paperclip on MCP too: the client's own tools for outside clients, with the client's rights (Vlad)
+  - Agent action log per chat turn in the UI (which tools, how long, which model) for the judges' "agent execution" view (Vlad)
 - On Windows, `uv run fastapi dev` restarts on file changes it sees under `backend/.venv` (seen 2026-12-06), which kills the office agent's background run after an upload, so nothing is read or logged; `uv run fastapi run app/main.py` (no reload) avoids it. Limit the reload to `app/`, and consider resuming an interrupted run (Stefan)
 - Client assistant: answers from existing uploads without a confirmation (`answer_from_uploads`) (Vlad)
 - Agent 2's agent card advertises `http://localhost:8001`; with `docker compose --profile full` the backend reaches it at `http://agent2:8001`, so make the card URL a setting before a Docker demo (Vlad)
