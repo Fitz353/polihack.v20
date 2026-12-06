@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.api import auth, capabilities, case_work, cases, health
+from app.api.agent import mount_agent
 from app.config import settings
 from app.db import engine
 from app.frontend import mount_frontend
@@ -47,6 +48,7 @@ app.include_router(capabilities.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(cases.router, prefix="/api")
 app.include_router(case_work.router, prefix="/api")
+mount_agent(app)
 
 # Last: the frontend's catch-all route must not shadow the API.
 if settings.frontend_dist is not None:
