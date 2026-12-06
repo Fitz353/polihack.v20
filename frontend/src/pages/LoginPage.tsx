@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import { House, KeyRound, Loader2, Scale, type LucideIcon } from 'lucide-react'
 
 import logo from '@/assets/notarly-logo.png'
+import LanguageToggle from '@/components/LanguageToggle'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ApiError, type Role } from '@/lib/api'
-// MOCK: remove when POST /api/auth/login exists; then import { login } from '@/lib/api'
-import { mockLogin as login } from '@/mocks/auth'
+import { homeFor, useSession } from '@/lib/session'
 
 // Demo role picker (docs/product.md 5): signs in as one of the seeded users from backend/app/seed.py.
 const DEMO_ROLES: { role: Role; icon: LucideIcon }[] = [
@@ -24,6 +24,7 @@ type Pending = { kind: 'form' } | { kind: 'role'; role: Role } | null
 export default function LoginPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const session = useSession()
   const [username, setUsername] = useState('')
   const [pending, setPending] = useState<Pending>(null)
   const [error, setError] = useState<string | null>(null)
@@ -41,8 +42,8 @@ export default function LoginPage() {
     setPending(next)
     setError(null)
     try {
-      await login(name)
-      navigate('/')
+      const user = await session.signIn(name)
+      navigate(homeFor(user.role), { replace: true })
     } catch (err) {
       setError(describe(err))
       setPending(null)
@@ -60,10 +61,14 @@ export default function LoginPage() {
   }
 
   const busy = pending !== null
+  if (session.status === 'signedIn' && !busy) return <Navigate to={homeFor(session.user.role)} replace />
 
   return (
-    <main className="flex min-h-svh flex-col items-center bg-background px-4 py-8 text-foreground">
-      <img src={logo} alt={t('app.name')} className="mb-6 h-auto w-64 max-w-full mix-blend-lighten sm:w-80" />
+    <main className="relative flex min-h-svh flex-col items-center bg-background px-4 py-8 text-foreground">
+      <div className="absolute top-4 right-4">
+        <LanguageToggle />
+      </div>
+      <img src={logo} alt={t('app.name')} className="mt-8 mb-6 h-auto w-64 max-w-full mix-blend-lighten sm:w-80" />
 
       <Card className="w-full max-w-sm gap-6 py-6 [--card-spacing:--spacing(6)]">
         <CardHeader>
