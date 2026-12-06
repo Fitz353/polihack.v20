@@ -30,6 +30,8 @@ case files): docs/product.md. Read it before building a feature.
 - docs/decisions.md: decisions already made. Read it before proposing architecture, UI or dependency changes.
 - docs/roadmap.md: milestones, proposals, and the Build phases, which are the task list (no GitHub Issues).
 - contracts/: generated contracts both sides build against (OpenAPI, A2A, A2UI catalog); permissions: backend/app/policy.py.
+- Gotchas we hit: TEAM_PLAN 5.3 (backend: CRLF on Windows, the Word template, time zones, upload tests) and 5.6
+  (stacked PRs and squash-merge conflicts).
 
 ## Start here: every session runs the `start-task` skill (branch, what to read, plan, checks, PR; TEAM_PLAN 7)
 
