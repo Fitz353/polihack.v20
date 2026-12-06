@@ -59,7 +59,7 @@
           "auth"
         ],
         "summary": "Login",
-        "description": "Demo login: username only, sets the session cookie. The role switcher logs in as another seeded user.",
+        "description": "Demo login: username only, sets the session cookie. The role switcher logs in as another seeded user.\nEvery attempt ends the current session first: after a 401 nobody is logged in.",
         "operationId": "login_api_auth_login_post",
         "requestBody": {
           "content": {
@@ -82,8 +82,8 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          "401": {
+            "description": "No user with this username"
           },
           "422": {
             "description": "Validation Error",
@@ -108,9 +108,32 @@
         "responses": {
           "204": {
             "description": "Successful Response"
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          }
+        }
+      }
+    },
+    "/api/auth/users": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Demo Users",
+        "description": "The seeded users the demo role switcher (\"View as\") offers; it logs in as the one picked.",
+        "operationId": "demo_users_api_auth_users_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/User"
+                  },
+                  "type": "array",
+                  "title": "Response Demo Users Api Auth Users Get"
+                }
+              }
+            }
           }
         }
       }
@@ -133,8 +156,8 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          "401": {
+            "description": "Not logged in"
           }
         }
       }

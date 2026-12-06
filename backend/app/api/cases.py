@@ -1,30 +1,14 @@
-"""Login, the dashboard, cases and bookings (docs/product.md sections 3, 5, 7). Owner: Seceac."""
+"""The dashboard, cases and bookings (docs/product.md sections 3, 5). Login is in auth.py. Owner: Seceac."""
 
 from datetime import date
 
 from fastapi import APIRouter
 
 from app.api.stub import NOT_BUILT, not_built
-from app.schemas.case import Booking, BookingCreate, Case, CaseSummary, Dashboard, Invite, Login, PartyFacts, Slot, User
+from app.schemas.case import Booking, BookingCreate, Case, CaseSummary, Dashboard, Invite, PartyFacts, Slot
 
 router = APIRouter(responses=NOT_BUILT)
 OWNER = "Seceac"
-
-
-@router.post("/auth/login", tags=["auth"])
-async def login(body: Login) -> User:
-    """Demo login: username only, sets the session cookie. The role switcher logs in as another seeded user."""
-    not_built(OWNER)
-
-
-@router.post("/auth/logout", tags=["auth"], status_code=204)
-async def logout() -> None:
-    not_built(OWNER)
-
-
-@router.get("/me", tags=["auth"])
-async def me() -> User:
-    not_built(OWNER)
 
 
 @router.get("/dashboard", tags=["cases"])
