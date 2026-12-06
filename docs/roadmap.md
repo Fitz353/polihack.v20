@@ -12,6 +12,51 @@ Edit only your own lines, so PRs don't conflict.
 - [ ] M4 Polish + demo: the late-document moment, Romanian toggle, capability table page, README for judges, backup video, feature freeze
 - [ ] M5 Pitch: slides, script, before/after number, submission (TBD)
 
+## Where we are (2026-12-06, night): read this first
+A new session on any laptop starts here. Phases 0–2 backend are merged (PRs #18–#33); see Done below for each piece.
+
+**Built and on `main`:**
+- Backend (agent 1): every endpoint in `contracts/openapi.json` works, none answers 501.
+  - Cases, dashboard, checklist and documents.
+  - Upload, which starts the office agent's run: read with Gemini, then the checks.
+  - The 7 checks and legal questions.
+  - Case fields with confirm and confirm-clean.
+  - Late-document invalidation.
+  - Requests and the Word draft with approve and send back.
+  - Bookings, slots, invites and party facts.
+  - The office agent chat over AG-UI at `/api/agent` and `GET /api/agent/approvals`.
+- Agent 2 (client assistant): its tools (`my_requests`, `my_checklist`, and `answer_request`, which needs the client's confirmation). The backend tells it about each new request over A2A.
+- Frontend: only the theme, the login page and the app shell (top bar, View as, EN/RO, dark mode). Notary pages show "coming soon".
+
+**Next, in this order:**
+1. **Frontend screens on the real endpoints.** This is the biggest demo risk. Run the `design-brief` skill first; it asks for references (Stefan, Mara, Ionela).
+   - Notary dashboard: `GET /api/dashboard`; poll `GET /api/agent-actions` every few seconds for the live feed.
+   - Case workspace tabs:
+     - Documents: list, upload, file.
+     - Case form: `GET /api/cases/{id}/fields`, confirm one, confirm-clean.
+     - Findings: checks (`GET` and `POST .../checks/run`) and legal questions with decide.
+     - Requests.
+     - Draft: generate (409 lists what is missing), approve, send back, download Word.
+   - Client portal: my cases, checklist, upload my documents, answer requests, booking with the slot picker (`GET /api/slots`, `POST /api/bookings`).
+   - Office agent chat: `@ag-ui/client` against `/api/agent`. Approval cards come back after a refresh from `GET /api/agent/approvals?thread_id=`.
+2. **The client's chat with their assistant**: the relay in Proposed below. Until it exists, agent 2 works over A2A but no client can chat with it.
+3. **A2UI**: payloads from the agent and the renderer. Also the capability page, which reads `GET /api/capabilities`.
+4. **Phase 3, then Phase 4** (below).
+5. **2026-12-07**: swap in the real contract template (the TODO below).
+
+**Run everything locally:**
+1. Copy `.env.example` to `.env` and fill it in:
+   - `GOOGLE_API_KEY`: needed for reading documents and for the chat.
+   - `AGENT2_SERVICE_TOKEN`: any secret string; the backend and agent 2 share it.
+   - `SESSION_SECRET`: optional. Without it, logins and invite links don't survive a restart.
+2. `docker compose up -d db`.
+3. In `backend/`: `uv sync`, `uv run alembic upgrade head`, `uv run python -m app.seed --reset-demo`, then `uv run fastapi dev app/main.py`.
+4. In `agent2/`: `uv sync`, then `uv run fastapi dev app/main.py --port 8001`.
+5. In `frontend/`: `npm ci`, then `npm run dev`.
+6. Log in as `notary`, `seller` or `buyer`.
+
+**Gotchas:** TEAM_PLAN 5.3 (backend) and 5.6 (stacked PRs).
+
 ## Build phases
 Owners in TEAM_PLAN section 2. Each coder works on their own branch with their own Claude session; PRs stay under
 about 400 lines. Post in the team chat what you take.
@@ -50,10 +95,12 @@ contract template, then draft the demo script.
   contract template with placeholders, the demo script draft from product.md section 0.
 
 **Phase 2: the rest of the MVP, hours 8–16**
-- Vlad: confirmations + late-document invalidation; notary chat commands; A2UI payloads; client assistant in
-  `agent2/` + A2A (booking, requests).
-- Seceac: requests, booking + slots endpoints; Word generation (new dependency docxtpl) + approve endpoint.
-- Stefan: client portal, one-click confirm, draft tab, slot picker, A2UI renderer.
+- [x] Vlad: confirmations + late-document invalidation; client assistant in `agent2/` + A2A (requests).
+  [ ] Still open: A2UI payloads; the client's chat relay to agent 2; booking over A2A.
+- [x] Seceac's part, built by Vlad: requests, booking + slots, invites, party facts, legal questions, Word draft +
+  approve / send back.
+- [ ] Stefan: client portal, one-click confirm, draft tab, slot picker, A2UI renderer. Not started. Phase 1's
+  dashboard and case workspace aren't started either (the app shell is done).
 
 **TODO 2026-12-07 (Mara, Ionela, Vlad):** replace the PLACEHOLDER contract template `backend/app/templates/apartment_sale.docx` with the office's real one; keep its placeholder names (case field keys with `_` for `.`, plus `case_number`, `today`, `seller_married`, `buyer_married`, `mortgage`; sections with `{%p if ... %}` / `{%p endif %}`). Then run `uv run pytest tests/test_drafts.py`.
 
