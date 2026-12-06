@@ -8,8 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import engine, get_session
 from app.main import app
-from app.models import AppUser, CaseFile, Document, ExtractedField
-from app.models.enums import ContractType, DocParty, DocType, PropertyType
+from app.models import AppUser, CaseFile, CaseParty, Document, ExtractedField
+from app.models.enums import ContractType, DocParty, DocType, PartyRole, PropertyType
 from app.seed import seed
 from app.services import auth
 
@@ -106,3 +106,17 @@ async def case(db: AsyncSession) -> CaseFile:
     db.add(case)
     await db.commit()
     return case
+
+
+@pytest.fixture
+async def parties(db: AsyncSession, case: CaseFile) -> dict[str, int]:
+    """The seeded seller and buyer as the case's parties: {"seller": user id, "buyer": user id}."""
+    ids = {name: (await user(db, name)).id for name in ("seller", "buyer")}
+    db.add_all(
+        [
+            CaseParty(case_id=case.id, user_id=ids["seller"], party_role=PartyRole.SELLER),
+            CaseParty(case_id=case.id, user_id=ids["buyer"], party_role=PartyRole.BUYER),
+        ]
+    )
+    await db.commit()
+    return ids
