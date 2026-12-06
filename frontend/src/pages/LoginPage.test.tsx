@@ -2,20 +2,24 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import SessionProvider from '@/components/SessionProvider'
 import { ApiError } from '@/lib/api'
-import { mockLogin } from '@/mocks/auth'
+import { mockGetMe, mockLogin } from '@/mocks/auth'
 import LoginPage from '@/pages/LoginPage'
 
-vi.mock('@/mocks/auth', () => ({ mockLogin: vi.fn() }))
+vi.mock('@/mocks/auth', () => ({ mockLogin: vi.fn(), mockGetMe: vi.fn(), mockLogout: vi.fn() }))
 const login = vi.mocked(mockLogin)
 
 function renderLogin() {
   render(
     <MemoryRouter initialEntries={['/login']}>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/" element={<p>Home page</p>} />
-      </Routes>
+      <SessionProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/dashboard" element={<p>Home page</p>} />
+          <Route path="/portal" element={<p>Home page</p>} />
+        </Routes>
+      </SessionProvider>
     </MemoryRouter>,
   )
 }
@@ -25,6 +29,7 @@ const notary = { id: 1, username: 'notary', display_name: 'Elena Marinescu', rol
 describe('LoginPage', () => {
   beforeEach(() => {
     login.mockReset()
+    vi.mocked(mockGetMe).mockRejectedValue(new ApiError(401, 'Not logged in'))
   })
 
   it('signs in with the typed username and goes home', async () => {

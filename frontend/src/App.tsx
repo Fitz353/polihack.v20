@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 
+import AppShell from '@/components/AppShell'
+import { HomeRedirect, RequireAuth, RequireRole } from '@/components/RequireAuth'
+import ComingSoonPage from '@/pages/ComingSoonPage'
 import LoginPage from '@/pages/LoginPage'
 
-// Placeholder start page from the scaffold: it proves the proxy, the backend and the database work.
-// The app shell (role switcher, language toggle) replaces it.
+// Backend status page from the scaffold, now at /health: it proves the proxy, the backend and the database work.
 
 type HealthState = { kind: 'checking' } | { kind: 'ok' } | { kind: 'error'; detail: string }
 
@@ -13,7 +15,20 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/" element={<HealthPage />} />
+      <Route path="/health" element={<HealthPage />} />
+      <Route element={<RequireAuth />}>
+        <Route index element={<HomeRedirect />} />
+        <Route element={<AppShell />}>
+          <Route element={<RequireRole roles={['notary']} />}>
+            <Route path="/dashboard" element={<ComingSoonPage page="dashboard" />} />
+            <Route path="/cases" element={<ComingSoonPage page="cases" />} />
+          </Route>
+          <Route element={<RequireRole roles={['seller', 'buyer']} />}>
+            <Route path="/portal" element={<ComingSoonPage page="portal" />} />
+          </Route>
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }
