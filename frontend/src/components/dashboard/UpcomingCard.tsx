@@ -2,12 +2,10 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ChevronRight } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
+import CaseStatusBadge from '@/components/case/CaseStatusBadge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { CaseSummary } from '@/lib/api'
 import { formatAppointment } from '@/lib/format'
-
-const STATUS_VARIANT = { open: 'secondary', approved: 'default', cancelled: 'outline' } as const
 
 // Upcoming appointments with the backend's one-line reason (Ready · Blocked: … · Waiting on seller …).
 export default function UpcomingCard({ cases }: { cases: CaseSummary[] }) {
@@ -40,10 +38,7 @@ export default function UpcomingCard({ cases }: { cases: CaseSummary[] }) {
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs font-medium">{item.number}</span>
-                      <Badge
-                        variant={STATUS_VARIANT[item.status]}
-                        className={item.status === 'cancelled' ? 'text-card-foreground' : undefined}
-                      >{t(`dashboard.upcoming.status.${item.status}`)}</Badge>
+                      <CaseStatusBadge status={item.status} />
                     </p>
                     <p className="truncate text-sm">
                       {item.parties.map((party) => party.display_name).join(' · ') || t('dashboard.upcoming.noParties')}

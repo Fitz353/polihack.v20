@@ -178,5 +178,125 @@
       "text": "{{count}} câmpuri coincid în două documente, fără neconcordanțe.",
       "action": "Confirmă toate câmpurile curate"
     }
+  },
+  "cases": {
+    "empty": "Încă niciun dosar. Cererile de programare acceptate devin dosare.",
+    "loadError": "Dosarele nu s-au putut încărca"
+  },
+  "workspace": {
+    "loadError": "Dosarul nu s-a putut încărca",
+    "appointment": "Programare {{when}}",
+    "tabs": {
+      "label": "Secțiunile dosarului",
+      "documents": "Documente",
+      "form": "Formularul dosarului",
+      "findings": "Constatări",
+      "requests": "Cereri",
+      "draft": "Proiect"
+    },
+    "coming": {
+      "findings": "Aici vor apărea verificările și întrebările juridice.",
+      "requests": "Aici vor apărea cererile către clienți.",
+      "draft": "Aici va apărea proiectul contractului."
+    },
+    "documents": {
+      "title": "Documente",
+      "description": "Versiunea curentă a fiecărui document și ce a citit agentul biroului în el.",
+      "empty": "Încă niciun document încărcat.",
+      "version": "v{{version}}",
+      "versionOf_one": "v{{version}} (înlocuiește {{count}} versiune mai veche)",
+      "versionOf_few": "v{{version}} (înlocuiește {{count}} versiuni mai vechi)",
+      "versionOf_other": "v{{version}} (înlocuiește {{count}} de versiuni mai vechi)",
+      "whatWasRead": "Ce a citit agentul",
+      "open": "Deschide",
+      "fieldsError": "Nu s-a putut încărca ce s-a citit: {{detail}}",
+      "nothingRead": "Încă nu s-a citit nimic din acest document."
+    },
+    "checklist": {
+      "title": "Lista de documente",
+      "description": "Ce îi trebuie acestui dosar și de la cine.",
+      "later": "mai târziu",
+      "loadError": "Lista de documente nu s-a putut încărca",
+      "status": {
+        "missing": "Lipsește",
+        "uploaded": "Încărcat",
+        "expired": "Expirat"
+      }
+    },
+    "upload": {
+      "title": "Încarcă un document",
+      "description": "PDF, JPEG sau PNG, până la 10 MB. Agentul biroului îl citește imediat.",
+      "type": "Document",
+      "party": "De la",
+      "file": "Fișier",
+      "submit": "Încarcă",
+      "busy": "Se încarcă…",
+      "noFile": "Alege mai întâi un fișier.",
+      "done": "Încărcat ca versiunea {{version}}. Agentul biroului îl citește.",
+      "error": "Încărcarea a eșuat: {{detail}}"
+    },
+    "form": {
+      "title": "Formularul dosarului",
+      "description": "Datele contractului, așa cum le-a citit agentul, cu sursa fiecărei valori. Doar tu confirmi.",
+      "loadError": "Formularul dosarului nu s-a putut încărca",
+      "empty": "Încă nu s-a citit nimic: încarcă documente și agentul biroului completează formularul.",
+      "cleanDone_one": "A fost confirmată {{count}} valoare.",
+      "cleanDone_few": "Au fost confirmate {{count}} valori.",
+      "cleanDone_other": "Au fost confirmate {{count}} de valori.",
+      "matches_one": "Citit într-un document",
+      "matches_few": "Se potrivește în {{count}} documente",
+      "matches_other": "Se potrivește în {{count}} de documente",
+      "confirmError": "Nu s-a putut confirma: {{detail}}",
+      "document": "Documentul #{{id}}"
+    }
+  },
+  "docTypes": {
+    "id_card": "Carte de identitate",
+    "property_title": "Titlu de proprietate",
+    "land_registry_extract": "Extras de carte funciară",
+    "fiscal_certificate": "Certificat fiscal",
+    "energy_certificate": "Certificat energetic",
+    "marriage_certificate": "Certificat de căsătorie",
+    "owners_association_certificate": "Adeverință de la asociația de proprietari",
+    "utility_bill": "Factură de utilități",
+    "spouse_consent": "Consimțământul soțului/soției",
+    "bank_consent": "Acordul băncii"
+  },
+  "docParties": {
+    "seller": "Vânzător",
+    "buyer": "Cumpărător",
+    "seller_spouse": "Soțul/soția vânzătorului",
+    "buyer_spouse": "Soțul/soția cumpărătorului",
+    "office": "Birou"
+  },
+  "fieldKeys": {
+    "seller": {
+      "full_name": "Numele vânzătorului"
+    },
+    "seller_spouse": {
+      "full_name": "Numele soțului/soției vânzătorului"
+    },
+    "buyer": {
+      "full_name": "Numele cumpărătorului"
+    },
+    "buyer_spouse": {
+      "full_name": "Numele soțului/soției cumpărătorului"
+    },
+    "holder": {
+      "full_name": "Numele titularului"
+    },
+    "owner": {
+      "full_name": "Numele proprietarului"
+    },
+    "property": {
+      "area_m2": "Suprafața (m²)",
+      "area_type": "Tipul suprafeței",
+      "cadastral_number": "Număr cadastral",
+      "mortgage": "Ipotecă"
+    },
+    "document": {
+      "expiry_date": "Data expirării",
+      "issue_date": "Data eliberării"
+    }
   }
 }

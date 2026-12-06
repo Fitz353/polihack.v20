@@ -23,7 +23,13 @@ export class ApiError extends Error {
 async function errorFrom(response: Response): Promise<ApiError> {
   const body: unknown = await response.json().catch(() => null)
   const detail = body && typeof body === 'object' && 'detail' in body ? body.detail : null
-  const message = typeof detail === 'string' ? detail : `HTTP ${response.status}`
+  // FastAPI validation errors (422) carry a list of {msg}; show those instead of a bare status.
+  const message =
+    typeof detail === 'string'
+      ? detail
+      : Array.isArray(detail) && detail.length > 0
+        ? detail.map((item: { msg?: unknown }) => String(item?.msg ?? '')).join('; ')
+        : `HTTP ${response.status}`
   return new ApiError(response.status, message)
 }
 
@@ -135,4 +141,117 @@ export async function acceptBooking(bookingId: number): Promise<void> {
 
 export async function declineBooking(bookingId: number): Promise<void> {
   await getJson<unknown>(`/api/bookings/${bookingId}/decline`, { method: 'POST' })
+}
+
+// Case workspace: the case, its checklist and documents, what the agent read, the case fields.
+
+export type DocType =
+  | 'id_card'
+  | 'property_title'
+  | 'land_registry_extract'
+  | 'fiscal_certificate'
+  | 'energy_certificate'
+  | 'marriage_certificate'
+  | 'owners_association_certificate'
+  | 'utility_bill'
+  | 'spouse_consent'
+  | 'bank_consent'
+export type DocParty = 'seller' | 'buyer' | 'seller_spouse' | 'buyer_spouse' | 'office'
+export type FieldStatus = 'unconfirmed' | 'confirmed' | 'out_of_date'
+
+export type Case = CaseSummary & {
+  contract_type: string
+  property_type: string
+  notary_id: number
+  facts: Record<string, unknown>
+}
+
+export type ChecklistItem = {
+  doc_type: DocType
+  from_party: DocParty
+  phase: 'must_have' | 'later'
+  validity_kind: string
+  validity_amount: number | null
+  status: 'missing' | 'uploaded' | 'expired'
+  document_id: number | null
+}
+
+export type CaseDocument = {
+  id: number
+  case_id: number
+  doc_type: DocType
+  party: DocParty
+  version: number
+  is_current: boolean
+  filename: string
+  mime_type: string
+  size_bytes: number
+  uploaded_by_id: number
+  created_at: string
+}
+
+export type ExtractedField = {
+  id: number
+  document_id: number
+  field_key: string
+  value: string
+  page: number | null
+  quote: string | null
+}
+
+export type CaseField = {
+  id: number
+  field_key: string
+  value: string
+  status: FieldStatus
+  clean: boolean
+  sources: ExtractedField[]
+  confirmed_by_id: number | null
+  confirmed_at: string | null
+}
+
+export function getCases(): Promise<CaseSummary[]> {
+  return getJson<CaseSummary[]>('/api/cases')
+}
+
+export function getCase(caseId: number): Promise<Case> {
+  return getJson<Case>(`/api/cases/${caseId}`)
+}
+
+export function getChecklist(caseId: number): Promise<ChecklistItem[]> {
+  return getJson<ChecklistItem[]>(`/api/cases/${caseId}/checklist`)
+}
+
+export function getDocuments(caseId: number): Promise<CaseDocument[]> {
+  return getJson<CaseDocument[]>(`/api/cases/${caseId}/documents`)
+}
+
+export function documentFileUrl(documentId: number): string {
+  return `/api/documents/${documentId}/file`
+}
+
+export function getDocumentFields(documentId: number): Promise<ExtractedField[]> {
+  return getJson<ExtractedField[]>(`/api/documents/${documentId}/fields`)
+}
+
+// A new upload of the same type and side becomes a new version; the office agent reads it in the background.
+export function uploadDocument(caseId: number, docType: DocType, party: DocParty, file: File): Promise<CaseDocument> {
+  const body = new FormData()
+  body.append('file', file)
+  body.append('doc_type', docType)
+  body.append('party', party)
+  return getJson<CaseDocument>(`/api/cases/${caseId}/documents`, { method: 'POST', body })
+}
+
+export function getCaseFields(caseId: number): Promise<CaseField[]> {
+  return getJson<CaseField[]>(`/api/cases/${caseId}/fields`)
+}
+
+export function confirmField(fieldId: number): Promise<CaseField> {
+  return getJson<CaseField>(`/api/fields/${fieldId}/confirm`, { method: 'POST' })
+}
+
+export async function confirmCleanFields(caseId: number): Promise<number> {
+  const result = await getJson<{ confirmed: number }>(`/api/cases/${caseId}/fields/confirm-clean`, { method: 'POST' })
+  return result.confirmed
 }

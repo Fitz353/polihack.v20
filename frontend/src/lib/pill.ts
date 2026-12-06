@@ -12,3 +12,6 @@ export function pillItem(active: boolean, className?: string) {
     className,
   )
 }
+
+// Outline buttons and badges inside a white card: the theme's --background/--foreground are the navy page colours.
+export const outlineOnCard = 'bg-card text-card-foreground hover:bg-muted hover:text-card-foreground'

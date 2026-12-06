@@ -175,5 +175,122 @@
       "text": "{{count}} fields match in two documents with no conflict.",
       "action": "Confirm all clean fields"
     }
+  },
+  "cases": {
+    "empty": "No cases yet. Accepted booking requests become cases.",
+    "loadError": "Couldn't load your cases"
+  },
+  "workspace": {
+    "loadError": "Couldn't load this case",
+    "appointment": "Appointment {{when}}",
+    "tabs": {
+      "label": "Case sections",
+      "documents": "Documents",
+      "form": "Case form",
+      "findings": "Findings",
+      "requests": "Requests",
+      "draft": "Draft"
+    },
+    "coming": {
+      "findings": "The checks and the legal questions will appear here.",
+      "requests": "Requests to the clients will appear here.",
+      "draft": "The contract draft will appear here."
+    },
+    "documents": {
+      "title": "Documents",
+      "description": "The current version of each document, and what the office agent read in it.",
+      "empty": "No documents uploaded yet.",
+      "version": "v{{version}}",
+      "versionOf_one": "v{{version}} (replaces {{count}} older version)",
+      "versionOf_other": "v{{version}} (replaces {{count}} older versions)",
+      "whatWasRead": "What the agent read",
+      "open": "Open",
+      "fieldsError": "Couldn't load what was read: {{detail}}",
+      "nothingRead": "Nothing read from this document yet."
+    },
+    "checklist": {
+      "title": "Checklist",
+      "description": "What this case needs, and from whom.",
+      "later": "later",
+      "loadError": "Couldn't load the checklist",
+      "status": {
+        "missing": "Missing",
+        "uploaded": "Uploaded",
+        "expired": "Expired"
+      }
+    },
+    "upload": {
+      "title": "Upload a document",
+      "description": "PDF, JPEG or PNG, up to 10 MB. The office agent reads it right after.",
+      "type": "Document",
+      "party": "From",
+      "file": "File",
+      "submit": "Upload",
+      "busy": "Uploading…",
+      "noFile": "Choose a file first.",
+      "done": "Uploaded as version {{version}}. The office agent is reading it.",
+      "error": "Upload failed: {{detail}}"
+    },
+    "form": {
+      "title": "Case form",
+      "description": "The contract's data as the agent read it, with where each value came from. Only you confirm.",
+      "loadError": "Couldn't load the case form",
+      "empty": "Nothing read yet: upload documents and the office agent fills this in.",
+      "cleanDone_one": "Confirmed {{count}} value.",
+      "cleanDone_other": "Confirmed {{count}} values.",
+      "matches_one": "Read in {{count}} document",
+      "matches_other": "Matches in {{count}} documents",
+      "confirmError": "Couldn't confirm: {{detail}}",
+      "document": "Document #{{id}}"
+    }
+  },
+  "docTypes": {
+    "id_card": "ID card",
+    "property_title": "Property title",
+    "land_registry_extract": "Land registry extract",
+    "fiscal_certificate": "Fiscal certificate",
+    "energy_certificate": "Energy certificate",
+    "marriage_certificate": "Marriage certificate",
+    "owners_association_certificate": "Owners' association certificate",
+    "utility_bill": "Utility bill",
+    "spouse_consent": "Spouse's consent",
+    "bank_consent": "Bank's consent"
+  },
+  "docParties": {
+    "seller": "Seller",
+    "buyer": "Buyer",
+    "seller_spouse": "Seller's spouse",
+    "buyer_spouse": "Buyer's spouse",
+    "office": "Office"
+  },
+  "fieldKeys": {
+    "seller": {
+      "full_name": "Seller's name"
+    },
+    "seller_spouse": {
+      "full_name": "Seller's spouse's name"
+    },
+    "buyer": {
+      "full_name": "Buyer's name"
+    },
+    "buyer_spouse": {
+      "full_name": "Buyer's spouse's name"
+    },
+    "holder": {
+      "full_name": "Holder's name"
+    },
+    "owner": {
+      "full_name": "Owner's name"
+    },
+    "property": {
+      "area_m2": "Area (m²)",
+      "area_type": "Area type",
+      "cadastral_number": "Cadastral number",
+      "mortgage": "Mortgage"
+    },
+    "document": {
+      "expiry_date": "Expiry date",
+      "issue_date": "Issue date"
+    }
   }
 }
