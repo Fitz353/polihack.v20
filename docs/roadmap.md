@@ -63,6 +63,7 @@ Romanian strings in, the late-document moment rehearsed.
 **Phase 4: hours 21–24:** feature freeze, rehearsals on the demo laptop, backup video, README for judges.
 
 ## Proposed (ideas not yet agreed)
+- The client's chat with their assistant: the backend relays the logged-in seller/buyer to agent 2 over A2A (token + their id, the same per-client context as the office's messages) and answers its `input_required` confirmation for `answer_request`; booking over A2A; answers from existing uploads without a confirmation (`answer_from_uploads`) (Vlad)
 - Agent 2's agent card advertises `http://localhost:8001`; with `docker compose --profile full` the backend reaches it at `http://agent2:8001`, so make the card URL a setting before a Docker demo (Vlad)
 - Real login: email + password or phone + SMS code, 30-day session (Vlad)
 - Human office-assistant role: the notary's rights minus approval (Vlad)
@@ -93,5 +94,6 @@ Romanian strings in, the late-document moment rehearsed.
 - Requests: `GET/POST /api/cases/{id}/requests`, `POST /api/requests/{id}/answer` (only the addressee, once, with a text or their own document); office agent tool `create_request` names a side (seller/buyer), never a user id (Vlad)
 - Draft: `POST /api/cases/{id}/drafts` (from confirmed fields only; 409 lists what is unconfirmed), `GET .../drafts/current`, approve / send back (notary only), `GET /api/drafts/{id}/file` (Word); office agent tool `generate_draft`; a late document makes the draft out of date and reopens an approved case (Vlad)
 - Client assistant's door into the backend: service token + `X-On-Behalf-Of` (seller or buyer only); `GET /api/assistant/requests` (open ones), `GET /api/assistant/checklist`, `POST /api/assistant/requests/{id}/answer` (needs `approved`, the client's OK); each call in `agent_action` (Vlad)
+- Client assistant (agent 2): A2A only with the service token, run as the named client; tools `my_requests`, `my_checklist`, `answer_request` (client confirms first); the office agent's `create_request` tells the addressee's assistant over A2A (`DocumentRequest`/`ClarificationRequest`), a failure logged and told to the model (Vlad)
 - Bookings: `GET /api/slots` (free 1-hour slots, Mon-Fri 9-17 Romanian time), `GET/POST /api/bookings`, the notary accepts (creates the case `NTR-YYYY-NNN` with the requester and their yes/no answers as facts) or declines; `POST /api/cases/{id}/invite` (signed link, 7 days) and `POST /api/invites/{token}/accept`; `PUT /api/cases/{id}/parties/me/facts` (apartment facts only from the seller) (Vlad)
 - Legal questions: the checks open one per kind (a married party: spouse consent; a mortgage), once; `GET /api/cases/{id}/legal-questions`, `POST /api/legal-questions/{id}/decide` (notary only); an open one blocks the draft (Vlad)

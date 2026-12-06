@@ -1078,6 +1078,7 @@ dependencies = [
     { name = "a2a-sdk", extra = ["postgresql"] },
     { name = "fastapi", extra = ["standard"] },
     { name = "google-adk", extra = ["a2a"] },
+    { name = "httpx" },
     { name = "pydantic-settings" },
 ]
 
@@ -1094,6 +1095,7 @@ requires-dist = [
     { name = "a2a-sdk", extras = ["postgresql"], specifier = ">=1.4.0" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.165.2" },
     { name = "google-adk", extras = ["a2a"], specifier = ">=2.16.0" },
+    { name = "httpx", specifier = ">=0.29.0" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
 ]
 

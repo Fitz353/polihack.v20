@@ -22,6 +22,7 @@ from google.adk.sessions import DatabaseSessionService
 from google.adk.tools import ToolContext
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agent import assistant_link
 from app.agent.office_run import logged
 from app.api.deps import SESSION_USER_ID
 from app.config import settings
@@ -133,7 +134,8 @@ async def agent_activity(case_id: int, tool_context: ToolContext) -> dict[str, A
 async def create_request(
     case_id: int, party: str, kind: str, message: str, tool_context: ToolContext, doc_type: str | None = None
 ) -> dict[str, Any]:
-    """Asks the seller or the buyer of a case for a document or a clarification; it shows in their app.
+    """Asks the seller or the buyer of a case for a document or a clarification; it shows in their app, and their
+    assistant is told over A2A (assistant_notified; if false, notify_error says why: tell the notary).
     party: "seller" or "buyer". kind: "document" (then doc_type, e.g. "id_card") or "clarification"."""
     args = {"case_id": case_id, "party": party, "kind": kind, "doc_type": doc_type, "message": message}
 
@@ -149,9 +151,24 @@ async def create_request(
             raise requests.RequestRejected(str(error)) from error
         return await requests.create_request(db, actor=OFFICE, user=user, case_id=case_id, body=body)
 
-    return await _call(
+    created = await _call(
         tool_context, "create_request", args, case_id, run, lambda r: {"request_id": r.id, "status": r.status}
     )
+    if "error" in created:
+        return created
+    # The request is stored either way; the client's assistant hears about it over A2A, or the model is told why not.
+    request_id = created["request_id"]
+    notified = await _call(
+        tool_context,
+        "notify_assistant",
+        {"request_id": request_id},
+        case_id,
+        lambda db, _user: assistant_link.notify_request(db, request_id, PartyRole(party)),
+        lambda state: {"a2a_task_state": state},
+    )
+    if "error" in notified:
+        return {**created, "assistant_notified": False, "notify_error": notified["error"]}
+    return {**created, "assistant_notified": True}
 
 
 async def generate_draft(case_id: int, tool_context: ToolContext) -> dict[str, Any]:

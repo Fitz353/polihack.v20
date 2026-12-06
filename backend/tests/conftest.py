@@ -6,12 +6,27 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.a2a_messages import A2AMessage
+from app.agent import assistant_link
 from app.db import engine, get_session
 from app.main import app
 from app.models import AppUser, CaseFile, CaseParty, Document, ExtractedField
 from app.models.enums import ContractType, DocParty, DocType, PartyRole, PropertyType
 from app.seed import seed
 from app.services import auth
+
+
+@pytest.fixture(autouse=True)
+def a2a_sent(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, A2AMessage]]:
+    """Tests never reach agent 2: what the office agent sends it over A2A is recorded here, as (client id, message)."""
+    sent: list[tuple[int, A2AMessage]] = []
+
+    async def record(client_user_id: int, message: A2AMessage) -> str:
+        sent.append((client_user_id, message))
+        return "TASK_STATE_COMPLETED"
+
+    monkeypatch.setattr(assistant_link, "send", record)
+    return sent
 
 
 @pytest.fixture
