@@ -1,74 +1,22 @@
 """Running and listing the checks through the service and the REST endpoints, on the real database."""
 
-from datetime import UTC, datetime
-
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.checks import fields as f
-from app.models import AppUser, CaseFile, CheckResult, Document, ExtractedField
-from app.models.enums import Actor, CheckKey, ContractType, DocParty, DocType, PropertyType
+from app.models import AppUser, CaseFile, CheckResult
+from app.models.enums import Actor, CheckKey, DocParty, DocType
 from app.policy import PermissionDenied
 from app.seed import seed
-from app.services import auth, checks
+from app.services import checks
+from tests.conftest import add_doc, user
 
 
 @pytest.fixture(autouse=True)
 async def seeded(db: AsyncSession) -> None:
     await seed(db)
-
-
-async def user(db: AsyncSession, username: str) -> AppUser:
-    found = await auth.find_user(db, username)
-    assert found is not None
-    return found
-
-
-async def add_doc(db: AsyncSession, case: CaseFile, doc_type: DocType, party: DocParty, version: int = 1, **values):
-    uploader = await user(db, "notary")
-    if version > 1:
-        old = await db.scalar(
-            select(Document).where(Document.case_id == case.id, Document.doc_type == doc_type, Document.is_current)
-        )
-        assert old is not None
-        old.is_current = False
-        await db.flush()
-    doc = Document(
-        case_id=case.id,
-        doc_type=doc_type,
-        party=party,
-        version=version,
-        uploaded_by_id=uploader.id,
-        filename=f"{doc_type}.pdf",
-        storage_path=f"test/{doc_type}-{version}.pdf",
-        mime_type="application/pdf",
-        size_bytes=1,
-    )
-    db.add(doc)
-    await db.flush()
-    db.add_all(
-        ExtractedField(document_id=doc.id, field_key=key.replace("__", "."), value=v) for key, v in values.items()
-    )
-    await db.flush()
-    return doc
-
-
-@pytest.fixture
-async def case(db: AsyncSession) -> CaseFile:
-    notary = await user(db, "notary")
-    case = CaseFile(
-        number="TEST-1",
-        contract_type=ContractType.APARTMENT_SALE,
-        property_type=PropertyType.APARTMENT,
-        appointment_at=datetime(2026, 12, 7, 10, tzinfo=UTC),
-        notary_id=notary.id,
-        facts={"seller": {"married": False, "divorced": False}, "buyer": {"married": False, "divorced": False}},
-    )
-    db.add(case)
-    await db.flush()
-    return case
 
 
 async def statuses(db: AsyncSession, case: CaseFile) -> dict[str, str]:

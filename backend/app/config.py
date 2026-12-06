@@ -6,7 +6,7 @@ Every variable is listed with a dummy value in .env.example. Ask before adding o
 import secrets
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/app/config.py -> the repo root, where .env lives. In Docker the file is absent and compose sets the env.
@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     # Signs the login session cookie. Unset: a random key per process, so every restart (each `fastapi dev` reload
     # too) logs everyone out; main.py warns about it at startup.
     session_secret: str = Field(default_factory=lambda: secrets.token_urlsafe(32), min_length=32)
+    # Gemini, for reading documents (GOOGLE_API_KEY). Unset: reading fails with a clear "no model key" error.
+    google_api_key: SecretStr | None = None
 
 
 settings = Settings()

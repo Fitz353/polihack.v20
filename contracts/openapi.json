@@ -865,6 +865,15 @@
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
           },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1651,7 +1660,7 @@
           "agents"
         ],
         "summary": "List Agent Actions",
-        "description": "The audit trail: every agent action.",
+        "description": "The audit trail: every agent action on the notary's cases, newest first.",
         "operationId": "list_agent_actions_api_agent_actions_get",
         "parameters": [
           {
@@ -1688,6 +1697,15 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
           },
           "422": {
             "description": "Validation Error",
