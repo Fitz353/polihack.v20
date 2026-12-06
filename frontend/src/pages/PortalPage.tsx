@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { ChevronRight } from 'lucide-react'
+import { CalendarPlus, ChevronRight } from 'lucide-react'
 
 import CaseStatusBadge from '@/components/case/CaseStatusBadge'
 import LoadError from '@/components/case/LoadError'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getBookings, getCases, type Booking } from '@/lib/api'
@@ -29,6 +30,12 @@ export default function PortalPage() {
           <p className="text-sm text-foreground/70">{t('portal.hello', { name })}</p>
           <h1 className="text-2xl font-semibold">{t('pages.portal.title')}</h1>
         </div>
+        <Button asChild>
+          <Link to="/portal/book">
+            <CalendarPlus aria-hidden />
+            {t('portal.book')}
+          </Link>
+        </Button>
       </header>
 
       {cases.data ? (

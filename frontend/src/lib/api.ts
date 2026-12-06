@@ -452,3 +452,28 @@ export function setMyFacts(caseId: number, facts: Record<string, boolean>): Prom
     body: JSON.stringify({ facts }),
   })
 }
+
+// Booking: free 1-hour slots (Mon-Fri 9-17, Romanian time) and a request for one; the notary accepts or declines it.
+
+export type Slot = { start: string; end: string }
+export type PropertyType = 'apartment' | 'house'
+export type BookingCreate = {
+  party_role: PartyRole
+  property_type: PropertyType
+  slot_start: string
+  answers: Record<string, boolean>
+}
+
+// Dates as YYYY-MM-DD, both included (at most 31 days).
+export function getSlots(start: string, end: string): Promise<Slot[]> {
+  return getJson<Slot[]>(`/api/slots?${new URLSearchParams({ start, end })}`)
+}
+
+// 409 when the slot was taken in the meantime.
+export function createBooking(body: BookingCreate): Promise<Booking> {
+  return getJson<Booking>('/api/bookings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
