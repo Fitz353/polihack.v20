@@ -58,6 +58,77 @@
       "body": "Your checklist, uploads and messages will appear here."
     }
   },
+  "dashboard": {
+    "summary": "Last 24 h: {{documents}} · {{conflicts}} · {{requests}}",
+    "documents_one": "{{count}} document read",
+    "documents_other": "{{count}} documents read",
+    "conflicts_one": "{{count}} conflict found",
+    "conflicts_other": "{{count}} conflicts found",
+    "requests_one": "{{count}} request sent",
+    "requests_other": "{{count}} requests sent",
+    "loading": "Loading…",
+    "loadError": "Couldn't load the dashboard",
+    "refreshError": "Couldn't refresh: {{detail}}. Showing the last data.",
+    "retry": "Try again",
+    "needsYou": {
+      "title": "Needs you",
+      "description": "Only what waits on you, by appointment.",
+      "empty": "Nothing waits on you.",
+      "kind": {
+        "booking": "Booking request",
+        "fields_to_confirm": "Values to confirm",
+        "legal_question": "Legal decision",
+        "draft_to_approve": "Draft to approve"
+      },
+      "outsideHours": "Came in outside hours",
+      "accept": "Accept",
+      "decline": "Decline",
+      "open": "Open",
+      "decideError": "Couldn't save your decision: {{detail}}"
+    },
+    "upcoming": {
+      "title": "Upcoming appointments",
+      "empty": "No appointments booked.",
+      "noTime": "No time set",
+      "noParties": "No parties yet",
+      "status": {
+        "open": "Open",
+        "approved": "Approved",
+        "cancelled": "Cancelled"
+      }
+    },
+    "feed": {
+      "title": "What the agents did",
+      "description": "Every agent action on your cases, newest first.",
+      "live": "Live",
+      "empty": "The agents haven't done anything yet.",
+      "error": "Couldn't refresh the feed: {{detail}}",
+      "pending": "Waiting for approval",
+      "case": "Case #{{id}}",
+      "actor": {
+        "office_agent": "Office agent",
+        "client_assistant": "Client assistant",
+        "mcp_agent": "Outside agent (MCP)",
+        "notary": "Notary",
+        "seller": "Seller",
+        "buyer": "Buyer"
+      },
+      "tool": {
+        "after_upload": "Started on a new upload",
+        "read_document": "Read a document",
+        "run_checks": "Ran the checks",
+        "list_checks": "Looked at the checks",
+        "document_fields": "Looked at what a document says",
+        "agent_activity": "Looked at the agents' activity",
+        "create_request": "Sent a request to a client",
+        "notify_assistant": "Told the client's assistant",
+        "generate_draft": "Generated the draft",
+        "my_requests": "Looked up the client's open requests",
+        "my_checklist": "Looked up the client's checklist",
+        "answer_request": "Answered a request for the client"
+      }
+    }
+  },
   "health": {
     "checking": "Checking the backend…",
     "ok": "Backend and database are up.",

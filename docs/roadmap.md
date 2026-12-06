@@ -100,7 +100,7 @@ contract template, then draft the demo script.
 - [x] Seceac's part, built by Vlad: requests, booking + slots, invites, party facts, legal questions, Word draft +
   approve / send back.
 - [ ] Stefan: client portal, one-click confirm, draft tab, slot picker, A2UI renderer. Not started. Phase 1's
-  dashboard and case workspace aren't started either (the app shell is done).
+  notary dashboard is done; the case workspace isn't started (the app shell is done).
 
 **TODO 2026-12-07 (Mara, Ionela, Vlad):** replace the PLACEHOLDER contract template `backend/app/templates/apartment_sale.docx` with the office's real one; keep its placeholder names (case field keys with `_` for `.`, plus `case_number`, `today`, `seller_married`, `buyer_married`, `mortgage`; sections with `{%p if ... %}` / `{%p endif %}`). Then run `uv run pytest tests/test_drafts.py`.
 
@@ -144,3 +144,4 @@ Romanian strings in, the late-document moment rehearsed.
 - Client assistant (agent 2): A2A only with the service token, run as the named client; tools `my_requests`, `my_checklist`, `answer_request` (client confirms first); the office agent's `create_request` tells the addressee's assistant over A2A (`DocumentRequest`/`ClarificationRequest`), a failure logged and told to the model (Vlad)
 - Bookings: `GET /api/slots` (free 1-hour slots, Mon-Fri 9-17 Romanian time), `GET/POST /api/bookings`, the notary accepts (creates the case `NTR-YYYY-NNN` with the requester and their yes/no answers as facts) or declines; `POST /api/cases/{id}/invite` (signed link, 7 days) and `POST /api/invites/{token}/accept`; `PUT /api/cases/{id}/parties/me/facts` (apartment facts only from the seller) (Vlad)
 - Legal questions: the checks open one per kind (a married party: spouse consent; a mortgage), once; `GET /api/cases/{id}/legal-questions`, `POST /api/legal-questions/{id}/decide` (notary only); an open one blocks the draft (Vlad)
+- Notary dashboard: needs you (accept / decline a booking there, Open for the rest), upcoming appointments with the reason, the agents' 24 h summary, a live feed of `GET /api/agent-actions` polled every 5 s; `/cases/:id` shows "not built yet" until the case workspace

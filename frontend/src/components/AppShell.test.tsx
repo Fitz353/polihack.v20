@@ -32,6 +32,13 @@ vi.mock('@/lib/api', async (importOriginal) => ({
     signedIn = null
   }),
   demoUsers: vi.fn(async () => USERS),
+  // The notary's home page loads these; empty is enough for the shell's tests.
+  getDashboard: vi.fn(async () => ({
+    needs_you: [],
+    upcoming: [],
+    agents: { since: '2026-12-05T08:00:00Z', documents_read: 0, conflicts_found: 0, requests_sent: 0 },
+  })),
+  getAgentActions: vi.fn(async () => []),
 }))
 
 function renderApp(path: string) {

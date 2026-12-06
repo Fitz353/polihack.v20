@@ -54,3 +54,85 @@ export async function logout(): Promise<void> {
   const response = await fetch('/api/auth/logout', { method: 'POST' })
   if (!response.ok) throw await errorFrom(response)
 }
+
+// Notary dashboard (GET /api/dashboard) and the agents' audit trail (GET /api/agent-actions).
+
+export type PartyRole = 'seller' | 'buyer'
+export type CaseStatus = 'open' | 'approved' | 'cancelled'
+export type Actor = 'notary' | 'seller' | 'buyer' | 'office_agent' | 'client_assistant' | 'mcp_agent'
+export type Approval = 'not_needed' | 'pending' | 'approved' | 'rejected'
+
+export type Party = {
+  user_id: number
+  display_name: string
+  party_role: PartyRole
+}
+
+export type NeedsYou = {
+  kind: 'booking' | 'fields_to_confirm' | 'legal_question' | 'draft_to_approve'
+  ref_id: number
+  case_id: number | null
+  title: string
+  appointment_at: string | null
+  outside_hours: boolean
+}
+
+export type CaseSummary = {
+  id: number
+  number: string
+  status: CaseStatus
+  appointment_at: string | null
+  parties: Party[]
+  reason: string
+}
+
+export type AgentSummary = {
+  since: string
+  documents_read: number
+  conflicts_found: number
+  requests_sent: number
+}
+
+export type Dashboard = {
+  needs_you: NeedsYou[]
+  upcoming: CaseSummary[]
+  agents: AgentSummary
+}
+
+export type AgentAction = {
+  id: number
+  actor: Actor
+  on_behalf_of_user_id: number | null
+  case_id: number | null
+  thread_id: string | null
+  tool: string
+  args: Record<string, unknown>
+  approval: Approval
+  result: Record<string, unknown> | null
+  error: string | null
+  created_at: string
+}
+
+async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, init)
+  if (!response.ok) throw await errorFrom(response)
+  return (await response.json()) as T
+}
+
+export function getDashboard(): Promise<Dashboard> {
+  return getJson<Dashboard>('/api/dashboard')
+}
+
+// Newest first, every action on the notary's own cases.
+export function getAgentActions(): Promise<AgentAction[]> {
+  return getJson<AgentAction[]>('/api/agent-actions')
+}
+
+// Accepting creates the case; the response is the new case, which the dashboard picks up on reload.
+export async function acceptBooking(bookingId: number): Promise<void> {
+  await getJson<unknown>(`/api/bookings/${bookingId}/accept`, { method: 'POST' })
+}
+
+export async function declineBooking(bookingId: number): Promise<void> {
+  await getJson<unknown>(`/api/bookings/${bookingId}/decline`, { method: 'POST' })
+}
