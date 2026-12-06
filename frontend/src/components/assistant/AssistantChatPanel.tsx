@@ -7,7 +7,7 @@ import {
   CircleCheck,
   CircleSlash,
   LoaderCircle,
-  MessageCircle,
+  Paperclip,
   RefreshCw,
   Send,
   ShieldQuestion,
@@ -19,6 +19,7 @@ import SurfaceBlock from '@/a2ui/SurfaceBlock'
 import { useSurfaces } from '@/a2ui/useSurfaces'
 import { clientActions } from '@/components/assistant/clientActions'
 import { useAssistantChat } from '@/components/assistant/useAssistantChat'
+import ChatText from '@/components/chat/ChatText'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
@@ -30,13 +31,13 @@ const ICONS = { running: LoaderCircle, done: CircleCheck, error: CircleAlert, wa
 // The seller's or buyer's chat with their own assistant (agent 2, product.md 2), docked beside the portal. The
 // backend relays it over A2A as the logged-in client; the office's requests show up in the same conversation.
 export default function AssistantChatPanel({ role, onClose }: { role: PartyRole; onClose: () => void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const chat = useAssistantChat()
   const messages = chat.chat?.messages ?? []
   const pending = chat.chat?.pending ?? null
   const surfaces = useSurfaces(
     (id) => messages.find((m) => m.id === id)?.a2ui ?? null,
-    clientActions(t, role, () => void chat.reload()),
+    clientActions(t, role, i18n.language, () => void chat.reload()),
   )
   const [text, setText] = useState('')
   const end = useRef<HTMLDivElement>(null)
@@ -64,7 +65,7 @@ export default function AssistantChatPanel({ role, onClose }: { role: PartyRole;
       className="fixed inset-0 z-40 flex flex-col border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:z-auto lg:h-svh lg:w-[26rem] lg:shrink-0 lg:border-l"
     >
       <header className="flex items-center gap-2 border-b border-sidebar-border px-4 py-3">
-        <MessageCircle className="size-5 text-primary" aria-hidden />
+        <Paperclip className="size-5 text-primary" aria-hidden />
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold">{t('assistant.title')}</h2>
           <p className="text-xs text-sidebar-foreground/60">{t('assistant.protocol')}</p>
@@ -189,8 +190,8 @@ function Line({ message, surfaces }: { message: AssistantChatMessage; surfaces: 
     )
   }
   return (
-    <li className="mr-8 rounded-2xl rounded-bl-sm bg-sidebar-accent px-3 py-2 text-sm whitespace-pre-wrap text-sidebar-foreground">
-      {message.text}
+    <li className="mr-8 rounded-2xl rounded-bl-sm bg-sidebar-accent px-3 py-2 text-sm text-sidebar-foreground">
+      <ChatText text={message.text ?? ''} />
     </li>
   )
 }

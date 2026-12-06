@@ -35,14 +35,15 @@ screens and the office agent chat in #36–#41 (Stefan). Phase 3 is next. See Do
 
 **Next, in this order** (steps 1–2 done on local branches `feature/a2ui-chat` and `feature/client-chat`, stacked, not pushed; plan: [docs/plans/next-a2ui-chat.md](plans/next-a2ui-chat.md)):
 1. [x] **A2UI in the office chat** + the **capability page** (branch `feature/a2ui-chat`, not merged yet).
-2. [x] **The client's chat with their assistant (A2A)** (branch `feature/client-chat`): the backend relay
-   (`/api/my-assistant/*`), the chat panel for sellers/buyers, agent 2's upload cards (A2UI). Still to do (Part 2b):
-   booking over A2A (`GET /api/assistant/slots`, `show_free_slots`, the slot picker's `book`).
+2. [x] **The client's chat with their assistant, Paperclip (A2A)** (branch `feature/client-chat`): the backend relay
+   (`/api/my-assistant/*`), the chat panel for sellers/buyers, agent 2's upload cards and slot picker (A2UI), booking
+   from the picker (`GET /api/assistant/slots` for agent 2). Checked in the browser on `gemini-3.6-flash`.
 3. **MCP server + MCP App** in our chat (stretch).
 4. **Phase 4**: README for judges, rehearsal, backup video.
 5. **2026-12-07**: swap in the real contract template (the TODO below; Mara, Ionela, Vlad).
 
 **Known issues:**
+- `gemini-3.8-flash` answered 503 "high demand" on 2026-12-06 (3.7 too); `GEMINI_MODEL=gemini-3.6-flash` in `.env` works. Demo data from that check: booking #184 (seller, Mon 2026-12-07 14:00), pending.
 - Demo data on Stefan's laptop after testing: a pending booking (Fri 2026-12-11 14:00) and request #20 on
   NTR-2026-001. Reset before a rehearsal.
 

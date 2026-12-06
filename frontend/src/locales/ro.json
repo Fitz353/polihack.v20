@@ -579,23 +579,24 @@
     }
   },
   "assistant": {
-    "open": "Asistentul meu",
-    "title": "Asistentul tău",
-    "protocol": "Agent 2 · prin A2A",
+    "open": "Paperclip",
+    "title": "Paperclip",
+    "protocol": "Asistentul tău · agent 2 prin A2A",
     "refresh": "Reîncarcă conversația",
-    "empty": "Întreabă-ți asistentul ce mai are nevoie biroul de la tine sau roagă-l să răspundă la o întrebare a biroului. Cererile biroului apar tot aici.",
-    "thread": "Conversația cu asistentul tău",
-    "input": "Mesaj către asistentul tău",
-    "placeholder": "Întreabă-ți asistentul…",
-    "working": "Asistentul tău lucrează…",
-    "error": "Asistentul tău nu a putut răspunde: {{detail}}",
+    "empty": "Întreabă-l pe Paperclip ce mai are nevoie biroul de la tine sau roagă-l să răspundă la o întrebare a biroului. Cererile biroului apar tot aici.",
+    "thread": "Conversația cu Paperclip",
+    "input": "Mesaj către Paperclip",
+    "placeholder": "Întreabă-l pe Paperclip…",
+    "working": "Paperclip lucrează…",
+    "error": "Paperclip nu a putut răspunde: {{detail}}",
     "decideFirst": "Trimite sau anulează mai întâi răspunsul de mai sus.",
     "fromOffice": "De la birou: {{text}}",
     "tool": {
       "my_requests": "A citit cererile tale deschise",
       "show_my_requests": "A arătat ce trebuie să încarci",
       "my_checklist": "A citit lista ta de documente",
-      "answer_request": "Răspuns către birou"
+      "answer_request": "Răspuns către birou",
+      "show_free_slots": "A arătat orele libere"
     },
     "status": {
       "waiting": "așteaptă acordul tău",
@@ -613,6 +614,10 @@
     "upload": {
       "cancelled": "Niciun fișier ales; nu s-a încărcat nimic.",
       "sent": "Am încărcat {{name}} și l-am trimis biroului."
+    },
+    "book": {
+      "pickFirst": "Alege mai întâi o oră.",
+      "sent": "Programare cerută pentru {{when}}. Biroul o acceptă sau o refuză; o vezi în portal."
     }
   }
 }

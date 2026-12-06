@@ -56,6 +56,38 @@ const PAUSED: AssistantConversation = {
   pending: { task_id: 't2', call_id: 'confirm-1', tool: 'answer_request', args: { request_id: 7, answer_text: 'Not married' } },
 }
 
+const SLOT = '2026-12-07T09:00:00+02:00'
+const SLOTS: AssistantConversation = {
+  messages: [
+    {
+      id: 'a8:0',
+      role: 'assistant',
+      text: null,
+      tool: { name: 'show_free_slots', status: 'done', error: null },
+      a2ui: [
+        { version: '1.0', createSurface: { surfaceId: 'call-8', catalogId: CATALOG } },
+        {
+          version: '1.0',
+          updateComponents: {
+            surfaceId: 'call-8',
+            components: [
+              {
+                id: 'root',
+                component: 'SlotPicker',
+                slots: [SLOT],
+                selected: { '@path': '/slot' },
+                onPick: { event: { name: 'book', context: { slot: { '@path': '/slot' }, property_type: 'apartment' } } },
+              },
+            ],
+          },
+        },
+        { version: '1.0', updateDataModel: { surfaceId: 'call-8', path: '/', value: { slot: '' } } },
+      ],
+    },
+  ],
+  pending: null,
+}
+
 type Call = { url: string; method: string; body: unknown }
 let calls: Call[]
 let answers: Record<string, () => Response>
@@ -101,7 +133,7 @@ describe('the client chat with their assistant', () => {
     renderPanel()
     expect(await inThread('From the office: The ID photo is unreadable')).toBeInTheDocument()
 
-    fireEvent.change(screen.getByLabelText('Message to your assistant'), { target: { value: 'What must I upload?' } })
+    fireEvent.change(screen.getByLabelText('Message to Paperclip'), { target: { value: 'What must I upload?' } })
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
 
     expect(await screen.findByText('Showed what you need to upload')).toBeInTheDocument()
@@ -159,8 +191,37 @@ describe('the client chat with their assistant', () => {
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
 
     fireEvent.click(within(card).getByRole('button', { name: button }))
-    expect(await screen.findByText(/Ask your assistant what the office still needs/)).toBeInTheDocument()
+    expect(await screen.findByText(/Ask Paperclip what the office still needs/)).toBeInTheDocument()
     expect(calls.at(-1)?.body).toEqual({ task_id: 't2', call_id: 'confirm-1', confirmed })
+  })
+
+  it('books the picked time as the client, without the model', async () => {
+    answers['GET /api/my-assistant/messages'] = () => Response.json(SLOTS)
+    answers['POST /api/bookings'] = () => Response.json({ id: 4, slot_start: SLOT, status: 'pending' }, { status: 201 })
+    renderPanel()
+
+    const book = await screen.findByRole('button', { name: 'Book this time' })
+    expect(book).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { pressed: false }))
+    fireEvent.click(book)
+
+    expect(await screen.findByText(/Booking requested for/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Book this time' })).toBeDisabled() // no second request
+    expect(calls.find((c) => c.url === '/api/bookings')?.body).toEqual({
+      party_role: 'seller',
+      property_type: 'apartment',
+      slot_start: SLOT,
+      answers: {},
+    })
+  })
+
+  it('shows the real error when the slot was taken', async () => {
+    answers['GET /api/my-assistant/messages'] = () => Response.json(SLOTS)
+    answers['POST /api/bookings'] = () => Response.json({ detail: "That slot isn't free" }, { status: 409 })
+    renderPanel()
+    fireEvent.click(await screen.findByRole('button', { pressed: false }))
+    fireEvent.click(screen.getByRole('button', { name: 'Book this time' }))
+    expect(await screen.findByText(/That slot isn't free/)).toBeInTheDocument()
   })
 
   it('shows the real error when the assistant cannot be reached', async () => {

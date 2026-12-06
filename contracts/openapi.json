@@ -2170,6 +2170,105 @@
         }
       }
     },
+    "/api/assistant/slots": {
+      "get": {
+        "tags": [
+          "client assistant"
+        ],
+        "summary": "Free Slots",
+        "description": "Free 1-hour slots, as the client's own booking page sees them (read only: the client books themselves).",
+        "operationId": "free_slots_api_assistant_slots_get",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "End"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Slot"
+                  },
+                  "title": "Response Free Slots Api Assistant Slots Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not the client assistant's service token"
+          },
+          "403": {
+            "description": "Not a seller or a buyer, or the policy refuses it (an answer needs the client's OK)"
+          },
+          "400": {
+            "description": "Bad range (max 31 days)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/my-assistant/messages": {
       "get": {
         "tags": [

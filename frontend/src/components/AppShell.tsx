@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { Bot, LogOut, Menu, MessageCircle, UserRound } from 'lucide-react'
+import { Bot, LogOut, Menu, Paperclip, UserRound } from 'lucide-react'
 
 import logo from '@/assets/notarly-logo.png'
 import AssistantChatPanel from '@/components/assistant/AssistantChatPanel'
@@ -117,7 +117,7 @@ export default function AppShell() {
                 onClick={() => toggleChat(!chatOpen)}
                 className="h-9 rounded-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground aria-pressed:bg-sidebar-accent"
               >
-                {user.role === 'notary' ? <Bot aria-hidden /> : <MessageCircle aria-hidden />}
+                {user.role === 'notary' ? <Bot aria-hidden /> : <Paperclip aria-hidden />}
                 <span className="hidden sm:inline">{t(user.role === 'notary' ? 'chat.open' : 'assistant.open')}</span>
               </Button>
               <div className="hidden items-center gap-2 lg:flex">

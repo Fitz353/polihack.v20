@@ -115,3 +115,24 @@ async def test_an_answer_needs_the_clients_ok_and_is_logged(
     ]
     assert actions[0].case_id == actions[2].case_id == open_request.case_id
     assert actions[1].case_id is None  # not the buyer's request: not linked to the case
+
+
+async def test_it_reads_the_free_slots_for_its_client(
+    api: AsyncClient, db: AsyncSession, token: str, parties: dict[str, int]
+) -> None:
+    from datetime import date, timedelta
+
+    start = date.today() + timedelta(days=7)
+    end = start + timedelta(days=6)
+    params = {"start": start.isoformat(), "end": end.isoformat()}
+
+    response = await api.get("/api/assistant/slots", params=params, headers=as_assistant(parties["buyer"], token))
+
+    assert response.status_code == 200, response.text
+    assert len(response.json()) > 0  # a full working week ahead has free hours
+    row = await db.scalar(select(AgentAction).where(AgentAction.tool == "free_slots").order_by(AgentAction.id.desc()))
+    assert row is not None and row.actor == Actor.CLIENT_ASSISTANT and row.on_behalf_of_user_id == parties["buyer"]
+
+    bad = {"start": end.isoformat(), "end": start.isoformat()}
+    refused = await api.get("/api/assistant/slots", params=bad, headers=as_assistant(parties["buyer"], token))
+    assert refused.status_code == 400

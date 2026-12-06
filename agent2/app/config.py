@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://app:app@localhost:5432/app"
     # Gemini key from Google AI Studio. Only a real agent run needs it; tests never do.
     google_api_key: SecretStr | None = None
+    # Which Gemini model the assistant uses (GEMINI_MODEL), the same setting as the backend's.
+    gemini_model: str = "gemini-3.8-flash"
     # Shared with the backend (the same AGENT2_SERVICE_TOKEN): the backend sends it to call agent 2 (app/auth.py),
     # agent 2 sends it to call the backend's /api/assistant (app/tools.py). Unset: both directions refuse.
     agent2_service_token: SecretStr | None = None

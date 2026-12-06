@@ -11,7 +11,7 @@ from a2a.types import Message, Task
 from google.protobuf.json_format import MessageToDict, ParseDict
 from httpx import AsyncClient
 from pydantic import SecretStr
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import client_chat
@@ -160,6 +160,7 @@ async def test_the_client_chats_as_themselves(api: AsyncClient, db: AsyncSession
     agent2.tasks = [OFFICE, SHOWN]
     await login(api, "seller")
     seller = await user(db, "seller")
+    earlier = await db.scalar(select(func.max(AgentAction.id))) or 0  # the dev database may hold demo rows
 
     response = await api.post("/api/my-assistant/messages", json={"text": "What do you need from me?"})
 
@@ -169,7 +170,11 @@ async def test_the_client_chats_as_themselves(api: AsyncClient, db: AsyncSession
     assert client_id == seller.id and sent["contextId"] == context_id(seller.id)
     assert sent["parts"] == [{"text": "What do you need from me?"}]
     [row] = await db.scalars(
-        select(AgentAction).where(AgentAction.tool == "chat_message", AgentAction.on_behalf_of_user_id == seller.id)
+        select(AgentAction).where(
+            AgentAction.id > earlier,
+            AgentAction.tool == "chat_message",
+            AgentAction.on_behalf_of_user_id == seller.id,
+        )
     )
     assert row.actor == Actor.CLIENT_ASSISTANT and row.error is None
 
@@ -272,3 +277,29 @@ async def test_the_real_relay_reports_an_unreachable_assistant(monkeypatch: pyte
     monkeypatch.setattr(client_chat, "transport", httpx.MockTransport(answer))
     with pytest.raises(NotDelivered, match="could not be reached"):
         await client_chat._tasks(1)
+
+
+async def test_a_failed_turn_says_what_agent_2_said(monkeypatch: pytest.MonkeyPatch) -> None:
+    from a2a.types import StreamResponse
+
+    from app.config import settings
+
+    failed = task(
+        "t9",
+        0,
+        "TASK_STATE_FAILED",
+        [],
+        message("f1", "ROLE_AGENT", {"text": "Agent execution failed. [error_id=abc]"}),
+    )
+
+    class FailingClient:
+        async def send_message(self, _request: Any) -> Any:
+            yield StreamResponse(task=failed)
+
+    async def connect(*_args: Any) -> FailingClient:
+        return FailingClient()
+
+    monkeypatch.setattr(settings, "agent2_service_token", SecretStr("token"))
+    monkeypatch.setattr(client_chat, "create_client", connect)
+    with pytest.raises(NotDelivered, match=r"turn failed: Agent execution failed. \[error_id=abc\]"):
+        await client_chat._send(1, Message(message_id="m", parts=[]))

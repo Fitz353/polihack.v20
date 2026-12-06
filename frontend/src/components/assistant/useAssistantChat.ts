@@ -47,6 +47,19 @@ export function useAssistantChat() {
     setSending(null)
   }
 
+  // After a failed turn the conversation may still have changed (the client's message is kept): show what it is
+  // now, and keep the error.
+  useEffect(() => {
+    if (!error) return
+    let active = true
+    getAssistantChat()
+      .then((found) => active && setChat(found))
+      .catch(() => {}) // the error already shown says why
+    return () => {
+      active = false
+    }
+  }, [error])
+
   async function decide(confirmed: boolean) {
     const pending = chat?.pending
     if (pending) await run(() => decideAssistantStep(pending, confirmed))

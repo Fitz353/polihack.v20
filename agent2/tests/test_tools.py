@@ -143,3 +143,37 @@ async def test_a_failed_listing_shows_the_error(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(settings, "agent2_service_token", None)
     shown = await tools.show_my_requests(context())
     assert "error" in shown and "a2ui" not in shown
+
+
+async def test_free_slots_are_shown_as_a_picker_the_client_books_from(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[httpx.Request] = []
+    free = [{"start": f"2026-12-0{d}T09:00:00+02:00", "end": f"2026-12-0{d}T10:00:00+02:00"} for d in (7, 8)]
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json=free)
+
+    monkeypatch.setattr(settings, "agent2_service_token", SecretStr(TOKEN))
+    monkeypatch.setattr(tools, "transport", httpx.MockTransport(handle))
+
+    shown = await tools.show_free_slots("apartment", context(), start_date="2026-12-07")
+
+    [request] = seen
+    assert request.url.path == "/api/assistant/slots" and request.headers["x-on-behalf-of"] == CLIENT
+    assert dict(request.url.params) == {"start": "2026-12-07", "end": "2026-12-13"}
+    created, components, data = shown["a2ui"]
+    assert created["createSurface"]["surfaceId"] == "c1"
+    [picker] = components["updateComponents"]["components"]
+    assert picker["id"] == "root" and picker["slots"] == [s["start"] for s in free]
+    assert picker["onPick"] == {
+        "event": {"name": "book", "context": {"slot": {"@path": "/slot"}, "property_type": "apartment"}}
+    }
+    assert data["updateDataModel"]["value"] == {"slot": ""}
+
+
+async def test_no_free_slots_or_a_bad_date_is_said_plainly(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "agent2_service_token", SecretStr(TOKEN))
+    monkeypatch.setattr(tools, "transport", httpx.MockTransport(lambda _: httpx.Response(200, json=[])))
+    none = await tools.show_free_slots("house", context(), start_date="2026-12-07")
+    assert "a2ui" not in none and none["summary"].startswith("No free slots")
+    assert "error" in await tools.show_free_slots("house", context(), start_date="next week")

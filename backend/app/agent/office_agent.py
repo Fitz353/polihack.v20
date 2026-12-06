@@ -15,11 +15,13 @@ from ag_ui_adk import ADKAgent
 from fastapi import Request
 from google.adk.agents import LlmAgent
 from google.adk.apps import App, ResumabilityConfig
+from google.adk.models import Gemini
 from google.adk.models.base_llm import BaseLlm
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from google.adk.sessions import DatabaseSessionService
 from google.adk.tools import FunctionTool, ToolContext
+from google.genai import types
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import assistant_link, views
@@ -33,7 +35,9 @@ from app.schemas.document import DocRequestCreate, DraftBlocked
 from app.services import cases, checks, drafts, fields, reading, requests
 
 APP_NAME = "notarly_office"
-MODEL = "gemini-3.8-flash"
+# Two tries, then the model's real error reaches the chat: the default retries an overloaded model (503) with growing
+# waits, which looks like a run that hangs for minutes.
+RETRIES = types.HttpRetryOptions(initial_delay=1, attempts=2)
 USER_KEY = "notarly_user_id"  # set by the server from the login on every run, over anything the client sends
 OFFICE = Actor.OFFICE_AGENT
 
@@ -304,7 +308,7 @@ def default_model() -> BaseLlm | str:
         return MissingKeyModel()
     # ADK's Gemini client reads the key from the environment.
     os.environ.setdefault("GOOGLE_API_KEY", settings.google_api_key.get_secret_value())
-    return MODEL
+    return Gemini(model=settings.gemini_model, retry_options=RETRIES)
 
 
 def build_office_agent(model: BaseLlm | str, tools: list[Any] | None = None) -> LlmAgent:

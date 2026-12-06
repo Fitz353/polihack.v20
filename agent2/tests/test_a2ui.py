@@ -12,6 +12,7 @@ CATALOG = json.loads(
     (Path(__file__).resolve().parents[2] / "contracts" / "a2ui-catalog.json").read_text(encoding="utf-8")
 )
 BUILT = [
+    a2ui.slot_picker("slots", ["2026-12-07T09:00:00+02:00"], "apartment"),
     a2ui.stack("root", ["u"], title="Open requests"),
     a2ui.upload_request("u", 5, 14, "id_card", "The photo is unreadable.", due_at="2026-12-07T09:00:00+00:00"),
 ]

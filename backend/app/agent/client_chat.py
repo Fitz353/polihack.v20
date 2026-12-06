@@ -57,8 +57,11 @@ async def _send(client_user_id: int, message: Message) -> None:
         responses = [r async for r in client.send_message(SendMessageRequest(message=message))]
         if not responses or not responses[-1].HasField("task"):
             raise NotDelivered("Your assistant answered without a task")
-        if responses[-1].task.status.state == TaskState.TASK_STATE_FAILED:
-            raise NotDelivered("Your assistant's turn failed")
+        status = responses[-1].task.status
+        if status.state == TaskState.TASK_STATE_FAILED:
+            # Agent 2 sends only a summary and an error id (the full error is in its log, under that id).
+            said = " ".join(p.text for p in status.message.parts if p.text)
+            raise NotDelivered(f"Your assistant's turn failed: {said or 'no reason given'}")
 
     await _a2a(client_user_id, send)
 

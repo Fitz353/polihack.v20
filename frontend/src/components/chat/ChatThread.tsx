@@ -3,6 +3,7 @@ import type { Message, ToolCall } from '@ag-ui/client'
 import { CircleAlert, CircleCheck, CircleSlash, LoaderCircle, Wrench } from 'lucide-react'
 
 import SurfaceBlock from '@/a2ui/SurfaceBlock'
+import ChatText from '@/components/chat/ChatText'
 import type { useSurfaces } from '@/a2ui/useSurfaces'
 import { CONFIRMATION_TOOL } from '@/lib/officeAgent'
 
@@ -96,9 +97,9 @@ export default function ChatThread({
               )
             })}
             {typeof message.content === 'string' && message.content && (
-              <p className="rounded-2xl rounded-bl-sm bg-sidebar-accent px-3 py-2 text-sm whitespace-pre-wrap text-sidebar-foreground">
-                {message.content}
-              </p>
+              <div className="rounded-2xl rounded-bl-sm bg-sidebar-accent px-3 py-2 text-sm text-sidebar-foreground">
+                <ChatText text={message.content} />
+              </div>
             )}
           </li>
         )

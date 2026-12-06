@@ -28,6 +28,10 @@ def update_components(surface_id: str, components: list[Component]) -> Message:
     return {"version": VERSION, "updateComponents": {"surfaceId": surface_id, "components": components}}
 
 
+def update_data_model(surface_id: str, value: dict[str, Any], path: str = "/") -> Message:
+    return {"version": VERSION, "updateDataModel": {"surfaceId": surface_id, "path": path, "value": value}}
+
+
 def stack(id: str, children: list[str], title: str | None = None) -> Component:
     component: Component = {"id": id, "component": "Stack", "children": children}
     if title is not None:
@@ -50,3 +54,15 @@ def upload_request(
     if due_at is not None:
         component["dueAt"] = due_at
     return component
+
+
+def slot_picker(id: str, slots: list[str], property_type: str, selected_path: str = "/slot") -> Component:
+    """`slots` are ISO 8601 start times with their offset, as the backend sends them. The chosen one is written to
+    selected_path and sent with the "book" action, which the client's chat turns into their own booking request."""
+    return {
+        "id": id,
+        "component": "SlotPicker",
+        "slots": slots,
+        "selected": {"@path": selected_path},
+        "onPick": event("book", slot={"@path": selected_path}, property_type=property_type),
+    }

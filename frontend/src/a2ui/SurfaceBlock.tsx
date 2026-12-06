@@ -14,7 +14,8 @@ export default function SurfaceBlock({ surface, status }: { surface: Surface; st
       <span className="w-fit rounded-full border border-sidebar-border px-2 py-0.5 text-[0.65rem] tracking-wide text-sidebar-foreground/70 uppercase">
         {t('a2ui.tag')}
       </span>
-      <fieldset disabled={status?.kind === 'busy'} className="contents">
+      {/* Done means done: a second click would send it again (a second booking, a second upload). */}
+      <fieldset disabled={status?.kind === 'busy' || status?.kind === 'done'} className="contents">
         <A2uiSurface surface={surface} />
       </fieldset>
       {status?.kind === 'done' && (
