@@ -85,3 +85,4 @@ Romanian strings in, the late-document moment rehearsed.
 - Reading: the office agent reads each upload with Gemini (value + page + quote), then runs the checks; every step in `agent_action`; `GET /api/documents/{id}/fields`, `GET /api/agent-actions` (Vlad)
 - Office agent chat: `/api/agent` (AG-UI) with tools run_checks, list_checks, document_fields, agent_activity; `GET /api/agent/approvals` (Vlad)
 - Demo case seed: apartment sale `NTR-2026-001`, married seller, one buyer, appointment tomorrow 10:00, no documents; `uv run python -m app.seed --reset-demo` recreates it (Seceac)
+- Cases: `GET /api/cases`, `/api/cases/{id}` (one-line reason from the check results), `/api/dashboard` (needs you, upcoming, agents in the last 24 h), `/api/cases/{id}/checklist`, `/api/cases/{id}/documents`; a seller or buyer sees only their cases and their side's documents (Vlad, for Seceac)

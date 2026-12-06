@@ -4,28 +4,33 @@ from datetime import date
 
 from fastapi import APIRouter
 
+from app.api.deps import NOT_LOGGED_IN, CurrentUser
 from app.api.stub import NOT_BUILT, not_built
+from app.db import SessionDep
 from app.schemas.case import Booking, BookingCreate, Case, CaseSummary, Dashboard, Invite, PartyFacts, Slot
+from app.services import cases
 
 router = APIRouter(responses=NOT_BUILT)
 OWNER = "Seceac"
 
 
-@router.get("/dashboard", tags=["cases"])
-async def dashboard() -> Dashboard:
+@router.get("/dashboard", tags=["cases"], responses={**NOT_LOGGED_IN, 403: {"description": "Notary only"}})
+async def dashboard(db: SessionDep, user: CurrentUser) -> Dashboard:
     """The notary's dashboard: what needs them, upcoming appointments, what the agents did."""
-    not_built(OWNER)
+    return await cases.dashboard(db, user=user)
 
 
-@router.get("/cases", tags=["cases"])
-async def list_cases() -> list[CaseSummary]:
-    """The notary sees every case; a seller or buyer only their own."""
-    not_built(OWNER)
+@router.get("/cases", tags=["cases"], responses=NOT_LOGGED_IN)
+async def list_cases(db: SessionDep, user: CurrentUser) -> list[CaseSummary]:
+    """The notary sees their own cases; a seller or buyer only the cases they are a party to."""
+    return await cases.list_cases(db, user=user)
 
 
-@router.get("/cases/{case_id}", tags=["cases"])
-async def get_case(case_id: int) -> Case:
-    not_built(OWNER)
+@router.get(
+    "/cases/{case_id}", tags=["cases"], responses={**NOT_LOGGED_IN, 404: {"description": "No such case, or not yours"}}
+)
+async def get_case(case_id: int, db: SessionDep, user: CurrentUser) -> Case:
+    return await cases.get_case(db, user=user, case_id=case_id)
 
 
 @router.get("/slots", tags=["bookings"])
