@@ -37,7 +37,7 @@ A new session on any laptop starts here. Phases 0–2 backend are merged (PRs #1
      - Findings: checks (`GET` and `POST .../checks/run`) and legal questions with decide.
      - Requests.
      - Draft: generate (409 lists what is missing), approve, send back, download Word.
-   - Client portal: my cases, checklist, upload my documents, answer requests, booking with the slot picker (`GET /api/slots`, `POST /api/bookings`).
+   - Client portal: my cases, checklist, upload my documents, answer requests (done); booking with the slot picker (`GET /api/slots`, `POST /api/bookings`).
    - Office agent chat: `@ag-ui/client` against `/api/agent`. Approval cards come back after a refresh from `GET /api/agent/approvals?thread_id=`.
 2. **The client's chat with their assistant**: the relay in Proposed below. Until it exists, agent 2 works over A2A but no client can chat with it.
 3. **A2UI**: payloads from the agent and the renderer. Also the capability page, which reads `GET /api/capabilities`.
@@ -99,9 +99,9 @@ contract template, then draft the demo script.
   [ ] Still open: A2UI payloads; the client's chat relay to agent 2; booking over A2A.
 - [x] Seceac's part, built by Vlad: requests, booking + slots, invites, party facts, legal questions, Word draft +
   approve / send back.
-- [ ] Stefan: client portal, one-click confirm, draft tab, slot picker, A2UI renderer. Not started. Phase 1's
-  notary dashboard, the cases list and the whole case workspace (Documents, Case form, Findings, Requests, Draft)
-  are done (the app shell is done).
+- [ ] Stefan: client portal, one-click confirm, draft tab, slot picker, A2UI renderer. Phase 1's notary dashboard,
+  the cases list, the whole case workspace (Documents, Case form, Findings, Requests, Draft) and the client portal
+  (without booking) are done (the app shell is done). Next: the slot picker.
 
 **TODO 2026-12-07 (Mara, Ionela, Vlad):** replace the PLACEHOLDER contract template `backend/app/templates/apartment_sale.docx` with the office's real one; keep its placeholder names (case field keys with `_` for `.`, plus `case_number`, `today`, `seller_married`, `buyer_married`, `mortgage`; sections with `{%p if ... %}` / `{%p endif %}`). Then run `uv run pytest tests/test_drafts.py`.
 
@@ -149,3 +149,4 @@ Romanian strings in, the late-document moment rehearsed.
 - Notary dashboard: needs you (accept / decline a booking there, Open for the rest), upcoming appointments with the reason, the agents' 24 h summary, a live feed of `GET /api/agent-actions` polled every 5 s; `/cases/:id` shows "not built yet" until the case workspace
 - Cases list and case workspace, part 1: `/cases`, `/cases/:id/:tab` with the case header and tabs; Documents (checklist, current versions, what the agent read with page and quote, upload for any side) and Case form (each value with its sources, confirm one, confirm all clean, out-of-date marked)
 - Case workspace, part 2: Findings (the 7 checks with what they compared, run again, decide legal questions), Requests (list with overdue, who sent it, the answer; new request to a party), Draft (generate, the 409's missing list, approve, send back with a comment, download Word)
+- Client portal: `/portal` (my cases, my booking requests with their status) and `/portal/cases/:id` (what is still needed from me and my spouse, upload in place; the office's messages, answered with a text or a document; yes/no answers about me and the apartment that shape the checklist)

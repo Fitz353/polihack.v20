@@ -44,18 +44,14 @@
     "logoutError": "Couldn't log out: {{detail}}"
   },
   "pages": {
-    "notBuilt": "Not built yet",
     "dashboard": {
-      "title": "Dashboard",
-      "body": "What needs you, upcoming appointments and what the agents did will appear here."
+      "title": "Dashboard"
     },
     "cases": {
-      "title": "Cases",
-      "body": "The list of your cases will appear here."
+      "title": "Cases"
     },
     "portal": {
-      "title": "Your portal",
-      "body": "Your checklist, uploads and messages will appear here."
+      "title": "Your portal"
     }
   },
   "dashboard": {
@@ -392,5 +388,67 @@
     "expiry": "Nothing expires before the appointment",
     "marriage": "Marriage",
     "mortgage": "Mortgage"
+  },
+  "portal": {
+    "hello": "Hello, {{name}}",
+    "cases": {
+      "title": "Your cases",
+      "empty": "You don't have a case yet. Book an appointment and the office opens one when it accepts."
+    },
+    "bookings": {
+      "title": "Your booking requests",
+      "description": "The office accepts or declines each one.",
+      "empty": "No booking requests yet.",
+      "openCase": "Open the case",
+      "status": {
+        "pending": "Waiting for the office",
+        "accepted": "Accepted",
+        "declined": "Declined"
+      },
+      "property": {
+        "apartment": "Apartment",
+        "house": "House"
+      }
+    },
+    "needed": {
+      "title": "What we still need from you",
+      "open_one": "{{count}} document still needed",
+      "open_other": "{{count}} documents still needed",
+      "allDone": "You have sent everything we need for now.",
+      "empty": "Nothing is needed from you on this case.",
+      "beforeAppointment": "Before the appointment",
+      "upload": "Upload {{document}}",
+      "replace": "Replace {{document}}",
+      "later": "Can come later",
+      "uploadShort": "Upload",
+      "replaceShort": "Replace"
+    },
+    "messages": {
+      "title": "Messages from the office",
+      "description": "Questions and requests addressed to you. Answer each one here.",
+      "empty": "No messages from the office.",
+      "from": {
+        "agent": "Office assistant",
+        "notary": "Notary"
+      },
+      "reply": "Your reply",
+      "send": "Send reply",
+      "sendDocument": "Send {{document}}",
+      "sentDocument": "You sent a document.",
+      "error": "Couldn't send your answer: {{detail}}"
+    },
+    "facts": {
+      "title": "About you",
+      "description": "Your answers decide which documents the office needs. You can change them any time.",
+      "yes": "Yes",
+      "no": "No",
+      "error": "Couldn't save your answer: {{detail}}",
+      "q": {
+        "married": "Are you married?",
+        "divorced": "Have you been divorced?",
+        "mortgage": "Is there a mortgage on the property?",
+        "acquired_during_marriage": "Did you buy the property during a marriage?"
+      }
+    }
   }
 }

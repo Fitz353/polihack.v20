@@ -4,10 +4,11 @@ import { Navigate, Route, Routes } from 'react-router'
 
 import AppShell from '@/components/AppShell'
 import { HomeRedirect, RequireAuth, RequireRole } from '@/components/RequireAuth'
-import ComingSoonPage from '@/pages/ComingSoonPage'
 import CasesPage from '@/pages/CasesPage'
 import CaseWorkspacePage from '@/pages/CaseWorkspacePage'
 import DashboardPage from '@/pages/DashboardPage'
+import PortalCasePage from '@/pages/PortalCasePage'
+import PortalPage from '@/pages/PortalPage'
 import LoginPage from '@/pages/LoginPage'
 
 // Backend status page from the scaffold, now at /health: it proves the proxy, the backend and the database work.
@@ -28,7 +29,8 @@ export default function App() {
             <Route path="/cases/:caseId/:tab?" element={<CaseWorkspacePage />} />
           </Route>
           <Route element={<RequireRole roles={['seller', 'buyer']} />}>
-            <Route path="/portal" element={<ComingSoonPage page="portal" />} />
+            <Route path="/portal" element={<PortalPage />} />
+            <Route path="/portal/cases/:caseId" element={<PortalCasePage />} />
           </Route>
         </Route>
       </Route>
