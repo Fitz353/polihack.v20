@@ -116,6 +116,8 @@ describe('A2UI in the office chat', () => {
     expect(await screen.findByText('Confirmed: 68.20')).toBeInTheDocument()
     expect(calls.find((c) => c.url === '/api/fields/7/confirm')?.body).toEqual({ value: '68.20' })
     expect(calls.filter((c) => c.url === '/api/agent')).toHaveLength(1)
+    // Regression: one pick locked the whole surface, so the next conflict on it couldn't be decided.
+    for (const button of screen.getAllByRole('button', { name: 'Use this value' })) expect(button).toBeEnabled()
   })
 
   it('shows the real error when the pick is refused', async () => {
