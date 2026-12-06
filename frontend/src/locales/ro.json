@@ -58,6 +58,81 @@
       "body": "Aici vor apărea lista ta de documente, încărcările și mesajele."
     }
   },
+  "dashboard": {
+    "summary": "Ultimele 24 h: {{documents}} · {{conflicts}} · {{requests}}",
+    "documents_one": "{{count}} document citit",
+    "documents_few": "{{count}} documente citite",
+    "documents_other": "{{count}} de documente citite",
+    "conflicts_one": "{{count}} conflict găsit",
+    "conflicts_few": "{{count}} conflicte găsite",
+    "conflicts_other": "{{count}} de conflicte găsite",
+    "requests_one": "{{count}} cerere trimisă",
+    "requests_few": "{{count}} cereri trimise",
+    "requests_other": "{{count}} de cereri trimise",
+    "loading": "Se încarcă…",
+    "loadError": "Panoul nu s-a putut încărca",
+    "refreshError": "Nu s-a putut actualiza: {{detail}}. Se afișează ultimele date.",
+    "retry": "Încearcă din nou",
+    "needsYou": {
+      "title": "Așteaptă după tine",
+      "description": "Doar ce așteaptă după tine, după programare.",
+      "empty": "Nimic nu așteaptă după tine.",
+      "kind": {
+        "booking": "Cerere de programare",
+        "fields_to_confirm": "Valori de confirmat",
+        "legal_question": "Decizie juridică",
+        "draft_to_approve": "Proiect de aprobat"
+      },
+      "outsideHours": "Venit în afara programului",
+      "accept": "Acceptă",
+      "decline": "Refuză",
+      "open": "Deschide",
+      "decideError": "Decizia nu s-a putut salva: {{detail}}"
+    },
+    "upcoming": {
+      "title": "Programări următoare",
+      "empty": "Nicio programare.",
+      "noTime": "Fără oră",
+      "noParties": "Încă fără părți",
+      "status": {
+        "open": "Deschis",
+        "approved": "Aprobat",
+        "cancelled": "Anulat"
+      }
+    },
+    "feed": {
+      "title": "Ce au făcut agenții",
+      "description": "Fiecare acțiune a agenților pe dosarele tale, cele mai noi primele.",
+      "live": "Live",
+      "latest": "Ultima acțiune a agenților: {{action}}",
+      "empty": "Agenții nu au făcut încă nimic.",
+      "error": "Fluxul nu s-a putut actualiza: {{detail}}",
+      "pending": "Așteaptă aprobare",
+      "case": "Dosarul #{{id}}",
+      "actor": {
+        "office_agent": "Agentul biroului",
+        "client_assistant": "Asistentul clientului",
+        "mcp_agent": "Agent extern (MCP)",
+        "notary": "Notar",
+        "seller": "Vânzător",
+        "buyer": "Cumpărător"
+      },
+      "tool": {
+        "after_upload": "A pornit la o încărcare nouă",
+        "read_document": "A citit un document",
+        "run_checks": "A rulat verificările",
+        "list_checks": "A consultat verificările",
+        "document_fields": "A consultat ce scrie într-un document",
+        "agent_activity": "A consultat activitatea agenților",
+        "create_request": "A trimis o cerere unui client",
+        "notify_assistant": "A anunțat asistentul clientului",
+        "generate_draft": "A generat proiectul",
+        "my_requests": "A căutat cererile deschise ale clientului",
+        "my_checklist": "A căutat lista de documente a clientului",
+        "answer_request": "A răspuns la o cerere pentru client"
+      }
+    }
+  },
   "health": {
     "checking": "Se verifică serverul…",
     "ok": "Serverul și baza de date funcționează.",
