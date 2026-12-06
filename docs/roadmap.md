@@ -82,3 +82,4 @@ Romanian strings in, the late-document moment rehearsed.
 - Login: username-only session login, logout, `GET /api/me`, `GET /api/auth/users` for the role switcher (Seceac)
 - Checks: the 7 case checks as pure functions + field-key contract (Vlad)
 - Checks service: run and list the checks, results linked to the document versions they read; `GET/POST /api/cases/{id}/checks` (Vlad)
+- Demo case seed: apartment sale `NTR-2026-001`, married seller, one buyer, appointment tomorrow 10:00, no documents; `uv run python -m app.seed --reset-demo` recreates it (Seceac)

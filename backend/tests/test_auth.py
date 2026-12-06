@@ -8,6 +8,7 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import AppUser
+from app.models.enums import Role
 from app.seed import USERS, seed
 from app.services import auth
 
@@ -86,8 +87,11 @@ async def test_a_cookie_edited_to_another_user_is_refused(api: AsyncClient, db: 
 
 
 async def test_a_cookie_for_a_deleted_user_is_refused(api: AsyncClient, db: AsyncSession) -> None:
-    await login(api, "seller")
-    await db.delete(await user(db, "seller"))
+    # Its own user: the seeded ones are parties to the demo case, which keeps them from being deleted.
+    db.add(AppUser(username="leaving", display_name="Leaving User", role=Role.BUYER))
+    await db.flush()
+    await login(api, "leaving")
+    await db.delete(await user(db, "leaving"))
     await db.flush()
 
     assert (await api.get("/api/me")).status_code == 401
