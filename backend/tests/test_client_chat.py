@@ -18,6 +18,7 @@ from app.agent import client_chat
 from app.agent.assistant_link import NotDelivered, context_id
 from app.models import AgentAction, CaseFile
 from app.models.enums import Actor, Approval
+from app.seed import seed
 from tests.conftest import user
 
 T0 = datetime(2026, 12, 6, 9, tzinfo=UTC)
@@ -121,7 +122,9 @@ class FakeAgent2:
 
 
 @pytest.fixture
-def agent2(monkeypatch: pytest.MonkeyPatch) -> FakeAgent2:
+async def agent2(monkeypatch: pytest.MonkeyPatch, db: AsyncSession) -> FakeAgent2:
+    """Agent 2 faked at the module seam, with the demo users seeded (CI's database starts empty)."""
+    await seed(db)
     fake = FakeAgent2()
     monkeypatch.setattr(client_chat, "send_message", fake.send)
     monkeypatch.setattr(client_chat, "list_tasks", fake.list)
