@@ -31,7 +31,7 @@ from app.schemas.document import (
     LegalDecision,
     LegalQuestion,
 )
-from app.services import cases, checks, documents, fields, reading
+from app.services import cases, checks, documents, fields, reading, requests
 
 router = APIRouter(responses=NOT_BUILT)
 CASE_ACCESS = {
@@ -158,19 +158,30 @@ async def run_checks(case_id: int, user: CurrentUser, db: SessionDep) -> list[Ch
     return await checks.run_checks(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
-@router.get("/cases/{case_id}/requests", tags=["requests"])
-async def list_requests(case_id: int) -> list[DocRequest]:
-    not_built(SECEAC)
+REJECTED = {**CASE_ACCESS, 400: {"description": "Not a valid request or answer; the detail says why"}}
 
 
-@router.post("/cases/{case_id}/requests", tags=["requests"], status_code=201)
-async def create_request(case_id: int, body: DocRequestCreate) -> DocRequest:
-    not_built(SECEAC)
+@router.get("/cases/{case_id}/requests", tags=["requests"], responses=CASE_ACCESS)
+async def list_requests(case_id: int, db: SessionDep, user: CurrentUser) -> list[DocRequest]:
+    """The notary sees every request of the case; a seller or buyer only the ones addressed to them."""
+    return await requests.list_requests(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
-@router.post("/requests/{request_id}/answer", tags=["requests"])
-async def answer_request(request_id: int, body: DocRequestAnswer) -> DocRequest:
-    not_built(SECEAC)
+@router.post("/cases/{case_id}/requests", tags=["requests"], status_code=201, responses=REJECTED)
+async def create_request(case_id: int, body: DocRequestCreate, db: SessionDep, user: CurrentUser) -> DocRequest:
+    try:
+        return await requests.create_request(db, actor=Actor(user.role), user=user, case_id=case_id, body=body)
+    except requests.RequestRejected as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
+
+
+@router.post("/requests/{request_id}/answer", tags=["requests"], responses=REJECTED)
+async def answer_request(request_id: int, body: DocRequestAnswer, db: SessionDep, user: CurrentUser) -> DocRequest:
+    """Only the client the request is addressed to, once."""
+    try:
+        return await requests.answer_request(db, actor=Actor(user.role), user=user, request_id=request_id, answer=body)
+    except requests.RequestRejected as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
 
 
 @router.get("/cases/{case_id}/legal-questions", tags=["legal questions"])

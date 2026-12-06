@@ -1232,6 +1232,7 @@
           "requests"
         ],
         "summary": "List Requests",
+        "description": "The notary sees every request of the case; a seller or buyer only the ones addressed to them.",
         "operationId": "list_requests_api_cases__case_id__requests_get",
         "parameters": [
           {
@@ -1261,6 +1262,15 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
           },
           "422": {
             "description": "Validation Error",
@@ -1315,6 +1325,18 @@
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
           },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
+          },
+          "400": {
+            "description": "Not a valid request or answer; the detail says why"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1334,6 +1356,7 @@
           "requests"
         ],
         "summary": "Answer Request",
+        "description": "Only the client the request is addressed to, once.",
         "operationId": "answer_request_api_requests__request_id__answer_post",
         "parameters": [
           {
@@ -1369,6 +1392,18 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
+          },
+          "400": {
+            "description": "Not a valid request or answer; the detail says why"
           },
           "422": {
             "description": "Validation Error",

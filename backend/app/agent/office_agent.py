@@ -27,8 +27,9 @@ from app.api.deps import SESSION_USER_ID
 from app.config import settings
 from app.db import SessionLocal, engine
 from app.models import AppUser, CaseFile, Document
-from app.models.enums import Actor
-from app.services import checks, reading
+from app.models.enums import Actor, DocType, PartyRole, RequestKind
+from app.schemas.document import DocRequestCreate
+from app.services import checks, reading, requests
 
 APP_NAME = "notarly_office"
 MODEL = "gemini-3.8-flash"
@@ -129,12 +130,36 @@ async def agent_activity(case_id: int, tool_context: ToolContext) -> dict[str, A
     )
 
 
+async def create_request(
+    case_id: int, party: str, kind: str, message: str, tool_context: ToolContext, doc_type: str | None = None
+) -> dict[str, Any]:
+    """Asks the seller or the buyer of a case for a document or a clarification; it shows in their app.
+    party: "seller" or "buyer". kind: "document" (then doc_type, e.g. "id_card") or "clarification"."""
+    args = {"case_id": case_id, "party": party, "kind": kind, "doc_type": doc_type, "message": message}
+
+    async def run(db: AsyncSession, user: AppUser) -> Any:
+        try:
+            body = DocRequestCreate(
+                to_user_id=await requests.party_user_id(db, case_id, PartyRole(party)),
+                kind=RequestKind(kind),
+                doc_type=DocType(doc_type) if doc_type else None,
+                message=message,
+            )
+        except ValueError as error:  # an unknown party, kind or document type from the model
+            raise requests.RequestRejected(str(error)) from error
+        return await requests.create_request(db, actor=OFFICE, user=user, case_id=case_id, body=body)
+
+    return await _call(
+        tool_context, "create_request", args, case_id, run, lambda r: {"request_id": r.id, "status": r.status}
+    )
+
+
 INSTRUCTION = """You are the office agent of a Romanian notary's office. You prepare apartment-sale case files.
 Work only through your tools and report what they return. Never claim a result a tool didn't return; if a tool
 returns an error, say so plainly. You never confirm data, decide legal questions (spouse consent, mortgage) or
 approve drafts: point the notary to do it. Be short."""
 
-TOOLS = [run_checks, list_checks, document_fields, agent_activity]
+TOOLS = [run_checks, list_checks, document_fields, agent_activity, create_request]
 
 
 class MissingKeyModel(BaseLlm):
