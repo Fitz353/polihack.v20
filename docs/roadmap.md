@@ -55,6 +55,8 @@ contract template, then draft the demo script.
 - Seceac: requests, booking + slots endpoints; Word generation (new dependency docxtpl) + approve endpoint.
 - Stefan: client portal, one-click confirm, draft tab, slot picker, A2UI renderer.
 
+**TODO 2026-12-07 (Mara, Ionela, Vlad):** replace the PLACEHOLDER contract template `backend/app/templates/apartment_sale.docx` with the office's real one; keep its placeholder names (case field keys with `_` for `.`, plus `case_number`, `today`, `seller_married`, `buyer_married`, `mortgage`; sections with `{%p if ... %}` / `{%p endif %}`). Then run `uv run pytest tests/test_drafts.py`.
+
 **Phase 3: stretch + polish, hours 16–21:** MCP server (Seceac) + MCP App in the chat (Stefan), capability page,
 Romanian strings in, the late-document moment rehearsed.
 
@@ -89,3 +91,4 @@ Romanian strings in, the late-document moment rehearsed.
 - Upload: `POST /api/cases/{id}/documents` (PDF/JPEG/PNG up to 10 MB, a new version per re-upload, starts the office agent run), `GET /api/documents/{id}/file`; a seller or buyer uploads and downloads only their side's documents (Vlad, for Seceac)
 - Confirmations: case fields built from what was read (`GET /api/cases/{id}/fields` with sources), the notary confirms one or every clean one (`POST /api/fields/{id}/confirm`, `.../fields/confirm-clean`); a late document version marks only the checks, confirmed fields and draft that read the old one out of date (Vlad)
 - Requests: `GET/POST /api/cases/{id}/requests`, `POST /api/requests/{id}/answer` (only the addressee, once, with a text or their own document); office agent tool `create_request` names a side (seller/buyer), never a user id (Vlad)
+- Draft: `POST /api/cases/{id}/drafts` (from confirmed fields only; 409 lists what is unconfirmed), `GET .../drafts/current`, approve / send back (notary only), `GET /api/drafts/{id}/file` (Word); office agent tool `generate_draft`; a late document makes the draft out of date and reopens an approved case (Vlad)

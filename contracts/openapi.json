@@ -1556,6 +1556,15 @@
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
           },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
+          },
           "409": {
             "description": "Not ready: what is missing",
             "content": {
@@ -1585,6 +1594,7 @@
           "drafts"
         ],
         "summary": "Current Draft",
+        "description": "The newest draft version; 404 when there is none yet.",
         "operationId": "current_draft_api_cases__case_id__drafts_current_get",
         "parameters": [
           {
@@ -1610,6 +1620,15 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
           },
           "422": {
             "description": "Validation Error",
@@ -1656,6 +1675,18 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
+          },
+          "409": {
+            "description": "Not the newest generated draft, or no comment"
           },
           "422": {
             "description": "Validation Error",
@@ -1712,6 +1743,18 @@
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
           },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
+          },
+          "409": {
+            "description": "Not the newest generated draft, or no comment"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1746,15 +1789,22 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "The Word file",
             "content": {
-              "application/json": {
-                "schema": {}
-              }
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
             }
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
           },
           "422": {
             "description": "Validation Error",

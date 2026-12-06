@@ -28,8 +28,8 @@ from app.config import settings
 from app.db import SessionLocal, engine
 from app.models import AppUser, CaseFile, Document
 from app.models.enums import Actor, DocType, PartyRole, RequestKind
-from app.schemas.document import DocRequestCreate
-from app.services import checks, reading, requests
+from app.schemas.document import DocRequestCreate, DraftBlocked
+from app.services import checks, drafts, reading, requests
 
 APP_NAME = "notarly_office"
 MODEL = "gemini-3.8-flash"
@@ -154,12 +154,30 @@ async def create_request(
     )
 
 
+async def generate_draft(case_id: int, tool_context: ToolContext) -> dict[str, Any]:
+    """Generates the contract draft from confirmed data. If something isn't confirmed yet it returns what is missing:
+    tell the notary, never fill it in yourself."""
+
+    async def run(db: AsyncSession, user: AppUser) -> Any:
+        try:
+            return await drafts.generate(db, actor=OFFICE, user=user, case_id=case_id)
+        except drafts.NotReady as error:
+            return error.blocked
+
+    def summary(result: Any) -> dict[str, Any]:
+        if isinstance(result, DraftBlocked):
+            return {"not_ready": result.model_dump()}
+        return {"draft_id": result.id, "version": result.version, "status": result.status}
+
+    return await _call(tool_context, "generate_draft", {"case_id": case_id}, case_id, run, summary)
+
+
 INSTRUCTION = """You are the office agent of a Romanian notary's office. You prepare apartment-sale case files.
 Work only through your tools and report what they return. Never claim a result a tool didn't return; if a tool
 returns an error, say so plainly. You never confirm data, decide legal questions (spouse consent, mortgage) or
 approve drafts: point the notary to do it. Be short."""
 
-TOOLS = [run_checks, list_checks, document_fields, agent_activity, create_request]
+TOOLS = [run_checks, list_checks, document_fields, agent_activity, create_request, generate_draft]
 
 
 class MissingKeyModel(BaseLlm):
