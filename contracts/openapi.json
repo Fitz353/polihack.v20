@@ -1025,6 +1025,7 @@
           "checks"
         ],
         "summary": "List Checks",
+        "description": "The stored results of the 7 checks, each with the document versions it read.",
         "operationId": "list_checks_api_cases__case_id__checks_get",
         "parameters": [
           {
@@ -1055,6 +1056,15 @@
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
           },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1074,6 +1084,7 @@
           "checks"
         ],
         "summary": "Run Checks",
+        "description": "Runs the 7 checks on the case's current documents and replaces the stored results.",
         "operationId": "run_checks_api_cases__case_id__checks_run_post",
         "parameters": [
           {
@@ -1103,6 +1114,15 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
           },
           "422": {
             "description": "Validation Error",
