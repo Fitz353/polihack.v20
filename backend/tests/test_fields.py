@@ -160,3 +160,26 @@ async def test_an_agent_cannot_pick_a_value(db: AsyncSession, case: CaseFile) ->
         await fields.confirm_field(
             db, actor=Actor.OFFICE_AGENT, user=await user(db, "notary"), field_id=field_id, value="68.20"
         )
+
+
+async def test_a_picked_value_survives_the_next_checks_run(api: AsyncClient, db: AsyncSession, case: CaseFile) -> None:
+    field_id = await conflicting_area(db, case)
+    await login(api, "notary")
+    # The extract is read first; the notary picks the title's value instead.
+    assert (await api.post(f"/api/fields/{field_id}/confirm", json={"value": "68.20"})).status_code == 200
+
+    await checks.run_checks(db, actor=Actor.OFFICE_AGENT, user=await user(db, "notary"), case_id=case.id)
+
+    [area] = [f for f in (await api.get(f"/api/cases/{case.id}/fields")).json() if f["id"] == field_id]
+    assert (area["value"], area["status"]) == ("68.20", "confirmed")
+
+
+async def test_a_value_only_a_replaced_version_read_cannot_be_picked(
+    api: AsyncClient, db: AsyncSession, case: CaseFile
+) -> None:
+    field_id = await conflicting_area(db, case)
+    await add_doc(db, case, DocType.PROPERTY_TITLE, DocParty.SELLER, version=2, property__area_m2="74.50")
+    await login(api, "notary")
+
+    refused = await api.post(f"/api/fields/{field_id}/confirm", json={"value": "68.20"})
+    assert refused.status_code == 400 and "current documents" in refused.json()["detail"]

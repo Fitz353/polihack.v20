@@ -74,12 +74,12 @@ def case_form(surface_id: str, case_id: int, fields: list[CaseField], documents:
 
 
 def conflicts(surface_id: str, fields: list[CaseField], documents: Iterable[Document]) -> dict[str, Any]:
-    """Each field whose documents disagree, side by side with page and quote; the notary picks one."""
+    """Each unconfirmed field whose documents disagree, side by side with page and quote; the notary picks one."""
     by_id = {d.id: d for d in documents}
     components: list[a2ui.Component] = []
     for field in fields:
         pair = differing(field)
-        if pair is None:
+        if pair is None or field.status == FieldStatus.CONFIRMED:  # confirmed: the notary already decided
             continue
         left, right = ({**_source(s, by_id), "value": s.value} for s in pair)
         components.append(

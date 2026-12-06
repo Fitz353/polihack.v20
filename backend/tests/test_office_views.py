@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent import office_agent
 from app.models import AppUser, CaseFile
 from app.models.enums import Actor, DocParty, DocType, Role
-from app.services import checks
+from app.services import checks, fields
 from tests.conftest import add_doc, user
 from tests.test_a2ui import CATALOG
 
@@ -124,3 +124,19 @@ async def test_upcoming_cases_are_the_notarys_own_with_their_reason(
     listed = (await office_agent.list_upcoming_cases(tool_context))["cases"]
     mine = [c for c in listed if c["id"] == case.id]
     assert len(mine) == 1 and mine[0]["number"] == "TEST-1" and mine[0]["reason"]
+
+
+async def test_a_conflict_the_notary_resolved_is_not_shown_again(
+    db: AsyncSession, case: CaseFile, tool_context: Any
+) -> None:
+    await as_notary(db, tool_context)
+    await late_title(db, case)
+    notary = await user(db, "notary")
+    [area] = [
+        f
+        for f in await fields.list_fields(db, actor=Actor.NOTARY, user=notary, case_id=case.id)
+        if f.field_key == "property.area_m2"
+    ]
+    await fields.confirm_field(db, actor=Actor.NOTARY, user=notary, field_id=area.id, value="68.20")
+
+    assert "a2ui" not in await office_agent.show_conflicts(case.id, tool_context)

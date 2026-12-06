@@ -1,3 +1,4 @@
+import { StrictMode } from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -83,8 +84,13 @@ afterEach(() => {
   localStorage.clear()
 })
 
+// StrictMode as in main.tsx: development runs effect clean-ups once, and surfaces must survive it.
 async function ask(text: string) {
-  render(<OfficeChatPanel userId={1} onClose={() => {}} />)
+  render(
+    <StrictMode>
+      <OfficeChatPanel userId={1} onClose={() => {}} />
+    </StrictMode>,
+  )
   fireEvent.change(await screen.findByLabelText('Message to the office agent'), { target: { value: text } })
   fireEvent.click(screen.getByRole('button', { name: 'Send' }))
 }

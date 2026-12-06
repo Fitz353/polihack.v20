@@ -146,7 +146,7 @@ async def confirm_field(
     """Notary only. With a value: one of the values the field's documents were read with (a conflict's pick)."""
     try:
         return await fields.confirm_field(
-            db, actor=Actor(user.role), user=user, field_id=field_id, value=body.value if body else None
+            db, actor=Actor(user.role), user=user, field_id=field_id, value=(body.value or None) if body else None
         )
     except fields.ValueNotRead as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error

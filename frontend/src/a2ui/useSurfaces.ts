@@ -25,6 +25,8 @@ export function a2uiOf(message: Message): A2uiMessage[] | null {
 
 // One renderer per conversation. Each tool result's surface is fed once (its id is the tool call id), so it
 // renders under the call that made it, also after a refresh (the result is in the thread history).
+// The processor lives as long as the conversation's component and is never disposed by hand: React's StrictMode
+// runs effect clean-ups once in development, and a disposed processor silently drops every surface after that.
 export function useSurfaces(messages: Message[], onAction: ActionHandler) {
   const [status, setStatus] = useState<Record<string, SurfaceStatus>>({})
   // Clicks queue here; the effect below runs each one once with the current handler.
@@ -53,8 +55,6 @@ export function useSurfaces(messages: Message[], onAction: ActionHandler) {
 
   // Each tool call's surface, or why it couldn't be shown (a malformed surface never takes the chat down).
   const fed = useRef(new Map<string, string | null>())
-
-  useEffect(() => () => processor.dispose(), [processor])
 
   // A new surface is fed while rendering, before it is shown: it only adds to the renderer's own model, once per
   // tool call (the ref remembers which), so nothing else re-renders.
