@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton'
 import { getAgentActions, getDashboard } from '@/lib/api'
 import { formatToday } from '@/lib/format'
+import { outlineOnCard } from '@/lib/pill'
 import { usePolling } from '@/lib/usePolling'
 
 const DASHBOARD_EVERY_MS = 15_000
@@ -78,7 +79,7 @@ export default function DashboardPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant="outline" className="bg-card text-card-foreground hover:bg-muted hover:text-card-foreground" onClick={() => void dashboard.reload()}>
+                <Button variant="outline" className={outlineOnCard} onClick={() => void dashboard.reload()}>
                   <RotateCw aria-hidden />
                   {t('dashboard.retry')}
                 </Button>

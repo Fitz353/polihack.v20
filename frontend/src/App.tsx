@@ -5,6 +5,8 @@ import { Navigate, Route, Routes } from 'react-router'
 import AppShell from '@/components/AppShell'
 import { HomeRedirect, RequireAuth, RequireRole } from '@/components/RequireAuth'
 import ComingSoonPage from '@/pages/ComingSoonPage'
+import CasesPage from '@/pages/CasesPage'
+import CaseWorkspacePage from '@/pages/CaseWorkspacePage'
 import DashboardPage from '@/pages/DashboardPage'
 import LoginPage from '@/pages/LoginPage'
 
@@ -22,8 +24,8 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route element={<RequireRole roles={['notary']} />}>
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/cases" element={<ComingSoonPage page="cases" />} />
-            <Route path="/cases/:caseId" element={<ComingSoonPage page="cases" />} />
+            <Route path="/cases" element={<CasesPage />} />
+            <Route path="/cases/:caseId/:tab?" element={<CaseWorkspacePage />} />
           </Route>
           <Route element={<RequireRole roles={['seller', 'buyer']} />}>
             <Route path="/portal" element={<ComingSoonPage page="portal" />} />
