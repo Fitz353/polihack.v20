@@ -7,8 +7,10 @@ from typing import Literal
 from fastapi import FastAPI
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import create_async_engine
+from starlette.middleware.authentication import AuthenticationMiddleware
 
 from app.a2a_server import build_a2a_app, task_store
+from app.auth import ServiceTokenBackend, unauthorized
 from app.config import settings
 
 engine = create_async_engine(settings.database_url, pool_pre_ping=True)
@@ -25,6 +27,8 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
 
 
 app = FastAPI(title="NOTARLY client assistant", lifespan=lifespan)
+# Only the backend, with the service token and the client it acts for, gets past the agent card (app/auth.py).
+app.add_middleware(AuthenticationMiddleware, backend=ServiceTokenBackend(), on_error=unauthorized)
 
 
 class Health(BaseModel):

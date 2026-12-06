@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any
 
@@ -10,7 +11,9 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent import office_agent
+from app.a2a_messages import A2AMessage, ClarificationRequest, DocumentRequest
+from app.agent import assistant_link, office_agent
+from app.config import settings
 from app.models import AgentAction, CaseFile
 from app.models.enums import DocParty, DocType
 from tests.conftest import add_doc, user
@@ -76,3 +79,54 @@ async def test_the_office_agent_asks_a_side_never_a_user_id(
 
     actions = list(await db.scalars(select(AgentAction).where(AgentAction.tool == "create_request")))
     assert [(a.error is None, a.thread_id) for a in actions] == [(True, "thread-1"), (False, "thread-1")]
+
+
+async def test_the_addressees_assistant_is_told_over_a2a(
+    db: AsyncSession,
+    case: CaseFile,
+    parties: dict[str, int],
+    tool_context: Any,
+    a2a_sent: list[tuple[int, A2AMessage]],
+) -> None:
+    tool_context.state[office_agent.USER_KEY] = (await user(db, "notary")).id
+    document = await office_agent.create_request(
+        case.id, "seller", "document", "The ID photo is unreadable", tool_context, doc_type="id_card"
+    )
+    question = await office_agent.create_request(case.id, "buyer", "clarification", "Are you married?", tool_context)
+    assert document["assistant_notified"] is True and question["assistant_notified"] is True
+
+    [(seller_id, sent_document), (buyer_id, sent_question)] = a2a_sent
+    assert seller_id == parties["seller"] and buyer_id == parties["buyer"]
+    assert isinstance(sent_document, DocumentRequest)
+    assert (sent_document.request_id, sent_document.doc_type, sent_document.party) == (
+        document["request_id"],
+        "id_card",
+        "seller",
+    )
+    assert sent_document.reason == "The ID photo is unreadable" and sent_document.case_id == case.id
+    assert isinstance(sent_question, ClarificationRequest) and sent_question.question == "Are you married?"
+
+
+async def test_a_failed_notification_is_logged_and_told_never_claimed(
+    db: AsyncSession, case: CaseFile, parties: dict[str, int], tool_context: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def unreachable(_client_user_id: int, _message: A2AMessage) -> str:
+        raise ConnectionError("agent 2 is down")
+
+    monkeypatch.setattr(assistant_link, "send", unreachable)
+    tool_context.state[office_agent.USER_KEY] = (await user(db, "notary")).id
+    case_id = case.id  # read now: the failed step rolls back, which expires loaded rows
+    result = await office_agent.create_request(case_id, "seller", "clarification", "Are you married?", tool_context)
+    assert result["status"] == "open"  # the request is stored and shows in the seller's app
+    assert result["assistant_notified"] is False and "agent 2 is down" in result["notify_error"]
+
+    [action] = await db.scalars(select(AgentAction).where(AgentAction.tool == "notify_assistant"))
+    assert action.args == {"request_id": result["request_id"]} and action.case_id == case_id
+    assert action.error == "ConnectionError: agent 2 is down"
+
+
+async def test_without_the_service_token_nothing_is_sent(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "agent2_service_token", None)
+    message = ClarificationRequest(sent_at=datetime.now(UTC), case_id=1, request_id=1, question="?")
+    with pytest.raises(assistant_link.NotDelivered, match="AGENT2_SERVICE_TOKEN"):
+        await assistant_link.send_over_a2a(2, message)
