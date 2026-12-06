@@ -191,11 +191,6 @@
       "requests": "Requests",
       "draft": "Draft"
     },
-    "coming": {
-      "findings": "The checks and the legal questions will appear here.",
-      "requests": "Requests to the clients will appear here.",
-      "draft": "The contract draft will appear here."
-    },
     "documents": {
       "title": "Documents",
       "description": "The current version of each document, and what the office agent read in it.",
@@ -242,6 +237,102 @@
       "matches_other": "Matches in {{count}} documents",
       "confirmError": "Couldn't confirm: {{detail}}",
       "document": "Document #{{id}}"
+    },
+    "findings": {
+      "checksTitle": "Checks",
+      "checksDescription": "Run by code on every upload, not by the model. Each one reads the current documents.",
+      "run": "Run the checks",
+      "running": "Running…",
+      "runError": "Couldn't run the checks: {{detail}}",
+      "noChecks": "The checks haven't run yet.",
+      "loadError": "Couldn't load the checks",
+      "status": {
+        "passed": "Passed",
+        "missing": "Missing",
+        "conflict": "Conflict",
+        "needs_review": "Needs review",
+        "out_of_date": "Out of date"
+      },
+      "docRef": "{{document}} ({{party}})",
+      "read": "Read: {{list}}",
+      "missing": "Missing: {{list}}",
+      "unanswered": "Waiting for an answer: {{list}}",
+      "unreadable": "Couldn't read: {{list}}",
+      "expired": "Expired: {{document}}, valid until {{date}}",
+      "married": "Married: {{list}}",
+      "onExtract": "On the land registry extract: {{value}}",
+      "declared": "The seller declared a mortgage.",
+      "questionsTitle": "Legal questions",
+      "questionsDescription": "Opened by the checks; only you decide them.",
+      "noQuestions": "No legal questions.",
+      "decision": "Your decision",
+      "decide": "Decide",
+      "decided": "Decided",
+      "decisionRequired": "Write your decision first.",
+      "decideError": "Couldn't save the decision: {{detail}}",
+      "appointmentDate": "the appointment date"
+    },
+    "requests": {
+      "title": "Requests to the clients",
+      "description": "From you or the office agent. The client, or their assistant with their OK, answers.",
+      "empty": "No requests yet.",
+      "loadError": "Couldn't load the requests",
+      "kind": {
+        "document": "Document",
+        "clarification": "Question"
+      },
+      "status": {
+        "open": "Open",
+        "answered": "Answered",
+        "cancelled": "Cancelled"
+      },
+      "overdue": "Overdue",
+      "to": "To {{name}}",
+      "user": "user #{{id}}",
+      "due": "Due {{when}}",
+      "answerDocument": "Open the document they sent",
+      "form": {
+        "title": "New request",
+        "description": "The client sees it in their portal, and their assistant tells them.",
+        "to": "To",
+        "kind": "What you need",
+        "message": "Message",
+        "due": "Needed by (optional)",
+        "send": "Send request",
+        "sent": "Request sent.",
+        "required": "Pick who it is for and write a message.",
+        "error": "Couldn't send the request: {{detail}}",
+        "noParties": "This case has no clients yet."
+      }
+    },
+    "draft": {
+      "title": "Contract draft",
+      "description": "Built from confirmed values only. Download the Word file for final edits.",
+      "loadError": "Couldn't load the draft",
+      "none": "No draft yet.",
+      "generate": "Generate draft",
+      "regenerate": "Generate a new version",
+      "generateError": "Couldn't generate the draft: {{detail}}",
+      "version": "Version {{version}}",
+      "status": {
+        "generated": "Waiting for your approval",
+        "approved": "Approved",
+        "sent_back": "Sent back",
+        "out_of_date": "Out of date"
+      },
+      "sentBackWith": "Sent back: {{comment}}",
+      "outOfDate": "A document it was built from changed. Generate a new version.",
+      "download": "Download Word",
+      "comment": "Comment (needed to send it back)",
+      "approve": "Approve",
+      "sendBack": "Send back",
+      "commentRequired": "Say what to change before sending it back.",
+      "decideError": "Couldn't save: {{detail}}",
+      "blocked": "The draft can't be generated yet:",
+      "unconfirmed": "Values not confirmed: {{list}}.",
+      "placeholders": "No value for: {{list}}.",
+      "questions_one": "{{count}} legal question is still open.",
+      "questions_other": "{{count}} legal questions are still open."
     }
   },
   "docTypes": {
@@ -292,5 +383,14 @@
       "expiry_date": "Expiry date",
       "issue_date": "Issue date"
     }
+  },
+  "checkKeys": {
+    "completeness": "Every document is here",
+    "owner_match": "Owner matches",
+    "area_match": "Area matches",
+    "cadastral_match": "Cadastral number matches",
+    "expiry": "Nothing expires before the appointment",
+    "marriage": "Marriage",
+    "mortgage": "Mortgage"
   }
 }

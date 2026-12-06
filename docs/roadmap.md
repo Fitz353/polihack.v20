@@ -100,8 +100,8 @@ contract template, then draft the demo script.
 - [x] Seceac's part, built by Vlad: requests, booking + slots, invites, party facts, legal questions, Word draft +
   approve / send back.
 - [ ] Stefan: client portal, one-click confirm, draft tab, slot picker, A2UI renderer. Not started. Phase 1's
-  notary dashboard, the cases list and the case workspace's Documents and Case form tabs are done; Findings,
-  Requests and Draft are next (the app shell is done).
+  notary dashboard, the cases list and the whole case workspace (Documents, Case form, Findings, Requests, Draft)
+  are done (the app shell is done).
 
 **TODO 2026-12-07 (Mara, Ionela, Vlad):** replace the PLACEHOLDER contract template `backend/app/templates/apartment_sale.docx` with the office's real one; keep its placeholder names (case field keys with `_` for `.`, plus `case_number`, `today`, `seller_married`, `buyer_married`, `mortgage`; sections with `{%p if ... %}` / `{%p endif %}`). Then run `uv run pytest tests/test_drafts.py`.
 
@@ -148,3 +148,4 @@ Romanian strings in, the late-document moment rehearsed.
 - Legal questions: the checks open one per kind (a married party: spouse consent; a mortgage), once; `GET /api/cases/{id}/legal-questions`, `POST /api/legal-questions/{id}/decide` (notary only); an open one blocks the draft (Vlad)
 - Notary dashboard: needs you (accept / decline a booking there, Open for the rest), upcoming appointments with the reason, the agents' 24 h summary, a live feed of `GET /api/agent-actions` polled every 5 s; `/cases/:id` shows "not built yet" until the case workspace
 - Cases list and case workspace, part 1: `/cases`, `/cases/:id/:tab` with the case header and tabs; Documents (checklist, current versions, what the agent read with page and quote, upload for any side) and Case form (each value with its sources, confirm one, confirm all clean, out-of-date marked)
+- Case workspace, part 2: Findings (the 7 checks with what they compared, run again, decide legal questions), Requests (list with overdue, who sent it, the answer; new request to a party), Draft (generate, the 409's missing list, approve, send back with a comment, download Word)

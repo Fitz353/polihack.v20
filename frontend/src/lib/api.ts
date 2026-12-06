@@ -156,6 +156,19 @@ export type DocType =
   | 'utility_bill'
   | 'spouse_consent'
   | 'bank_consent'
+// Every document type, in the order the upload and request forms offer them.
+export const DOC_TYPES: DocType[] = [
+  'id_card',
+  'property_title',
+  'land_registry_extract',
+  'fiscal_certificate',
+  'energy_certificate',
+  'marriage_certificate',
+  'owners_association_certificate',
+  'utility_bill',
+  'spouse_consent',
+  'bank_consent',
+]
 export type DocParty = 'seller' | 'buyer' | 'seller_spouse' | 'buyer_spouse' | 'office'
 export type FieldStatus = 'unconfirmed' | 'confirmed' | 'out_of_date'
 
@@ -254,4 +267,147 @@ export function confirmField(fieldId: number): Promise<CaseField> {
 export async function confirmCleanFields(caseId: number): Promise<number> {
   const result = await getJson<{ confirmed: number }>(`/api/cases/${caseId}/fields/confirm-clean`, { method: 'POST' })
   return result.confirmed
+}
+
+// Case workspace, part 2: the checks, legal questions, requests to the clients and the draft.
+
+export type CheckKey =
+  | 'completeness'
+  | 'owner_match'
+  | 'area_match'
+  | 'cadastral_match'
+  | 'expiry'
+  | 'marriage'
+  | 'mortgage'
+export type CheckStatus = 'passed' | 'missing' | 'conflict' | 'needs_review' | 'out_of_date'
+
+export type CheckResult = {
+  check_key: CheckKey
+  status: CheckStatus
+  details: Record<string, unknown>
+  document_ids: number[]
+  updated_at: string
+}
+
+export type LegalQuestion = {
+  id: number
+  case_id: number
+  kind: 'spouse_consent' | 'mortgage'
+  question: string
+  status: 'open' | 'decided'
+  decision: string | null
+  decided_by_id: number | null
+  decided_at: string | null
+}
+
+export type RequestKind = 'document' | 'clarification'
+
+export type DocRequestCreate = {
+  to_user_id: number
+  kind: RequestKind
+  doc_type: DocType | null
+  message: string
+  due_at: string | null
+}
+
+export type DocRequest = DocRequestCreate & {
+  id: number
+  case_id: number
+  created_by_actor: Actor
+  status: 'open' | 'answered' | 'cancelled'
+  answer_text: string | null
+  answer_document_id: number | null
+  answered_at: string | null
+  created_at: string
+}
+
+export type Draft = {
+  id: number
+  case_id: number
+  version: number
+  status: 'generated' | 'approved' | 'sent_back' | 'out_of_date'
+  comment: string | null
+  approved_by_id: number | null
+  approved_at: string | null
+  created_at: string
+}
+
+export type DraftBlocked = {
+  unconfirmed_fields: string[]
+  missing_placeholders: string[]
+  open_legal_questions: number[]
+}
+
+// A 409 from POST /api/cases/{id}/drafts: the case isn't ready, and the body says what is missing.
+export class DraftBlockedError extends Error {
+  readonly blocked: DraftBlocked
+
+  constructor(blocked: DraftBlocked) {
+    super('The draft is blocked')
+    this.name = 'DraftBlockedError'
+    this.blocked = blocked
+  }
+}
+
+export function getChecks(caseId: number): Promise<CheckResult[]> {
+  return getJson<CheckResult[]>(`/api/cases/${caseId}/checks`)
+}
+
+export function runChecks(caseId: number): Promise<CheckResult[]> {
+  return getJson<CheckResult[]>(`/api/cases/${caseId}/checks/run`, { method: 'POST' })
+}
+
+export function getLegalQuestions(caseId: number): Promise<LegalQuestion[]> {
+  return getJson<LegalQuestion[]>(`/api/cases/${caseId}/legal-questions`)
+}
+
+export function decideLegalQuestion(questionId: number, decision: string): Promise<LegalQuestion> {
+  return getJson<LegalQuestion>(`/api/legal-questions/${questionId}/decide`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ decision }),
+  })
+}
+
+export function getRequests(caseId: number): Promise<DocRequest[]> {
+  return getJson<DocRequest[]>(`/api/cases/${caseId}/requests`)
+}
+
+export function createRequest(caseId: number, request: DocRequestCreate): Promise<DocRequest> {
+  return getJson<DocRequest>(`/api/cases/${caseId}/requests`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+  })
+}
+
+// null: no draft generated yet (the endpoint answers 404).
+export async function getCurrentDraft(caseId: number): Promise<Draft | null> {
+  const response = await fetch(`/api/cases/${caseId}/drafts/current`)
+  if (response.status === 404) return null
+  if (!response.ok) throw await errorFrom(response)
+  return (await response.json()) as Draft
+}
+
+export async function generateDraft(caseId: number): Promise<Draft> {
+  const response = await fetch(`/api/cases/${caseId}/drafts`, { method: 'POST' })
+  if (response.status === 409) throw new DraftBlockedError((await response.json()) as DraftBlocked)
+  if (!response.ok) throw await errorFrom(response)
+  return (await response.json()) as Draft
+}
+
+export function approveDraft(draftId: number): Promise<Draft> {
+  return getJson<Draft>(`/api/drafts/${draftId}/approve`, { method: 'POST' })
+}
+
+export function sendBackDraft(draftId: number, comment: string): Promise<Draft> {
+  return getJson<Draft>(`/api/drafts/${draftId}/send-back`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ comment }),
+  })
+}
+
+export function draftFileUrl(draftId: number): string {
+  return `/api/drafts/${draftId}/file`
 }

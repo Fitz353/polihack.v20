@@ -194,11 +194,6 @@
       "requests": "Cereri",
       "draft": "Proiect"
     },
-    "coming": {
-      "findings": "Aici vor apărea verificările și întrebările juridice.",
-      "requests": "Aici vor apărea cererile către clienți.",
-      "draft": "Aici va apărea proiectul contractului."
-    },
     "documents": {
       "title": "Documente",
       "description": "Versiunea curentă a fiecărui document și ce a citit agentul biroului în el.",
@@ -248,6 +243,103 @@
       "matches_other": "Se potrivește în {{count}} de documente",
       "confirmError": "Nu s-a putut confirma: {{detail}}",
       "document": "Documentul #{{id}}"
+    },
+    "findings": {
+      "checksTitle": "Verificări",
+      "checksDescription": "Rulate de cod la fiecare încărcare, nu de model. Fiecare citește documentele curente.",
+      "run": "Rulează verificările",
+      "running": "Se rulează…",
+      "runError": "Verificările nu au putut rula: {{detail}}",
+      "noChecks": "Verificările nu au rulat încă.",
+      "loadError": "Verificările nu s-au putut încărca",
+      "status": {
+        "passed": "Trecută",
+        "missing": "Lipsește",
+        "conflict": "Conflict",
+        "needs_review": "De verificat",
+        "out_of_date": "Depășită"
+      },
+      "docRef": "{{document}} ({{party}})",
+      "read": "Citit: {{list}}",
+      "missing": "Lipsește: {{list}}",
+      "unanswered": "Așteaptă un răspuns: {{list}}",
+      "unreadable": "Nu s-a putut citi: {{list}}",
+      "expired": "Expirat: {{document}}, valabil până la {{date}}",
+      "married": "Căsătorit(ă): {{list}}",
+      "onExtract": "Pe extrasul de carte funciară: {{value}}",
+      "declared": "Vânzătorul a declarat o ipotecă.",
+      "questionsTitle": "Întrebări juridice",
+      "questionsDescription": "Deschise de verificări; doar tu le decizi.",
+      "noQuestions": "Nicio întrebare juridică.",
+      "decision": "Decizia ta",
+      "decide": "Decide",
+      "decided": "Decis",
+      "decisionRequired": "Scrie mai întâi decizia.",
+      "decideError": "Decizia nu s-a putut salva: {{detail}}",
+      "appointmentDate": "data programării"
+    },
+    "requests": {
+      "title": "Cereri către clienți",
+      "description": "De la tine sau de la agentul biroului. Clientul, sau asistentul lui cu acordul lui, răspunde.",
+      "empty": "Încă nicio cerere.",
+      "loadError": "Cererile nu s-au putut încărca",
+      "kind": {
+        "document": "Document",
+        "clarification": "Întrebare"
+      },
+      "status": {
+        "open": "Deschisă",
+        "answered": "Răspunsă",
+        "cancelled": "Anulată"
+      },
+      "overdue": "Întârziată",
+      "to": "Către {{name}}",
+      "user": "utilizatorul #{{id}}",
+      "due": "Termen {{when}}",
+      "answerDocument": "Deschide documentul trimis",
+      "form": {
+        "title": "Cerere nouă",
+        "description": "Clientul o vede în portalul lui, iar asistentul lui îl anunță.",
+        "to": "Către",
+        "kind": "Ce îți trebuie",
+        "message": "Mesaj",
+        "due": "Termen (opțional)",
+        "send": "Trimite cererea",
+        "sent": "Cererea a fost trimisă.",
+        "required": "Alege destinatarul și scrie un mesaj.",
+        "error": "Cererea nu s-a putut trimite: {{detail}}",
+        "noParties": "Acest dosar nu are încă clienți."
+      }
+    },
+    "draft": {
+      "title": "Proiectul contractului",
+      "description": "Construit doar din valori confirmate. Descarcă fișierul Word pentru ultimele modificări.",
+      "loadError": "Proiectul nu s-a putut încărca",
+      "none": "Încă niciun proiect.",
+      "generate": "Generează proiectul",
+      "regenerate": "Generează o versiune nouă",
+      "generateError": "Proiectul nu s-a putut genera: {{detail}}",
+      "version": "Versiunea {{version}}",
+      "status": {
+        "generated": "Așteaptă aprobarea ta",
+        "approved": "Aprobat",
+        "sent_back": "Trimis înapoi",
+        "out_of_date": "Depășit"
+      },
+      "sentBackWith": "Trimis înapoi: {{comment}}",
+      "outOfDate": "Un document din care a fost construit s-a schimbat. Generează o versiune nouă.",
+      "download": "Descarcă Word",
+      "comment": "Comentariu (necesar pentru a-l trimite înapoi)",
+      "approve": "Aprobă",
+      "sendBack": "Trimite înapoi",
+      "commentRequired": "Spune ce trebuie schimbat înainte de a-l trimite înapoi.",
+      "decideError": "Nu s-a putut salva: {{detail}}",
+      "blocked": "Proiectul nu poate fi generat încă:",
+      "unconfirmed": "Valori neconfirmate: {{list}}.",
+      "placeholders": "Fără valoare pentru: {{list}}.",
+      "questions_one": "{{count}} întrebare juridică este încă deschisă.",
+      "questions_few": "{{count}} întrebări juridice sunt încă deschise.",
+      "questions_other": "{{count}} de întrebări juridice sunt încă deschise."
     }
   },
   "docTypes": {
@@ -298,5 +390,14 @@
       "expiry_date": "Data expirării",
       "issue_date": "Data eliberării"
     }
+  },
+  "checkKeys": {
+    "completeness": "Toate documentele sunt aici",
+    "owner_match": "Proprietarul se potrivește",
+    "area_match": "Suprafața se potrivește",
+    "cadastral_match": "Numărul cadastral se potrivește",
+    "expiry": "Nimic nu expiră înainte de programare",
+    "marriage": "Căsătorie",
+    "mortgage": "Ipotecă"
   }
 }
