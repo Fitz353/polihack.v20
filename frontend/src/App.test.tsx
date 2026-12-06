@@ -12,7 +12,7 @@ describe('App', () => {
   it('shows that the backend is up', async () => {
     mockHealth(200, { status: 'ok', database: 'ok' })
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/health']}>
         <App />
       </MemoryRouter>,
     )
@@ -22,7 +22,7 @@ describe('App', () => {
   it('shows the real error when the database is down', async () => {
     mockHealth(503, { status: 'error', database: 'unreachable: OSError' })
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/health']}>
         <App />
       </MemoryRouter>,
     )
