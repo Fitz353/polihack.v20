@@ -39,6 +39,7 @@
     },
     "menu": "Account menu",
     "logout": "Log out",
+    "usersError": "Couldn't load the demo users: {{detail}}",
     "switchError": "Couldn't switch user: {{detail}}",
     "logoutError": "Couldn't log out: {{detail}}"
   },

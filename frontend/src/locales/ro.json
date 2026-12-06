@@ -39,6 +39,7 @@
     },
     "menu": "Meniul contului",
     "logout": "Deconectare",
+    "usersError": "Nu am putut încărca utilizatorii demo: {{detail}}",
     "switchError": "Nu s-a putut schimba utilizatorul: {{detail}}",
     "logoutError": "Deconectarea a eșuat: {{detail}}"
   },

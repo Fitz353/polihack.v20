@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { LogOut, Menu, UserRound } from 'lucide-react'
@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { LANGUAGES } from '@/i18n'
-import type { Role } from '@/lib/api'
+import { demoUsers, type Role, type User } from '@/lib/api'
 import { pillItem, pillTrack } from '@/lib/pill'
 import { setLanguage } from '@/lib/preferences'
 import { homeFor, useSession } from '@/lib/session'
@@ -32,25 +32,37 @@ const TABS: Record<Role, { to: string; label: string }[]> = {
   buyer: [{ to: '/portal', label: 'shell.nav.portal' }],
 }
 
-// Demo role switcher (docs/product.md 7): signs in as another seeded user, so permissions stay real.
-const ROLES: Role[] = ['notary', 'seller', 'buyer']
-
 export default function AppShell() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const session = useSession()
-  const [switching, setSwitching] = useState<Role | null>(null)
+  const [switching, setSwitching] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Demo role switcher (docs/product.md 7): the seeded users from the server; it signs in as the one picked,
+  // so permissions stay real.
+  const [users, setUsers] = useState<User[]>([])
+
+  useEffect(() => {
+    let active = true
+    demoUsers()
+      .then((list) => active && setUsers(list))
+      .catch((err: unknown) => {
+        if (active) setError(t('shell.usersError', { detail: err instanceof Error ? err.message : String(err) }))
+      })
+    return () => {
+      active = false
+    }
+  }, [t])
 
   if (session.status !== 'signedIn') return null
   const { user } = session
 
-  async function viewAs(role: Role) {
-    if (role === user.role) return
-    setSwitching(role)
+  async function viewAs(username: string) {
+    if (username === user.username) return
+    setSwitching(username)
     setError(null)
     try {
-      const next = await session.signIn(role)
+      const next = await session.signIn(username)
       navigate(homeFor(next.role))
     } catch (err) {
       setError(t('shell.switchError', { detail: err instanceof Error ? err.message : String(err) }))
@@ -87,16 +99,16 @@ export default function AppShell() {
             <div className="hidden items-center gap-2 lg:flex">
               <span className="text-xs text-sidebar-foreground/70">{t('shell.viewAs')}</span>
               <div role="group" aria-label={t('shell.viewAs')} className={pillTrack}>
-                {ROLES.map((role) => (
+                {users.map((demo) => (
                   <button
-                    key={role}
+                    key={demo.username}
                     type="button"
-                    aria-pressed={role === user.role}
+                    aria-pressed={demo.username === user.username}
                     disabled={switching !== null}
-                    onClick={() => void viewAs(role)}
-                    className={pillItem(role === user.role, 'text-xs')}
+                    onClick={() => void viewAs(demo.username)}
+                    className={pillItem(demo.username === user.username, 'text-xs')}
                   >
-                    {t(`login.demo.${role}`)}
+                    {t(`login.demo.${demo.role}`)}
                   </button>
                 ))}
               </div>
@@ -133,10 +145,10 @@ export default function AppShell() {
                   ))}
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>{t('shell.viewAs')}</DropdownMenuLabel>
-                  <DropdownMenuRadioGroup value={user.role} onValueChange={(role) => void viewAs(role as Role)}>
-                    {ROLES.map((role) => (
-                      <DropdownMenuRadioItem key={role} value={role}>
-                        {t(`login.demo.${role}`)}
+                  <DropdownMenuRadioGroup value={user.username} onValueChange={(username) => void viewAs(username)}>
+                    {users.map((demo) => (
+                      <DropdownMenuRadioItem key={demo.username} value={demo.username}>
+                        {t(`login.demo.${demo.role}`)}
                       </DropdownMenuRadioItem>
                     ))}
                   </DropdownMenuRadioGroup>

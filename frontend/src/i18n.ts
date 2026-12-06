@@ -19,4 +19,7 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false }, // React already escapes
 })
 
+// Screen readers and the browser read the page language from <html lang> (lib/preferences.ts sets it on toggle).
+if (typeof document !== 'undefined') document.documentElement.lang = initial
+
 export default i18n
