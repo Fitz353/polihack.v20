@@ -20,7 +20,7 @@ def test_the_api_matches_the_contract() -> None:
     )
 
 
-@pytest.mark.parametrize(("method", "path"), [("POST", "/api/bookings/1/decline"), ("POST", "/api/fields/1/confirm")])
+@pytest.mark.parametrize(("method", "path"), [("POST", "/api/bookings/1/decline"), ("POST", "/api/drafts/1/approve")])
 async def test_an_endpoint_not_built_yet_says_so(client: AsyncClient, method: str, path: str) -> None:
     response = await client.request(method, path)
 
