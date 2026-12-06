@@ -2275,8 +2275,27 @@
           "client assistant chat"
         ],
         "summary": "Conversation",
-        "description": "The client's conversation with their assistant, the office's requests included, oldest first.",
+        "description": "One conversation with the client's assistant, oldest first (the main one includes the office's requests).",
         "operationId": "conversation_api_my_assistant_messages_get",
+        "parameters": [
+          {
+            "name": "chat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9-]{1,36}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Chat"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -2293,6 +2312,16 @@
           },
           "502": {
             "description": "The assistant could not be reached or failed; the detail says why"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       },
@@ -2303,15 +2332,34 @@
         "summary": "Say",
         "description": "Sends the client's message; returns the conversation with the assistant's answer.",
         "operationId": "say_api_my_assistant_messages_post",
+        "parameters": [
+          {
+            "name": "chat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9-]{1,36}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Chat"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ChatText"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -2351,15 +2399,34 @@
         "summary": "Decide",
         "description": "The client's yes or no for the step their assistant paused on (sending an answer to the office).",
         "operationId": "decide_api_my_assistant_confirmations_post",
+        "parameters": [
+          {
+            "name": "chat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9-]{1,36}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Chat"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ChatDecision"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {

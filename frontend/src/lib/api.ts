@@ -526,20 +526,27 @@ export type AssistantChatMessage = {
 export type AssistantPending = { task_id: string; call_id: string; tool: string; args: Record<string, unknown> }
 export type AssistantConversation = { messages: AssistantChatMessage[]; pending: AssistantPending | null }
 
-export function getAssistantChat(): Promise<AssistantConversation> {
-  return getJson<AssistantConversation>('/api/my-assistant/messages')
+// chat: one of the client's chats; null is their main chat, where the office's messages arrive.
+const inChat = (path: string, chat: string | null) => (chat ? `${path}?${new URLSearchParams({ chat })}` : path)
+
+export function getAssistantChat(chat: string | null = null): Promise<AssistantConversation> {
+  return getJson<AssistantConversation>(inChat('/api/my-assistant/messages', chat))
 }
 
-export function sendAssistantMessage(text: string): Promise<AssistantConversation> {
-  return getJson<AssistantConversation>('/api/my-assistant/messages', {
+export function sendAssistantMessage(text: string, chat: string | null = null): Promise<AssistantConversation> {
+  return getJson<AssistantConversation>(inChat('/api/my-assistant/messages', chat), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),
   })
 }
 
-export function decideAssistantStep(pending: AssistantPending, confirmed: boolean): Promise<AssistantConversation> {
-  return getJson<AssistantConversation>('/api/my-assistant/confirmations', {
+export function decideAssistantStep(
+  pending: AssistantPending,
+  confirmed: boolean,
+  chat: string | null = null,
+): Promise<AssistantConversation> {
+  return getJson<AssistantConversation>(inChat('/api/my-assistant/confirmations', chat), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ task_id: pending.task_id, call_id: pending.call_id, confirmed }),

@@ -4,9 +4,9 @@ assistant here (403). Each call is one agent_action row, as the client assistant
 """
 
 from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 
 from app.agent import client_chat
 from app.agent.assistant_link import NotDelivered
@@ -54,29 +54,34 @@ async def _relay(
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(error)) from error
 
 
+# One of the client's chats with their assistant; none means their main chat, where the office's messages arrive.
+Chat = Annotated[str | None, Query(pattern=r"^[A-Za-z0-9-]{1,36}$")]
+
+
 @router.get("/messages", responses=RESPONSES)
-async def conversation(db: SessionDep, user: CurrentUser) -> Conversation:
-    """The client's conversation with their assistant, the office's requests included, oldest first."""
+async def conversation(db: SessionDep, user: CurrentUser, chat: Chat = None) -> Conversation:
+    """One conversation with the client's assistant, oldest first (the main one includes the office's requests)."""
     client = _client(user)
-    return await _relay(db, client, "chat_history", {}, lambda: client_chat.history(client.id))
+    return await _relay(db, client, "chat_history", {"chat": chat}, lambda: client_chat.history(client.id, chat))
 
 
 @router.post("/messages", responses=RESPONSES)
-async def say(body: ChatText, db: SessionDep, user: CurrentUser) -> Conversation:
+async def say(body: ChatText, db: SessionDep, user: CurrentUser, chat: Chat = None) -> Conversation:
     """Sends the client's message; returns the conversation with the assistant's answer."""
     client = _client(user)
-    return await _relay(db, client, "chat_message", {"text": body.text}, lambda: client_chat.say(client.id, body.text))
+    args = {"text": body.text, "chat": chat}
+    return await _relay(db, client, "chat_message", args, lambda: client_chat.say(client.id, body.text, chat))
 
 
 @router.post("/confirmations", responses=RESPONSES)
-async def decide(body: ChatDecision, db: SessionDep, user: CurrentUser) -> Conversation:
+async def decide(body: ChatDecision, db: SessionDep, user: CurrentUser, chat: Chat = None) -> Conversation:
     """The client's yes or no for the step their assistant paused on (sending an answer to the office)."""
     client = _client(user)
     return await _relay(
         db,
         client,
         "chat_confirmation",
-        body.model_dump(),
-        lambda: client_chat.decide(client.id, body.task_id, body.call_id, body.confirmed),
+        {**body.model_dump(), "chat": chat},
+        lambda: client_chat.decide(client.id, body.task_id, body.call_id, body.confirmed, chat),
         approval=Approval.APPROVED if body.confirmed else Approval.REJECTED,
     )

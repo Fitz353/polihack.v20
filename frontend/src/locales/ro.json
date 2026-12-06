@@ -581,7 +581,7 @@
   "assistant": {
     "open": "Paperclip",
     "title": "Paperclip",
-    "protocol": "Asistentul tău · agent 2 prin A2A",
+    "protocol": "agent 2 prin A2A",
     "refresh": "Reîncarcă conversația",
     "empty": "Întreabă-l pe Paperclip ce mai are nevoie biroul de la tine sau roagă-l să răspundă la o întrebare a biroului. Cererile biroului apar tot aici.",
     "thread": "Conversația cu Paperclip",
@@ -618,6 +618,13 @@
     "book": {
       "pickFirst": "Alege mai întâi o oră.",
       "sent": "Programare cerută pentru {{when}}. Biroul o acceptă sau o refuză; o vezi în portal."
+    },
+    "chats": {
+      "label": "Conversații",
+      "new": "Conversație nouă",
+      "main": "Conversația principală",
+      "started": "Conversația din {{when}}",
+      "close": "Închide {{chat}}"
     }
   }
 }

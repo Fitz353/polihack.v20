@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Building2,
@@ -7,10 +7,12 @@ import {
   CircleCheck,
   CircleSlash,
   LoaderCircle,
+  MessagesSquare,
   Paperclip,
   RefreshCw,
   Send,
   ShieldQuestion,
+  SquarePen,
   Wrench,
   X,
 } from 'lucide-react'
@@ -18,21 +20,136 @@ import {
 import SurfaceBlock from '@/a2ui/SurfaceBlock'
 import { useSurfaces } from '@/a2ui/useSurfaces'
 import { clientActions } from '@/components/assistant/clientActions'
+import { loadChats, loadCurrent, saveChats, saveCurrent, type PaperclipChat } from '@/components/assistant/chats'
 import { useAssistantChat } from '@/components/assistant/useAssistantChat'
 import ChatText from '@/components/chat/ChatText'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import type { AssistantChatMessage, AssistantPending, PartyRole } from '@/lib/api'
+import { formatAppointment } from '@/lib/format'
 import { outlineOnCard } from '@/lib/pill'
 
 const ICONS = { running: LoaderCircle, done: CircleCheck, error: CircleAlert, waiting: Wrench, rejected: CircleSlash }
 
 // The seller's or buyer's chat with their own assistant (agent 2, product.md 2), docked beside the portal. The
 // backend relays it over A2A as the logged-in client; the office's requests show up in the same conversation.
-export default function AssistantChatPanel({ role, onClose }: { role: PartyRole; onClose: () => void }) {
+export default function AssistantChatPanel({
+  userId,
+  role,
+  onClose,
+}: {
+  userId: number
+  role: PartyRole
+  onClose: () => void
+}) {
   const { t, i18n } = useTranslation()
-  const chat = useAssistantChat()
+  const [chats, setChats] = useState(() => loadChats(userId))
+  const [current, setCurrent] = useState(() => loadCurrent(userId))
+
+  function open(id: string | null) {
+    saveCurrent(userId, id)
+    setCurrent(id)
+  }
+
+  function startNew() {
+    const started: PaperclipChat = { id: crypto.randomUUID(), started: new Date().toISOString() }
+    const next = [started, ...chats]
+    saveChats(userId, next)
+    setChats(next)
+    open(started.id)
+  }
+
+  // Closing only drops it from this menu; the conversation stays with agent 2.
+  function close(id: string) {
+    const next = chats.filter((c) => c.id !== id)
+    saveChats(userId, next)
+    setChats(next)
+    if (current === id) open(null)
+  }
+
+  const label = (c: PaperclipChat) => t('assistant.chats.started', { when: formatAppointment(c.started, i18n.language) })
+  const controls = (
+    <>
+      <Button
+        size="icon"
+        variant="ghost"
+        aria-label={t('assistant.chats.new')}
+        title={t('assistant.chats.new')}
+        className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+        onClick={startNew}
+      >
+        <SquarePen aria-hidden />
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label={t('assistant.chats.label')}
+            title={t('assistant.chats.label')}
+            className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          >
+            <MessagesSquare aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-72">
+          <DropdownMenuLabel>{t('assistant.chats.label')}</DropdownMenuLabel>
+          <DropdownMenuItem onSelect={() => open(null)} aria-current={current === null}>
+            {t('assistant.chats.main')}
+          </DropdownMenuItem>
+          {chats.length > 0 && <DropdownMenuSeparator />}
+          {chats.map((c) => (
+            <DropdownMenuItem key={c.id} onSelect={() => open(c.id)} aria-current={current === c.id} className="justify-between">
+              <span className={current === c.id ? 'font-semibold' : undefined}>{label(c)}</span>
+              <button
+                type="button"
+                aria-label={t('assistant.chats.close', { chat: label(c) })}
+                className="rounded p-0.5 hover:bg-muted"
+                onClick={(event) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  close(c.id)
+                }}
+              >
+                <X className="size-3.5" aria-hidden />
+              </button>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  )
+  const subtitle = current ? label(chats.find((c) => c.id === current)!) : t('assistant.chats.main')
+
+  return (
+    <ChatPanel key={current ?? 'main'} chatId={current} role={role} onClose={onClose} controls={controls} subtitle={subtitle} />
+  )
+}
+
+function ChatPanel({
+  chatId,
+  role,
+  onClose,
+  controls,
+  subtitle,
+}: {
+  chatId: string | null
+  role: PartyRole
+  onClose: () => void
+  controls: ReactNode
+  subtitle: string
+}) {
+  const { t, i18n } = useTranslation()
+  const chat = useAssistantChat(chatId)
   const messages = chat.chat?.messages ?? []
   const pending = chat.chat?.pending ?? null
   const surfaces = useSurfaces(
@@ -68,8 +185,11 @@ export default function AssistantChatPanel({ role, onClose }: { role: PartyRole;
         <Paperclip className="size-5 text-primary" aria-hidden />
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold">{t('assistant.title')}</h2>
-          <p className="text-xs text-sidebar-foreground/60">{t('assistant.protocol')}</p>
+          <p className="truncate text-xs text-sidebar-foreground/60">
+            {subtitle} · {t('assistant.protocol')}
+          </p>
         </div>
+        {controls}
         <Button
           size="icon"
           variant="ghost"

@@ -214,7 +214,7 @@ export default function AppShell() {
         (user.role === 'notary' ? (
           <OfficeChatPanel key={user.id} userId={user.id} onClose={() => toggleChat(false)} />
         ) : (
-          <AssistantChatPanel key={user.id} role={user.role} onClose={() => toggleChat(false)} />
+          <AssistantChatPanel key={user.id} userId={user.id} role={user.role} onClose={() => toggleChat(false)} />
         ))}
     </div>
   )

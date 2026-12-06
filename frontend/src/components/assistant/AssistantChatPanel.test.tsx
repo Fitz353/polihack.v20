@@ -110,6 +110,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  localStorage.clear()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -117,7 +118,7 @@ afterEach(() => {
 function renderPanel() {
   render(
     <StrictMode>
-      <AssistantChatPanel role="seller" onClose={() => {}} />
+      <AssistantChatPanel userId={2} role="seller" onClose={() => {}} />
     </StrictMode>,
   )
 }
@@ -222,6 +223,29 @@ describe('the client chat with their assistant', () => {
     fireEvent.click(await screen.findByRole('button', { pressed: false }))
     fireEvent.click(screen.getByRole('button', { name: 'Book this time' }))
     expect(await screen.findByText(/That slot isn't free/)).toBeInTheDocument()
+  })
+
+  it('starts a new chat, keeps it after a reload, and closes it back to the main chat', async () => {
+    answers['GET /api/my-assistant/messages'] = () => Response.json(HISTORY)
+    renderPanel()
+    expect(await inThread('From the office: The ID photo is unreadable')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'New chat' }))
+    const chat = JSON.parse(localStorage.getItem('notarly.paperclipChats.2') ?? '[]')[0].id as string
+    answers[`GET /api/my-assistant/messages?chat=${chat}`] = () => Response.json({ messages: [], pending: null })
+    answers[`POST /api/my-assistant/messages?chat=${chat}`] = () =>
+      Response.json({ messages: [line('n1:0', 'client', 'Fresh start'), line('n2:0', 'assistant', 'Hello!')], pending: null })
+    expect(await screen.findByText(/Ask Paperclip what the office still needs/)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Message to Paperclip'), { target: { value: 'Fresh start' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await inThread('Hello!')).toBeInTheDocument()
+    expect(localStorage.getItem('notarly.paperclipChat.2')).toBe(chat)
+
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Chats' }), { button: 0, ctrlKey: false })
+    fireEvent.click(await screen.findByRole('button', { name: /^Close Chat of/ }))
+    expect(await inThread('From the office: The ID photo is unreadable')).toBeInTheDocument()
+    expect(localStorage.getItem('notarly.paperclipChats.2')).toBe('[]')
   })
 
   it('shows the real error when the assistant cannot be reached', async () => {

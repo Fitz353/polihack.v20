@@ -106,14 +106,15 @@ REJECTED = task("t2", 3, "TASK_STATE_COMPLETED", REJECTED_HISTORY)
 
 class FakeAgent2:
     def __init__(self, *tasks: Task) -> None:
-        self.tasks, self.sent, self.down = list(tasks), [], False
+        self.tasks, self.sent, self.down, self.listed = list(tasks), [], False, []
 
     async def send(self, client_user_id: int, sent: Message) -> None:
         if self.down:
             raise NotDelivered("Your assistant could not be reached: ConnectError: refused")
         self.sent.append((client_user_id, MessageToDict(sent)))
 
-    async def list(self, client_user_id: int) -> list[Task]:
+    async def list(self, client_user_id: int, context: str) -> list[Task]:
+        self.listed.append(context)
         if self.down:
             raise NotDelivered("Your assistant could not be reached: ConnectError: refused")
         return list(reversed(self.tasks))  # agent 2 lists newest first
@@ -232,7 +233,7 @@ async def test_without_the_service_token_the_real_relay_says_so(monkeypatch: pyt
 
     monkeypatch.setattr(settings, "agent2_service_token", None)
     with pytest.raises(NotDelivered, match="AGENT2_SERVICE_TOKEN"):
-        await client_chat._tasks(1)
+        await client_chat._tasks(1, context_id(1))
 
 
 def started(task_: Task, minutes: int) -> Task:
@@ -276,7 +277,7 @@ async def test_the_real_relay_reports_an_unreachable_assistant(monkeypatch: pyte
     monkeypatch.setattr(settings, "agent2_service_token", SecretStr("token"))
     monkeypatch.setattr(client_chat, "transport", httpx.MockTransport(answer))
     with pytest.raises(NotDelivered, match="could not be reached"):
-        await client_chat._tasks(1)
+        await client_chat._tasks(1, context_id(1))
 
 
 async def test_a_failed_turn_says_what_agent_2_said(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -303,3 +304,23 @@ async def test_a_failed_turn_says_what_agent_2_said(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(client_chat, "create_client", connect)
     with pytest.raises(NotDelivered, match=r"turn failed: Agent execution failed. \[error_id=abc\]"):
         await client_chat._send(1, Message(message_id="m", parts=[]))
+
+
+async def test_a_new_chat_is_its_own_context_of_the_same_client(
+    api: AsyncClient, db: AsyncSession, agent2: FakeAgent2
+) -> None:
+    await login(api, "seller")
+    seller = await user(db, "seller")
+
+    assert (
+        await api.post("/api/my-assistant/messages", params={"chat": "c-1"}, json={"text": "hi"})
+    ).status_code == 200
+    assert (await api.get("/api/my-assistant/messages")).status_code == 200
+
+    new_chat = client_chat.chat_context(seller.id, "c-1")
+    [(_, sent)] = agent2.sent
+    assert sent["contextId"] == new_chat != context_id(seller.id)
+    assert agent2.listed == [new_chat, context_id(seller.id)]
+    buyer = await user(db, "buyer")
+    assert client_chat.chat_context(buyer.id, "c-1") != new_chat  # the same chat id never reaches another client
+    assert (await api.get("/api/my-assistant/messages", params={"chat": "../x"})).status_code == 422

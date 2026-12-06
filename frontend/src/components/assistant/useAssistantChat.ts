@@ -9,7 +9,7 @@ import {
 
 // The client's conversation with their assistant. Every call returns the whole conversation as agent 2 keeps it,
 // so what is shown is always what the assistant has, never a guess (rule 6).
-export function useAssistantChat() {
+export function useAssistantChat(chatId: string | null) {
   const [chat, setChat] = useState<AssistantConversation | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -32,18 +32,18 @@ export function useAssistantChat() {
 
   useEffect(() => {
     let active = true
-    getAssistantChat()
+    getAssistantChat(chatId)
       .then((found) => active && setChat(found))
       .catch((err: unknown) => active && setError(err instanceof Error ? err.message : String(err)))
       .finally(() => active && setLoading(false))
     return () => {
       active = false
     }
-  }, [])
+  }, [chatId])
 
   async function send(text: string) {
     setSending(text)
-    await run(() => sendAssistantMessage(text))
+    await run(() => sendAssistantMessage(text, chatId))
     setSending(null)
   }
 
@@ -52,18 +52,18 @@ export function useAssistantChat() {
   useEffect(() => {
     if (!error) return
     let active = true
-    getAssistantChat()
+    getAssistantChat(chatId)
       .then((found) => active && setChat(found))
       .catch(() => {}) // the error already shown says why
     return () => {
       active = false
     }
-  }, [error])
+  }, [error, chatId])
 
   async function decide(confirmed: boolean) {
     const pending = chat?.pending
-    if (pending) await run(() => decideAssistantStep(pending, confirmed))
+    if (pending) await run(() => decideAssistantStep(pending, confirmed, chatId))
   }
 
-  return { chat, loading, busy, error, sending, send, decide, reload: () => run(getAssistantChat) }
+  return { chat, loading, busy, error, sending, send, decide, reload: () => run(() => getAssistantChat(chatId)) }
 }

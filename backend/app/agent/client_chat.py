@@ -14,6 +14,7 @@ import uuid
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Any
+from uuid import NAMESPACE_URL, uuid5
 
 import httpx
 from a2a.client import ClientConfig, create_client
@@ -66,9 +67,18 @@ async def _send(client_user_id: int, message: Message) -> None:
     await _a2a(client_user_id, send)
 
 
-async def _tasks(client_user_id: int) -> list[Task]:
+def chat_context(client_user_id: int, chat: str | None) -> str:
+    """The A2A context of one of the client's chats. No chat: their main one, where the office's messages arrive
+    (assistant_link.context_id). A new chat is a fresh context, so agent 2 starts it with no memory. The id is
+    derived from the logged-in client, so a chat id from the browser never reaches another client's context."""
+    if not chat:
+        return context_id(client_user_id)
+    return str(uuid5(NAMESPACE_URL, f"notarly:client:{client_user_id}:chat:{chat}"))
+
+
+async def _tasks(client_user_id: int, context: str) -> list[Task]:
     async def listed(client: Any) -> list[Task]:
-        request = ListTasksRequest(context_id=context_id(client_user_id), history_length=200, page_size=100)
+        request = ListTasksRequest(context_id=context, history_length=200, page_size=100)
         return list((await client.list_tasks(request)).tasks)
 
     return await _a2a(client_user_id, listed)
@@ -76,7 +86,7 @@ async def _tasks(client_user_id: int) -> list[Task]:
 
 # Tests swap these for fakes: no real network.
 send_message: Callable[[int, Message], Awaitable[None]] = _send
-list_tasks: Callable[[int], Awaitable[list[Task]]] = _tasks
+list_tasks: Callable[[int, str], Awaitable[list[Task]]] = _tasks
 
 
 def _office_text(data: dict[str, Any]) -> str:
@@ -154,36 +164,38 @@ def _add(messages: list[ChatMessage], tools: dict[str, ChatMessage], id: str, ro
     # The client's own confirmation answer is not a line of its own: the tool's status shows it.
 
 
-async def history(client_user_id: int) -> Conversation:
-    return conversation(await list_tasks(client_user_id))
+async def history(client_user_id: int, chat: str | None = None) -> Conversation:
+    return conversation(await list_tasks(client_user_id, chat_context(client_user_id, chat)))
 
 
 def _stamp() -> Struct:
     return ParseDict({SENT_AT: datetime.now(UTC).isoformat()}, Struct())
 
 
-async def say(client_user_id: int, text: str) -> Conversation:
+async def say(client_user_id: int, text: str, chat: str | None = None) -> Conversation:
     message = Message(
         role=Role.ROLE_USER,
         message_id=uuid.uuid4().hex,
-        context_id=context_id(client_user_id),
+        context_id=chat_context(client_user_id, chat),
         metadata=_stamp(),
         parts=[Part(text=text)],
     )
     await send_message(client_user_id, message)
-    return await history(client_user_id)
+    return await history(client_user_id, chat)
 
 
-async def decide(client_user_id: int, task_id: str, call_id: str, confirmed: bool) -> Conversation:
+async def decide(
+    client_user_id: int, task_id: str, call_id: str, confirmed: bool, chat: str | None = None
+) -> Conversation:
     """The client's OK (or no) for the tool call their assistant paused on; agent 2 runs it only on an OK."""
     answer = {"id": call_id, "name": CONFIRMATION, "response": {"confirmed": confirmed}}
     message = Message(
         role=Role.ROLE_USER,
         message_id=uuid.uuid4().hex,
-        context_id=context_id(client_user_id),
+        context_id=chat_context(client_user_id, chat),
         metadata=_stamp(),
         task_id=task_id,
         parts=[Part(data=ParseDict(answer, Value()), metadata=ParseDict({DATA: "function_response"}, Struct()))],
     )
     await send_message(client_user_id, message)
-    return await history(client_user_id)
+    return await history(client_user_id, chat)

@@ -573,7 +573,7 @@
   "assistant": {
     "open": "Paperclip",
     "title": "Paperclip",
-    "protocol": "Your assistant · agent 2 over A2A",
+    "protocol": "agent 2 over A2A",
     "refresh": "Refresh the conversation",
     "empty": "Ask Paperclip what the office still needs from you, or to answer one of the office's questions. The office's requests show up here too.",
     "thread": "Conversation with Paperclip",
@@ -610,6 +610,13 @@
     "book": {
       "pickFirst": "Pick a time first.",
       "sent": "Booking requested for {{when}}. The office accepts or declines it; you will see it in your portal."
+    },
+    "chats": {
+      "label": "Chats",
+      "new": "New chat",
+      "main": "Main chat",
+      "started": "Chat of {{when}}",
+      "close": "Close {{chat}}"
     }
   }
 }
