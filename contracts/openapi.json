@@ -181,9 +181,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -215,9 +212,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"
@@ -254,9 +248,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -282,7 +273,7 @@
           "bookings"
         ],
         "summary": "Free Slots",
-        "description": "Free 1-hour slots in the notary's working hours (Mon-Fri 9-17).",
+        "description": "Free 1-hour slots in the notary's working hours (Mon-Fri 9-17, Romanian time), from start to end.",
         "operationId": "free_slots_api_slots_get",
         "parameters": [
           {
@@ -321,8 +312,11 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          "401": {
+            "description": "Not logged in"
+          },
+          "400": {
+            "description": "Bad range (max 31 days)"
           },
           "422": {
             "description": "Validation Error",
@@ -343,6 +337,7 @@
           "bookings"
         ],
         "summary": "List Bookings",
+        "description": "The notary sees the pending requests; a seller or buyer their own.",
         "operationId": "list_bookings_api_bookings_get",
         "responses": {
           "200": {
@@ -359,8 +354,8 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          "401": {
+            "description": "Not logged in"
           }
         }
       },
@@ -369,6 +364,7 @@
           "bookings"
         ],
         "summary": "Request Booking",
+        "description": "A seller or buyer asks for a free slot; 409 when it is taken.",
         "operationId": "request_booking_api_bookings_post",
         "requestBody": {
           "content": {
@@ -391,8 +387,20 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case or booking, or not yours"
+          },
+          "400": {
+            "description": "Not valid; the detail says why"
+          },
+          "409": {
+            "description": "The slot, booking or party role is no longer available"
           },
           "422": {
             "description": "Validation Error",
@@ -437,8 +445,17 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case or booking, or not yours"
+          },
+          "409": {
+            "description": "The slot, booking or party role is no longer available"
           },
           "422": {
             "description": "Validation Error",
@@ -459,6 +476,7 @@
           "bookings"
         ],
         "summary": "Decline Booking",
+        "description": "Notary only.",
         "operationId": "decline_booking_api_bookings__booking_id__decline_post",
         "parameters": [
           {
@@ -482,8 +500,17 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case or booking, or not yours"
+          },
+          "409": {
+            "description": "The slot, booking or party role is no longer available"
           },
           "422": {
             "description": "Validation Error",
@@ -504,7 +531,7 @@
           "cases"
         ],
         "summary": "Invite Other Party",
-        "description": "The booking party invites the other one (product.md 3, step 1).",
+        "description": "A party of the case invites the other one with a link valid for 7 days (product.md 3, step 1).",
         "operationId": "invite_other_party_api_cases__case_id__invite_post",
         "parameters": [
           {
@@ -528,8 +555,17 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case or booking, or not yours"
+          },
+          "409": {
+            "description": "The slot, booking or party role is no longer available"
           },
           "422": {
             "description": "Validation Error",
@@ -574,8 +610,20 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case or booking, or not yours"
+          },
+          "400": {
+            "description": "Not valid; the detail says why"
+          },
+          "409": {
+            "description": "The slot, booking or party role is no longer available"
           },
           "422": {
             "description": "Validation Error",
@@ -630,8 +678,17 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case or booking, or not yours"
+          },
+          "400": {
+            "description": "Not valid; the detail says why"
           },
           "422": {
             "description": "Validation Error",
@@ -679,9 +736,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"
@@ -737,9 +791,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"
@@ -801,9 +852,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -854,9 +902,6 @@
             "content": {
               "application/octet-stream": {}
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"
@@ -914,9 +959,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -973,9 +1015,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -1028,9 +1067,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -1082,9 +1118,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"
@@ -1142,9 +1175,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -1201,9 +1231,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -1259,9 +1286,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"
@@ -1321,9 +1345,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"
@@ -1390,9 +1411,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -1451,9 +1469,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"
@@ -1517,9 +1532,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -1574,9 +1586,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"
@@ -1640,9 +1649,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -1694,9 +1700,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"
@@ -1762,9 +1765,6 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
-          },
           "401": {
             "description": "Not logged in"
           },
@@ -1815,9 +1815,6 @@
             "content": {
               "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"
@@ -1881,9 +1878,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
           },
           "401": {
             "description": "Not logged in"

@@ -11,7 +11,6 @@ from fastapi.responses import JSONResponse
 
 from app.agent.office_run import after_upload
 from app.api.deps import NOT_LOGGED_IN, CurrentUser
-from app.api.stub import NOT_BUILT
 from app.db import SessionDep
 from app.models.enums import Actor, DocParty, DocType
 from app.reading import ReadingError
@@ -34,7 +33,7 @@ from app.schemas.document import (
 )
 from app.services import cases, checks, documents, drafts, fields, legal, reading, requests
 
-router = APIRouter(responses=NOT_BUILT)
+router = APIRouter()
 CASE_ACCESS = {
     **NOT_LOGGED_IN,
     403: {"description": "Not allowed for this role"},
