@@ -804,6 +804,18 @@
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
           },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
+          },
+          "400": {
+            "description": "Not a PDF, JPEG or PNG, empty, or too big"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -838,15 +850,22 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "The uploaded file",
             "content": {
-              "application/json": {
-                "schema": {}
-              }
+              "application/octet-stream": {}
             }
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
           },
           "422": {
             "description": "Validation Error",
