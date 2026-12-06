@@ -31,7 +31,7 @@ from app.schemas.document import (
     LegalDecision,
     LegalQuestion,
 )
-from app.services import cases, checks, documents, reading
+from app.services import cases, checks, documents, fields, reading
 
 router = APIRouter(responses=NOT_BUILT)
 CASE_ACCESS = {
@@ -128,21 +128,22 @@ async def document_fields(document_id: int, user: CurrentUser, db: SessionDep) -
     return await reading.document_fields(db, actor=Actor(user.role), user=user, document_id=document_id)
 
 
-@router.get("/cases/{case_id}/fields", tags=["fields"])
-async def list_fields(case_id: int) -> list[CaseField]:
-    not_built(SECEAC)
+@router.get("/cases/{case_id}/fields", tags=["fields"], responses=CASE_ACCESS)
+async def list_fields(case_id: int, db: SessionDep, user: CurrentUser) -> list[CaseField]:
+    """The case form: each value with the documents, pages and quotes it was read from."""
+    return await fields.list_fields(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
-@router.post("/fields/{field_id}/confirm", tags=["fields"])
-async def confirm_field(field_id: int) -> CaseField:
+@router.post("/fields/{field_id}/confirm", tags=["fields"], responses=CASE_ACCESS)
+async def confirm_field(field_id: int, db: SessionDep, user: CurrentUser) -> CaseField:
     """Notary only."""
-    not_built(SECEAC)
+    return await fields.confirm_field(db, actor=Actor(user.role), user=user, field_id=field_id)
 
 
-@router.post("/cases/{case_id}/fields/confirm-clean", tags=["fields"])
-async def confirm_clean_fields(case_id: int) -> Confirmed:
+@router.post("/cases/{case_id}/fields/confirm-clean", tags=["fields"], responses=CASE_ACCESS)
+async def confirm_clean_fields(case_id: int, db: SessionDep, user: CurrentUser) -> Confirmed:
     """Notary only: every clean field in one click."""
-    not_built(SECEAC)
+    return await fields.confirm_clean(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
 @router.get("/cases/{case_id}/checks", tags=["checks"], responses=CASE_ACCESS)

@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import AppUser, Document
 from app.models.enums import Actor, DocParty, DocType
 from app.policy import AGENTS, Capability, PermissionDenied, check
-from app.services import reading
+from app.services import fields, reading
 from app.services.cases import OWN_DOCS, visible_case
 from app.services.checks import CaseNotFound
 
@@ -70,6 +70,7 @@ async def upload(
     if current is not None:
         current.is_current = False
         await db.flush()  # before the insert: only one current version may exist
+        await fields.mark_out_of_date(db, case.id, current.id)
 
     relative = f"case-{case.id}/{uuid.uuid4().hex}{extension}"
     await asyncio.to_thread(_write, root, relative, data)
