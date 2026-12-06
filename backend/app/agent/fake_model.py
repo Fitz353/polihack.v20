@@ -61,5 +61,6 @@ class OfficeFakeModel(FakeModel):
         ("activity", "agent_activity", "case_id"),
         ("case form", "show_case_form", "case_id"),
         ("conflicts", "show_conflicts", "case_id"),
+        ("compare", "open_document_comparison", "case_id"),
         ("approve", "needs_approval", "case_id"),  # tests only: a tool that waits for the user's approval
     ]

@@ -4,6 +4,7 @@ import { CircleAlert, CircleCheck, CircleSlash, LoaderCircle, Wrench } from 'luc
 
 import SurfaceBlock from '@/a2ui/SurfaceBlock'
 import ChatText from '@/components/chat/ChatText'
+import McpAppFrame from '@/components/chat/McpAppFrame'
 import type { useSurfaces } from '@/a2ui/useSurfaces'
 import { CONFIRMATION_TOOL } from '@/lib/officeAgent'
 
@@ -16,6 +17,18 @@ type ToolOutcome =
 
 // ADK answers a paused call with this error until the notary decides.
 const AWAITING = 'requires confirmation'
+
+// A tool that opened an MCP App says which MCP tool to call for it: {"mcp_app": {"tool", "arguments"}}.
+function mcpAppOf(callId: string, messages: Message[]): { tool: string; argsJson: string } | null {
+  const result = messages.find((m) => m.role === 'tool' && m.toolCallId === callId)
+  if (typeof result?.content !== 'string') return null
+  try {
+    const app = (JSON.parse(result.content) as { mcp_app?: { tool?: unknown; arguments?: unknown } }).mcp_app
+    return typeof app?.tool === 'string' ? { tool: app.tool, argsJson: JSON.stringify(app.arguments ?? {}) } : null
+  } catch {
+    return null
+  }
+}
 
 function outcome(call: ToolCall, messages: Message[], running: boolean): ToolOutcome {
   const results = messages.filter((m) => m.role === 'tool' && m.toolCallId === call.id)
@@ -71,6 +84,7 @@ export default function ChatThread({
                 error: CircleAlert,
               }[state.kind]
               const surface = surfaces?.surface(call.id)
+              const app = state.kind === 'done' ? mcpAppOf(call.id, messages) : null
               return (
                 <div key={call.id} className="flex flex-col text-xs text-sidebar-foreground/70">
                   <span className="flex items-center gap-1.5">
@@ -86,6 +100,11 @@ export default function ChatThread({
                   {surface?.model && (
                     <div className="mt-1.5">
                       <SurfaceBlock surface={surface.model} status={surface.status} />
+                    </div>
+                  )}
+                  {app && (
+                    <div className="mt-1.5">
+                      <McpAppFrame tool={app.tool} argsJson={app.argsJson} />
                     </div>
                   )}
                   {surface?.error && (

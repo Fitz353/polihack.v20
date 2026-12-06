@@ -38,7 +38,10 @@ screens and the office agent chat in #36–#41 (Stefan). Phase 3 is next. See Do
 2. [x] **The client's chat with their assistant, Paperclip (A2A)** (branch `feature/client-chat`): the backend relay
    (`/api/my-assistant/*`), the chat panel for sellers/buyers, agent 2's upload cards and slot picker (A2UI), booking
    from the picker (`GET /api/assistant/slots` for agent 2). Checked in the browser on `gemini-3.6-flash`.
-3. **MCP server + MCP App** in our chat (stretch).
+3. [x] **MCP server + MCP App** in our chat (branch `feature/mcp-app`, stacked on `feature/client-chat`): `/api/mcp/`
+   (`list_cases`, `run_checks`, `compare_documents` with its app); ask the office agent "Compare the documents in case
+   N" and the comparison opens in the chat. Outside clients: set `MCP_TOKEN` and point them at
+   `http://localhost:8000/api/mcp/` with `Authorization: Bearer <token>`.
 4. **Phase 4**: README for judges, rehearsal, backup video.
 5. **2026-12-07**: swap in the real contract template (the TODO below; Mara, Ionela, Vlad).
 

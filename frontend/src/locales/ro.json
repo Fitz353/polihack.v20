@@ -129,7 +129,9 @@
         "answer_request": "A răspuns la o cerere pentru client",
         "show_case_form": "A arătat formularul dosarului",
         "show_conflicts": "A arătat conflictele",
-        "list_upcoming_cases": "A listat dosarele următoare"
+        "list_upcoming_cases": "A listat dosarele următoare",
+        "open_document_comparison": "A deschis compararea documentelor",
+        "compare_documents": "A comparat documentele (MCP)"
       }
     }
   },
@@ -626,5 +628,11 @@
       "started": "Conversația din {{when}}",
       "close": "Închide {{chat}}"
     }
+  },
+  "mcpApp": {
+    "tag": "MCP App",
+    "title": "Aplicația {{tool}}",
+    "loading": "Se deschide aplicația",
+    "error": "Aplicația nu s-a putut deschide: {{detail}}"
   }
 }

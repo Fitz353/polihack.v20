@@ -126,7 +126,9 @@
         "answer_request": "Answered a request for the client",
         "show_case_form": "Showed the case form",
         "show_conflicts": "Showed the conflicts",
-        "list_upcoming_cases": "Listed the upcoming cases"
+        "list_upcoming_cases": "Listed the upcoming cases",
+        "open_document_comparison": "Opened the document comparison",
+        "compare_documents": "Compared the documents (MCP)"
       }
     }
   },
@@ -618,5 +620,11 @@
       "started": "Chat of {{when}}",
       "close": "Close {{chat}}"
     }
+  },
+  "mcpApp": {
+    "tag": "MCP App",
+    "title": "App of {{tool}}",
+    "loading": "Opening the app",
+    "error": "The app couldn't open: {{detail}}"
   }
 }

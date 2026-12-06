@@ -30,6 +30,8 @@ TASK_TABLE = "a2a_task"
 # Two tries, then the model's real error ends the turn: the default retries an overloaded model (503) with growing
 # waits, which looks like a turn that hangs for minutes.
 RETRIES = types.HttpRetryOptions(initial_delay=1, attempts=2)
+# A model call that never answers ends the turn with a timeout error after a minute, not a turn that spins forever.
+CALL_LIMIT = types.GenerateContentConfig(http_options=types.HttpOptions(timeout=60_000))
 
 INSTRUCTION = """You are Paperclip, the assistant of one client (a seller or a buyer) of a Romanian notary's office. You
 help your client get their apartment-sale case ready: explain what is needed and why, list their open requests
@@ -90,6 +92,7 @@ def client_assistant(model: BaseLlm | str | None = None) -> LlmAgent:
         instruction=INSTRUCTION,
         tools=list(TOOLS),
         before_agent_callback=receive_office_message,
+        generate_content_config=CALL_LIMIT,
     )
 
 

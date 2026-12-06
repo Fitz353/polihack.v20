@@ -140,3 +140,15 @@ async def test_a_conflict_the_notary_resolved_is_not_shown_again(
     await fields.confirm_field(db, actor=Actor.NOTARY, user=notary, field_id=area.id, value="68.20")
 
     assert "a2ui" not in await office_agent.show_conflicts(case.id, tool_context)
+
+
+async def test_the_comparison_app_opens_for_a_case_with_a_conflict(
+    db: AsyncSession, case: CaseFile, tool_context: Any
+) -> None:
+    await late_title(db, case)
+    await as_notary(db, tool_context)
+
+    result = await office_agent.open_document_comparison(case.id, tool_context)
+
+    assert result["mcp_app"] == {"tool": "compare_documents", "arguments": {"case_id": case.id}}
+    assert "1 field(s) disagree (property.area_m2)" in result["summary"]

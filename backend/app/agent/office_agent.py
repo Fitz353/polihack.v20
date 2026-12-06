@@ -38,6 +38,8 @@ APP_NAME = "notarly_office"
 # Two tries, then the model's real error reaches the chat: the default retries an overloaded model (503) with growing
 # waits, which looks like a run that hangs for minutes.
 RETRIES = types.HttpRetryOptions(initial_delay=1, attempts=2)
+# A model call that never answers ends with a timeout error in the chat after a minute, not a turn that spins forever.
+CALL_LIMIT = types.GenerateContentConfig(http_options=types.HttpOptions(timeout=60_000))
 USER_KEY = "notarly_user_id"  # set by the server from the login on every run, over anything the client sends
 OFFICE = Actor.OFFICE_AGENT
 
@@ -172,6 +174,31 @@ async def show_conflicts(case_id: int, tool_context: ToolContext) -> dict[str, A
     )
 
 
+async def _comparison(db: AsyncSession, user: AppUser, case_id: int) -> dict[str, Any]:
+    form = await fields.list_fields(db, actor=OFFICE, user=user, case_id=case_id)
+    disagree = [f.field_key for f in form if views.differing(f) is not None]
+    return {
+        "summary": f"Opened the document comparison app (MCP App) for case {case_id}: {len(disagree)} field(s) "
+        f"disagree ({', '.join(disagree) or 'none'}). It shows each side with its page and quote.",
+        # The chat calls this MCP tool itself (as the logged-in notary) and renders the app it names.
+        "mcp_app": {"tool": "compare_documents", "arguments": {"case_id": case_id}},
+    }
+
+
+async def open_document_comparison(case_id: int, tool_context: ToolContext) -> dict[str, Any]:
+    """Opens the document comparison app in the chat (an MCP App): each field of the case whose documents disagree,
+    both readings side by side with page and quote, confirmed or not. Use it when the notary wants to compare the
+    documents or see a conflict in detail; to pick a value, use show_conflicts."""
+    return await _call(
+        tool_context,
+        "open_document_comparison",
+        {"case_id": case_id},
+        case_id,
+        lambda db, user: _comparison(db, user, case_id),
+        lambda found: found,
+    )
+
+
 async def list_upcoming_cases(tool_context: ToolContext) -> dict[str, Any]:
     """The notary's cases, soonest appointment first, each with its one-line reason (what blocks it, or Ready)."""
     return await _call(
@@ -255,8 +282,9 @@ INSTRUCTION = """You are the office agent of a Romanian notary's office. You pre
 Work only through your tools and report what they return. Never claim a result a tool didn't return; if a tool
 returns an error, say so plainly. You never confirm data, decide legal questions (spouse consent, mortgage) or
 approve drafts: point the notary to do it. A request to a client waits for the notary's approval in the chat:
-if it is rejected, say it was not sent. To show the case form or a conflict, call show_case_form or show_conflicts:
-the notary sees it in the chat, so don't repeat its contents, just say what to look at. Be short, in plain text
+if it is rejected, say it was not sent. To show the case form or a conflict, call show_case_form or show_conflicts;
+to compare the documents in detail, open_document_comparison (an app). The notary sees it in the chat, so
+don't repeat its contents, just say what to look at. Be short, in plain text
 without Markdown."""
 
 
@@ -284,6 +312,7 @@ TOOLS = [
     agent_activity,
     show_case_form,
     show_conflicts,
+    open_document_comparison,
     list_upcoming_cases,
     # ADK awaits an async callable here (FunctionTool._invoke_callable); its type hint only names sync ones.
     FunctionTool(create_request, require_confirmation=cast(Callable[..., bool], ask_the_notary)),
@@ -312,7 +341,13 @@ def default_model() -> BaseLlm | str:
 
 
 def build_office_agent(model: BaseLlm | str, tools: list[Any] | None = None) -> LlmAgent:
-    return LlmAgent(name="office_agent", model=model, instruction=INSTRUCTION, tools=list(tools or TOOLS))
+    return LlmAgent(
+        name="office_agent",
+        model=model,
+        instruction=INSTRUCTION,
+        tools=list(tools or TOOLS),
+        generate_content_config=CALL_LIMIT,
+    )
 
 
 def user_id_from_state(run_input: RunAgentInput) -> str:
