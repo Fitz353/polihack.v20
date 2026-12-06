@@ -1726,7 +1726,7 @@
           "agents"
         ],
         "summary": "Pending Approvals",
-        "description": "Paused tool calls in this AG-UI thread, so the UI shows open approvals again after a refresh.",
+        "description": "Paused tool calls in this AG-UI thread, so the UI shows open approvals again after a refresh. Only the\ncaller's own thread: another user's thread id finds nothing.",
         "operationId": "pending_approvals_api_agent_approvals_get",
         "parameters": [
           {
@@ -1754,8 +1754,71 @@
               }
             }
           },
-          "501": {
-            "description": "Not built yet (Phase 0 contract stub)"
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Only the notary"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent/capabilities": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Capabilities Endpoint",
+        "description": "Return the agent's declared capabilities.\n\nAllows frontend clients to discover what features the agent supports\nbefore initiating a run (e.g., predictive chips, suggested questions).\nThe request extractor and resolver are applied with a fixed synthetic\ninput so selection only depends on request/extractor context. Returns\nan empty object when no capabilities are configured.",
+        "operationId": "capabilities_endpoint_api_agent_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/state": {
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Agents State Endpoint",
+        "description": "EXPERIMENTAL: Retrieve thread state and message history.\n\nThis endpoint allows front-end frameworks to retrieve the current state\nand message history for a thread without initiating a new agent run.\n\nWARNING: This is an experimental endpoint and is subject to change in\nfuture versions. It is provided to support front-end frameworks that\nrequire on-demand access to thread state.\n\nIdentity resolution mirrors the chat endpoint so that\n``extract_state_from_request`` (and the legacy ``extract_headers``)\nis not bypassed when used as an auth hook (#1646). A synthetic\n``RunAgentInput`` is constructed from the request body and threaded\nthrough the same extractor pipeline; the resulting state is then\nconsulted for ``app_name``/``user_id`` alongside the agent-level\nstatic values and extractors. Body ``appName``/``userId`` are kept\nas a documented fallback for deployments that configure neither.\n\nArgs:\n    request_data: Request containing threadId and optional name/properties\n    request: Underlying FastAPI ``Request`` (used by the extractor pipeline)\n\nReturns:\n    JSON response with threadId, threadExists, state, and messages",
+        "operationId": "agents_state_endpoint_api_agents_state_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentStateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1884,6 +1947,62 @@
           "created_at"
         ],
         "title": "AgentAction"
+      },
+      "AgentStateRequest": {
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "title": "Threadid"
+          },
+          "appName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Appname"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userid"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "properties": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Properties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "threadId"
+        ],
+        "title": "AgentStateRequest",
+        "description": "Request body for /agents/state endpoint.\n\nEXPERIMENTAL: This endpoint is subject to change in future versions.\n\n``appName`` and ``userId`` are **deprecated** as primary identity inputs\n(ag-ui-protocol/ag-ui#1646). When ``extract_state_from_request`` is\nconfigured on the endpoint, identity is resolved from the extractor\npipeline (matching the chat endpoint) and these body fields are ignored\n— a ``DeprecationWarning`` is emitted to surface the mismatch. They\nremain as a fallback only when no static value and no extractor produce\nan identity."
       },
       "AgentSummary": {
         "properties": {

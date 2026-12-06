@@ -25,7 +25,6 @@ from app.schemas.document import (
     ExtractedField,
     LegalDecision,
     LegalQuestion,
-    PendingApproval,
 )
 from app.services import checks, reading
 
@@ -161,9 +160,3 @@ async def draft_file(draft_id: int) -> None:
 async def list_agent_actions(user: CurrentUser, db: SessionDep, case_id: int | None = None) -> list[AgentAction]:
     """The audit trail: every agent action on the notary's cases, newest first."""
     return await reading.list_agent_actions(db, user=user, case_id=case_id)
-
-
-@router.get("/agent/approvals", tags=["agents"])
-async def pending_approvals(thread_id: str) -> list[PendingApproval]:
-    """Paused tool calls in this AG-UI thread, so the UI shows open approvals again after a refresh."""
-    not_built(VLAD)

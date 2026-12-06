@@ -1,0 +1,183 @@
+"""The office agent's chat with the notary, served over AG-UI at /api/agent (product.md 5, TEAM_PLAN 3.3).
+
+Who is asking comes from the login cookie: on every run the endpoint writes the user id into the session state
+(`state_from_login`), over anything the client sent, so the model or the client can never choose it. Tools are
+thin wrappers over the services (which apply the policy and the case scoping), and each call is one agent_action
+row. A failed tool returns its error to the model, never a success (CLAUDE.md rule 6).
+"""
+
+import os
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from typing import Any
+
+from ag_ui.core import RunAgentInput
+from ag_ui_adk import ADKAgent
+from fastapi import Request
+from google.adk.agents import LlmAgent
+from google.adk.apps import App, ResumabilityConfig
+from google.adk.models.base_llm import BaseLlm
+from google.adk.models.llm_request import LlmRequest
+from google.adk.models.llm_response import LlmResponse
+from google.adk.sessions import DatabaseSessionService
+from google.adk.tools import ToolContext
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.agent.office_run import logged
+from app.api.deps import SESSION_USER_ID
+from app.config import settings
+from app.db import SessionLocal, engine
+from app.models import AppUser, CaseFile, Document
+from app.models.enums import Actor
+from app.services import checks, reading
+
+APP_NAME = "notarly_office"
+MODEL = "gemini-3.8-flash"
+USER_KEY = "notarly_user_id"  # set by the server from the login on every run, over anything the client sends
+OFFICE = Actor.OFFICE_AGENT
+
+# Each tool call opens its own database session. Tests point this at their rolled-back session.
+open_session: Callable[[], Any] = SessionLocal
+
+
+async def _call(
+    ctx: ToolContext,
+    tool: str,
+    args: dict[str, Any],
+    case_id: int | None,
+    run: Callable[[AsyncSession, AppUser], Awaitable[Any]],
+    summary: Callable[[Any], dict[str, Any]],
+    document_id: int | None = None,
+) -> dict[str, Any]:
+    user_id = ctx.state.get(USER_KEY)
+    async with open_session() as db:
+        user = await db.get(AppUser, int(user_id)) if user_id is not None else None
+        if user is None:
+            return {"error": "No logged-in user for this chat"}
+        if document_id is not None:  # link the action to the document's case, so the notary sees it
+            document = await db.get(Document, document_id)
+            case_id = document.case_id if document else None
+        if case_id is not None and await db.get(CaseFile, case_id) is None:
+            case_id = None  # a case id from the model that doesn't exist: logged in args, not linked
+        try:
+            result = await logged(
+                db,
+                tool=tool,
+                args=args,
+                user=user,
+                case_id=case_id,
+                call=lambda: run(db, user),
+                summary=summary,
+                thread_id=ctx.session.id,
+            )
+        except Exception as error:
+            return {"error": f"{type(error).__name__}: {error}"}
+    return summary(result)
+
+
+def _statuses(results: list[Any]) -> dict[str, Any]:
+    return {"checks": {r.check_key: {"status": r.status, "details": r.details} for r in results}}
+
+
+async def run_checks(case_id: int, tool_context: ToolContext) -> dict[str, Any]:
+    """Runs the 7 checks on a case's current documents and returns each result."""
+    return await _call(
+        tool_context,
+        "run_checks",
+        {"case_id": case_id},
+        case_id,
+        lambda db, user: checks.run_checks(db, actor=OFFICE, user=user, case_id=case_id),
+        _statuses,
+    )
+
+
+async def list_checks(case_id: int, tool_context: ToolContext) -> dict[str, Any]:
+    """The stored check results of a case, without running them again."""
+    return await _call(
+        tool_context,
+        "list_checks",
+        {"case_id": case_id},
+        case_id,
+        lambda db, user: checks.list_checks(db, actor=OFFICE, user=user, case_id=case_id),
+        _statuses,
+    )
+
+
+async def document_fields(document_id: int, tool_context: ToolContext) -> dict[str, Any]:
+    """The values read from one document, each with its page and quote."""
+    return await _call(
+        tool_context,
+        "document_fields",
+        {"document_id": document_id},
+        None,
+        lambda db, user: reading.document_fields(db, actor=OFFICE, user=user, document_id=document_id),
+        lambda fields: {"fields": [f.model_dump(include={"field_key", "value", "page", "quote"}) for f in fields]},
+        document_id=document_id,
+    )
+
+
+async def agent_activity(case_id: int, tool_context: ToolContext) -> dict[str, Any]:
+    """What the agents did on a case, newest first."""
+    return await _call(
+        tool_context,
+        "agent_activity",
+        {"case_id": case_id},
+        case_id,
+        lambda db, user: reading.list_agent_actions(db, user=user, case_id=case_id),
+        lambda actions: {
+            "actions": [a.model_dump(mode="json", include={"tool", "args", "result", "error"}) for a in actions[:20]]
+        },
+    )
+
+
+INSTRUCTION = """You are the office agent of a Romanian notary's office. You prepare apartment-sale case files.
+Work only through your tools and report what they return. Never claim a result a tool didn't return; if a tool
+returns an error, say so plainly. You never confirm data, decide legal questions (spouse consent, mortgage) or
+approve drafts: point the notary to do it. Be short."""
+
+TOOLS = [run_checks, list_checks, document_fields, agent_activity]
+
+
+class MissingKeyModel(BaseLlm):
+    """Used when GOOGLE_API_KEY is not set: every run fails with a clear error instead of a made-up answer."""
+
+    model: str = "missing-key"
+
+    async def generate_content_async(
+        self, llm_request: LlmRequest, stream: bool = False
+    ) -> AsyncGenerator[LlmResponse]:
+        raise RuntimeError("No model key: set GOOGLE_API_KEY in .env to chat with the office agent")
+        yield  # pragma: no cover (makes this an async generator)
+
+
+def default_model() -> BaseLlm | str:
+    if settings.google_api_key is None:
+        return MissingKeyModel()
+    # ADK's Gemini client reads the key from the environment.
+    os.environ.setdefault("GOOGLE_API_KEY", settings.google_api_key.get_secret_value())
+    return MODEL
+
+
+def build_office_agent(model: BaseLlm | str, tools: list[Any] | None = None) -> LlmAgent:
+    return LlmAgent(name="office_agent", model=model, instruction=INSTRUCTION, tools=list(tools or TOOLS))
+
+
+def user_id_from_state(run_input: RunAgentInput) -> str:
+    state = run_input.state if isinstance(run_input.state, dict) else {}
+    return str(state[USER_KEY])  # always set by state_from_login; a KeyError means a missing login
+
+
+async def state_from_login(request: Request, _run_input: RunAgentInput) -> dict[str, Any]:
+    """Server-side state for every run: the logged-in user (the route's dependency already checked the login)."""
+    return {USER_KEY: request.session[SESSION_USER_ID]}
+
+
+root_agent = build_office_agent(default_model())
+session_service = DatabaseSessionService(db_engine=engine)
+agui_agent = ADKAgent.from_app(
+    App(name=APP_NAME, root_agent=root_agent, resumability_config=ResumabilityConfig(is_resumable=True)),
+    user_id_extractor=user_id_from_state,
+    session_service=session_service,
+    use_in_memory_services=False,
+    use_thread_id_as_session_id=True,
+    emit_interrupt_outcome=True,
+)

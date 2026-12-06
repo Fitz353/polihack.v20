@@ -83,3 +83,4 @@ Romanian strings in, the late-document moment rehearsed.
 - Checks: the 7 case checks as pure functions + field-key contract (Vlad)
 - Checks service: run and list the checks, results linked to the document versions they read; `GET/POST /api/cases/{id}/checks` (Vlad)
 - Reading: the office agent reads each upload with Gemini (value + page + quote), then runs the checks; every step in `agent_action`; `GET /api/documents/{id}/fields`, `GET /api/agent-actions` (Vlad)
+- Office agent chat: `/api/agent` (AG-UI) with tools run_checks, list_checks, document_fields, agent_activity; `GET /api/agent/approvals` (Vlad)
