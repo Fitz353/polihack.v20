@@ -66,7 +66,7 @@ before; TEAM_PLAN 5.6), plus #35 (docs: PR size ~1000 lines). See Done below for
 
 ## Build phases
 Owners in TEAM_PLAN section 2. Each coder works on their own branch with their own Claude session; PRs stay under
-about 400 lines. Post in the team chat what you take.
+about 1000 lines. Post in the team chat what you take.
 
 **Phase 0: Vlad alone, so the others can work in parallel (done 2026-12-05)**
 1. [x] Scaffold (TEAM_PLAN 5.2) in two PRs: backend + agent2 skeleton + compose + CI, then frontend.

@@ -37,7 +37,7 @@ what they take, so two people don't build the same thing.
 - More than a small fix: plan mode first (Shift+Tab), with the files, the approach and the tests.
 - Any UI page or component: run the `design-brief` skill first. No UI code before it.
 - Shared files (CLAUDE.md rule 4) or a contract change: name them in the plan and ask.
-- More than ~400 changed lines: propose a split.
+- More than ~1000 changed lines: propose a split.
 
 ## 5. Build and check
 - Tests for the main path; a regression test for every bug fix. Fake model only, never real AI calls in tests.
