@@ -28,7 +28,8 @@ case files): docs/product.md. Read it before building a feature.
 - docs/demo-brief.md: the pitch and demo script basis (judging criteria, demo story, materials).
 - docs/TEAM_PLAN.md: workflow, rules and their reasons, commands, CI, agent architecture, demo setup, frontend design process.
 - docs/decisions.md: decisions already made. Read it before proposing architecture, UI or dependency changes.
-- docs/roadmap.md: milestones, proposals, and the Build phases, which are the task list (no GitHub Issues).
+- docs/roadmap.md: milestones, proposals, and the Build phases, which are the task list (no GitHub Issues). Its first
+  section, "Where we are", says what is built, what comes next and how to run it all: read it first.
 - contracts/: generated contracts both sides build against (OpenAPI, A2A, A2UI catalog); permissions: backend/app/policy.py.
 - Gotchas we hit: TEAM_PLAN 5.3 (backend: CRLF on Windows, the Word template, time zones, upload tests) and 5.6
   (stacked PRs and squash-merge conflicts).
