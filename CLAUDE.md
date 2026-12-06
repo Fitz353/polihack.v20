@@ -81,7 +81,7 @@ case files): docs/product.md. Read it before building a feature.
     Never call real AI APIs in tests: agents run on the scripted fake model (TEAM_PLAN 9.1).
 12. Before saying done, run the checks for the area you touched (the backend check above and/or
     `npm run lint && npm test && npm run build`) and report the results honestly.
-13. Keep changes small (roughly 400 changed lines or less per PR). If the task is bigger, propose a split.
+13. Keep changes small (roughly 1000 changed lines or less per PR). If the task is bigger, propose a split.
 14. Keep docs current, only where needed: when the work adds or changes a feature, command, convention or gotcha,
     update the matching doc in the same branch. docs/roadmap.md and docs/decisions.md: update directly.
     CLAUDE.md and docs/TEAM_PLAN.md: include the change in your plan first (what and why), keep CLAUDE.md short,
