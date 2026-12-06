@@ -183,6 +183,12 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Notary only"
           }
         }
       }
@@ -193,7 +199,7 @@
           "cases"
         ],
         "summary": "List Cases",
-        "description": "The notary sees every case; a seller or buyer only their own.",
+        "description": "The notary sees their own cases; a seller or buyer only the cases they are a party to.",
         "operationId": "list_cases_api_cases_get",
         "responses": {
           "200": {
@@ -212,6 +218,9 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
           }
         }
       }
@@ -247,6 +256,12 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "No such case, or not yours"
           },
           "422": {
             "description": "Validation Error",
@@ -668,6 +683,15 @@
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
           },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -716,6 +740,15 @@
           },
           "501": {
             "description": "Not built yet (Phase 0 contract stub)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Not allowed for this role"
+          },
+          "404": {
+            "description": "No such case, or not yours"
           },
           "422": {
             "description": "Validation Error",

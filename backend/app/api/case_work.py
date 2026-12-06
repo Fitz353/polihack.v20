@@ -26,7 +26,7 @@ from app.schemas.document import (
     LegalDecision,
     LegalQuestion,
 )
-from app.services import checks, reading
+from app.services import cases, checks, reading
 
 router = APIRouter(responses=NOT_BUILT)
 CASE_ACCESS = {
@@ -37,15 +37,15 @@ CASE_ACCESS = {
 SECEAC, VLAD = "Seceac", "Vlad"
 
 
-@router.get("/cases/{case_id}/checklist", tags=["documents"])
-async def checklist(case_id: int) -> list[ChecklistItem]:
+@router.get("/cases/{case_id}/checklist", tags=["documents"], responses=CASE_ACCESS)
+async def checklist(case_id: int, db: SessionDep, user: CurrentUser) -> list[ChecklistItem]:
     """The requirement rows that apply to this case's facts, with what is uploaded."""
-    not_built(SECEAC)
+    return await cases.checklist(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
-@router.get("/cases/{case_id}/documents", tags=["documents"])
-async def list_documents(case_id: int) -> list[Document]:
-    not_built(SECEAC)
+@router.get("/cases/{case_id}/documents", tags=["documents"], responses=CASE_ACCESS)
+async def list_documents(case_id: int, db: SessionDep, user: CurrentUser) -> list[Document]:
+    return await cases.list_documents(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
 @router.post("/cases/{case_id}/documents", tags=["documents"], status_code=201)
