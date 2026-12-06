@@ -4,12 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { setMyFacts, type Case, type PartyRole } from '@/lib/api'
+import { factQuestions, type FactKey } from '@/lib/facts'
 import { outlineOnCard } from '@/lib/pill'
-
-// Facts the checklist follows (backend/app/checks/requirements.py): a party's own, and the apartment's (seller only).
-const OWN = ['married', 'divorced'] as const
-const PROPERTY = ['mortgage', 'acquired_during_marriage'] as const
-type FactKey = (typeof OWN)[number] | (typeof PROPERTY)[number]
 
 function current(facts: Record<string, unknown>, group: string, key: string): boolean | null {
   const values = facts[group]
@@ -18,6 +14,7 @@ function current(facts: Record<string, unknown>, group: string, key: string): bo
   return typeof value === 'boolean' ? value : null
 }
 
+// The client's yes/no answers on a case; each one saves and the checklist follows.
 export default function FactsCard({
   caseFile,
   role,
@@ -30,10 +27,7 @@ export default function FactsCard({
   const { t } = useTranslation()
   const [busy, setBusy] = useState<FactKey | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const questions: { key: FactKey; group: string }[] = [
-    ...OWN.map((key) => ({ key, group: role as string })),
-    ...(role === 'seller' ? PROPERTY.map((key) => ({ key, group: 'property' })) : []),
-  ]
+  const questions = factQuestions(role)
 
   async function save(key: FactKey, value: boolean) {
     setBusy(key)

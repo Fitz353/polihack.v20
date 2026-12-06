@@ -130,6 +130,7 @@ describe('client portal', () => {
     expect(await screen.findByRole('link', { name: /NTR-2026-001/ })).toHaveAttribute('href', '/portal/cases/1')
     const bookings = card('Your booking requests')
     expect(await within(bookings).findByText('Waiting for the office')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Book an appointment' })).toHaveAttribute('href', '/portal/book')
   })
 
   it('says so when the client has no case and no booking yet', async () => {

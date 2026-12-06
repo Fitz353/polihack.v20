@@ -457,6 +457,31 @@
         "mortgage": "Există o ipotecă pe imobil?",
         "acquired_during_marriage": "Ai cumpărat imobilul în timpul unei căsătorii?"
       }
+    },
+    "book": "Programează o întâlnire"
+  },
+  "booking": {
+    "title": "Programează o întâlnire",
+    "pickFirst": "Alege mai sus o oră liberă.",
+    "picked": "Ai ales {{when}}.",
+    "request": "Cere această oră",
+    "sending": "Se trimite…",
+    "taken": "Cineva tocmai a luat ora aceasta. Orele libere s-au actualizat: alege alta.",
+    "error": "Nu am putut trimite cererea: {{detail}}",
+    "slots": {
+      "title": "Alege o oră liberă",
+      "description": "De luni până vineri, 9:00–17:00, ora României. Biroul confirmă cererea.",
+      "previous": "Săptămâna anterioară",
+      "next": "Săptămâna următoare",
+      "week": "{{from}} – {{to}}",
+      "none": "Nicio oră liberă săptămâna aceasta. Încearcă următoarea.",
+      "dayFull": "Nicio oră liberă",
+      "loadError": "Nu am putut încărca orele libere"
+    },
+    "about": {
+      "title": "Despre vânzare",
+      "property": "Ce se vinde?",
+      "description": "Răspunsurile tale îi spun biroului ce documente să îți ceară."
     }
   }
 }

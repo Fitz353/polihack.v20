@@ -449,6 +449,31 @@
         "mortgage": "Is there a mortgage on the property?",
         "acquired_during_marriage": "Did you buy the property during a marriage?"
       }
+    },
+    "book": "Book an appointment"
+  },
+  "booking": {
+    "title": "Book an appointment",
+    "pickFirst": "Pick a free hour above.",
+    "picked": "You picked {{when}}.",
+    "request": "Request this time",
+    "sending": "Sending…",
+    "taken": "Someone took that hour just now. The free hours are updated: pick another.",
+    "error": "Couldn't send your request: {{detail}}",
+    "slots": {
+      "title": "Pick a free hour",
+      "description": "Monday to Friday, 9:00 to 17:00, Romanian time. The office confirms the request.",
+      "previous": "Previous week",
+      "next": "Next week",
+      "week": "{{from}} – {{to}}",
+      "none": "No free hours this week. Try the next one.",
+      "dayFull": "No free hours",
+      "loadError": "Couldn't load the free hours"
+    },
+    "about": {
+      "title": "About the sale",
+      "property": "What is being sold?",
+      "description": "Your answers tell the office which documents to ask you for."
     }
   }
 }
