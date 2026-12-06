@@ -1,14 +1,19 @@
 """The case workspace: documents, fields, checks, requests, legal questions, drafts, and the agents' actions
 (docs/product.md sections 3-5). Owners: Seceac (data and endpoints), Vlad (agent runs and approvals)."""
 
+from collections.abc import Awaitable, Callable
+from pathlib import Path
 from typing import Annotated
+from urllib.parse import quote
 
-from fastapi import APIRouter, Form, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Response, UploadFile, status
 
+from app.agent.office_run import after_upload
 from app.api.deps import NOT_LOGGED_IN, CurrentUser
 from app.api.stub import NOT_BUILT, not_built
 from app.db import SessionDep
 from app.models.enums import Actor, DocParty, DocType
+from app.reading import ReadingError
 from app.schemas.document import (
     AgentAction,
     CaseField,
@@ -26,7 +31,7 @@ from app.schemas.document import (
     LegalDecision,
     LegalQuestion,
 )
-from app.services import cases, checks, reading
+from app.services import cases, checks, documents, reading
 
 router = APIRouter(responses=NOT_BUILT)
 CASE_ACCESS = {
@@ -35,6 +40,19 @@ CASE_ACCESS = {
     404: {"description": "No such case, or not yours"},
 }
 SECEAC, VLAD = "Seceac", "Vlad"
+
+
+def after_upload_job() -> Callable[[int], Awaitable[None]]:
+    """The office agent's run after an upload; tests swap it for a fake (no real model calls)."""
+    return after_upload
+
+
+def upload_root() -> Path:
+    return reading.UPLOAD_ROOT
+
+
+AfterUpload = Annotated[Callable[[int], Awaitable[None]], Depends(after_upload_job)]
+UploadRoot = Annotated[Path, Depends(upload_root)]
 
 
 @router.get("/cases/{case_id}/checklist", tags=["documents"], responses=CASE_ACCESS)
@@ -48,18 +66,60 @@ async def list_documents(case_id: int, db: SessionDep, user: CurrentUser) -> lis
     return await cases.list_documents(db, actor=Actor(user.role), user=user, case_id=case_id)
 
 
-@router.post("/cases/{case_id}/documents", tags=["documents"], status_code=201)
+@router.post(
+    "/cases/{case_id}/documents",
+    tags=["documents"],
+    status_code=201,
+    responses={**CASE_ACCESS, 400: {"description": "Not a PDF, JPEG or PNG, empty, or too big"}},
+)
 async def upload_document(
-    case_id: int, file: UploadFile, doc_type: Annotated[DocType, Form()], party: Annotated[DocParty, Form()]
+    case_id: int,
+    file: UploadFile,
+    doc_type: Annotated[DocType, Form()],
+    party: Annotated[DocParty, Form()],
+    db: SessionDep,
+    user: CurrentUser,
+    background: BackgroundTasks,
+    run: AfterUpload,
+    root: UploadRoot,
 ) -> Document:
     """Stores a new version when the case already has this document; starts an office agent run."""
-    not_built(SECEAC)
+    data = await file.read(documents.MAX_BYTES + 1)
+    try:
+        stored = await documents.upload(
+            db,
+            actor=Actor(user.role),
+            user=user,
+            case_id=case_id,
+            doc_type=doc_type,
+            party=party,
+            filename=file.filename or "",
+            mime_type=file.content_type or "",
+            data=data,
+            root=root,
+        )
+    except documents.UploadRejected as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
+    background.add_task(run, stored.id)
+    return Document.model_validate(stored)
 
 
-@router.get("/documents/{document_id}/file", tags=["documents"])
-async def document_file(document_id: int) -> None:
+@router.get(
+    "/documents/{document_id}/file",
+    tags=["documents"],
+    response_class=Response,
+    responses={**CASE_ACCESS, 200: {"description": "The uploaded file", "content": {"application/octet-stream": {}}}},
+)
+async def document_file(document_id: int, db: SessionDep, user: CurrentUser, root: UploadRoot) -> Response:
     """The uploaded file itself."""
-    not_built(SECEAC)
+    try:
+        document, data = await documents.file_of(
+            db, actor=Actor(user.role), user=user, document_id=document_id, root=root
+        )
+    except ReadingError as error:
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, str(error)) from error
+    disposition = f"inline; filename*=UTF-8''{quote(document.filename)}"
+    return Response(data, media_type=document.mime_type, headers={"Content-Disposition": disposition})
 
 
 @router.get("/documents/{document_id}/fields", tags=["documents"], responses=CASE_ACCESS)
