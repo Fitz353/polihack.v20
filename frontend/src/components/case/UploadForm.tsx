@@ -7,20 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import { uploadDocument, type DocParty, type DocType } from '@/lib/api'
+import { DOC_TYPES, uploadDocument, type DocParty, type DocType } from '@/lib/api'
 
-const DOC_TYPES: DocType[] = [
-  'id_card',
-  'property_title',
-  'land_registry_extract',
-  'fiscal_certificate',
-  'energy_certificate',
-  'marriage_certificate',
-  'owners_association_certificate',
-  'utility_bill',
-  'spouse_consent',
-  'bank_consent',
-]
 const PARTIES: DocParty[] = ['office', 'seller', 'buyer', 'seller_spouse', 'buyer_spouse']
 
 // The notary uploads for any side (the office pulls the land registry extract itself). PDF, JPEG or PNG, up to 10 MB.

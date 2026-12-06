@@ -6,8 +6,10 @@ import { ArrowLeft } from 'lucide-react'
 import CaseFormTab from '@/components/case/CaseFormTab'
 import CaseStatusBadge from '@/components/case/CaseStatusBadge'
 import DocumentsTab from '@/components/case/DocumentsTab'
+import DraftTab from '@/components/case/DraftTab'
+import FindingsTab from '@/components/case/FindingsTab'
 import LoadError from '@/components/case/LoadError'
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import RequestsTab from '@/components/case/RequestsTab'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getCase, type Case } from '@/lib/api'
 import { formatAppointment } from '@/lib/format'
@@ -64,14 +66,9 @@ export default function CaseWorkspacePage() {
           </nav>
           {tab === 'documents' && <DocumentsTab caseId={caseId} />}
           {tab === 'form' && <CaseFormTab caseId={caseId} />}
-          {(tab === 'findings' || tab === 'requests' || tab === 'draft') && (
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('pages.notBuilt')}</CardTitle>
-                <CardDescription>{t(`workspace.coming.${tab}`)}</CardDescription>
-              </CardHeader>
-            </Card>
-          )}
+          {tab === 'findings' && <FindingsTab caseId={caseId} />}
+          {tab === 'requests' && <RequestsTab caseFile={caseFile.data} />}
+          {tab === 'draft' && <DraftTab caseId={caseId} />}
         </>
       )}
     </div>
