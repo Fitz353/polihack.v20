@@ -1043,7 +1043,7 @@
           "fields"
         ],
         "summary": "Confirm Field",
-        "description": "Notary only.",
+        "description": "Notary only. With a value: one of the values the field's documents were read with (a conflict's pick).",
         "operationId": "confirm_field_api_fields__field_id__confirm_post",
         "parameters": [
           {
@@ -1056,6 +1056,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/FieldConfirm"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1075,6 +1092,9 @@
           },
           "404": {
             "description": "No such case, or not yours"
+          },
+          "400": {
+            "description": "Not a value this field was read with"
           },
           "422": {
             "description": "Validation Error",
@@ -3516,6 +3536,23 @@
           "quote"
         ],
         "title": "ExtractedField"
+      },
+      "FieldConfirm": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "title": "FieldConfirm"
       },
       "FieldStatus": {
         "type": "string",

@@ -29,7 +29,8 @@
       "label": "Main",
       "dashboard": "Dashboard",
       "cases": "Cases",
-      "portal": "Portal"
+      "portal": "Portal",
+      "capabilities": "Who may do what"
     },
     "viewAs": "View as",
     "language": "Language",
@@ -122,7 +123,10 @@
         "generate_draft": "Generated the draft",
         "my_requests": "Looked up the client's open requests",
         "my_checklist": "Looked up the client's checklist",
-        "answer_request": "Answered a request for the client"
+        "answer_request": "Answered a request for the client",
+        "show_case_form": "Showed the case form",
+        "show_conflicts": "Showed the conflicts",
+        "list_upcoming_cases": "Listed the upcoming cases"
       }
     }
   },
@@ -170,7 +174,17 @@
     "confirmClean": {
       "text": "{{count}} fields match in two documents with no conflict.",
       "action": "Confirm all clean fields"
-    }
+    },
+    "tag": "A2UI",
+    "result": {
+      "confirmed": "Confirmed: {{value}}",
+      "askAgain": "Ask the client for the {{document}} again: the values don't match.",
+      "asked": "Asked the agent to request it: approve the request below.",
+      "unknown": "This button isn't supported: {{name}}",
+      "error": "That didn't work: {{detail}}",
+      "invalid": "The agent sent something the app can't show: {{detail}}"
+    },
+    "open": "Open"
   },
   "cases": {
     "empty": "No cases yet. Accepted booking requests become cases.",
@@ -487,7 +501,9 @@
     "empty": "Ask the office agent to check cases, ask a client for a document or prepare a draft. It works through the app and tells you what it did.",
     "suggestions": {
       "checks": "Run the checks on case 2",
-      "draft": "Prepare the draft for case 2"
+      "draft": "Prepare the draft for case 2",
+      "blocking": "What's blocking tomorrow's cases?",
+      "conflicts": "Show me the conflicts in case 2"
     },
     "input": "Message to the office agent",
     "placeholder": "Ask the office agent…",
@@ -517,5 +533,41 @@
       "generic": "Approve this action: {{tool}}?"
     },
     "thread": "Conversation with the office agent"
+  },
+  "capabilities": {
+    "title": "Who may do what",
+    "subtitle": "Capabilities: people and agents",
+    "description": "Generated from the app's permission policy. An agent never gets more rights than the person it acts for.",
+    "empty": "The policy lists no capabilities.",
+    "loadError": "Couldn't load the capability table",
+    "capability": "Capability",
+    "actor": {
+      "notary": "Notary",
+      "seller": "Seller",
+      "buyer": "Buyer",
+      "office_agent": "Office agent",
+      "client_assistant": "Client assistant",
+      "mcp_agent": "MCP agent"
+    },
+    "rule": {
+      "allowed": "Allowed",
+      "needs_approval": "Needs approval",
+      "user_only": "The person only",
+      "denied": "Not allowed"
+    },
+    "capabilityName": {
+      "request_booking": "Request an appointment",
+      "accept_booking": "Accept an appointment",
+      "upload_document": "Upload a document",
+      "read_documents": "Read documents",
+      "run_checks": "Run the checks",
+      "create_request": "Ask a client for something",
+      "answer_from_uploads": "Answer from uploaded documents",
+      "answer_request": "Answer a request",
+      "confirm_fields": "Confirm the case data",
+      "decide_legal_question": "Decide a legal question",
+      "generate_draft": "Generate the draft",
+      "approve_draft": "Approve the draft"
+    }
   }
 }

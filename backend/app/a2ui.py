@@ -32,8 +32,11 @@ def update_data_model(surface_id: str, value: dict[str, Any], path: str = "/") -
     return {"version": VERSION, "updateDataModel": {"surfaceId": surface_id, "path": path, "value": value}}
 
 
-def source(document: str, page: int | None = None, quote: str | None = None) -> dict[str, Any]:
-    return {k: v for k, v in {"document": document, "page": page, "quote": quote}.items() if v is not None}
+def source(
+    document: str, page: int | None = None, quote: str | None = None, document_id: int | None = None
+) -> dict[str, Any]:
+    values = {"document": document, "documentId": document_id, "page": page, "quote": quote}
+    return {k: v for k, v in values.items() if v is not None}
 
 
 def stack(id: str, children: list[str], title: str | None = None) -> Component:

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { useTranslation } from 'react-i18next'
 import { Bot, LoaderCircle, Send, SquarePen, Square, X } from 'lucide-react'
 
+import { officeActions } from '@/a2ui/actions'
+import { useSurfaces } from '@/a2ui/useSurfaces'
 import ApprovalCard from '@/components/chat/ApprovalCard'
 import ChatThread from '@/components/chat/ChatThread'
 import { useOfficeChat } from '@/components/chat/useOfficeChat'
@@ -10,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { newThreadId, threadIdFor } from '@/lib/officeAgent'
 
-const SUGGESTIONS = ['checks', 'draft'] as const
+const SUGGESTIONS = ['blocking', 'conflicts', 'checks', 'draft'] as const
 
 // The notary's chat with the office agent (product.md 5), docked beside every notary page. The agent works through
 // its tools over AG-UI; a request to a client waits for the notary's approval here.
@@ -57,6 +59,7 @@ export default function OfficeChatPanel({ userId, onClose }: { userId: number; o
 function Conversation({ threadId }: { threadId: string }) {
   const { t } = useTranslation()
   const chat = useOfficeChat(threadId)
+  const surfaces = useSurfaces(chat.messages, officeActions(t, chat.send))
   const [text, setText] = useState('')
   const end = useRef<HTMLDivElement>(null)
   const waiting = chat.approvals.length > 0
@@ -109,7 +112,7 @@ function Conversation({ threadId }: { threadId: string }) {
             ))}
           </div>
         ) : (
-          <ChatThread messages={chat.messages} running={chat.running} />
+          <ChatThread messages={chat.messages} running={chat.running} surfaces={surfaces} />
         )}
         <div className="mt-3 flex flex-col gap-3">
           {chat.approvals.map((approval) => (

@@ -262,8 +262,14 @@ export function getCaseFields(caseId: number): Promise<CaseField[]> {
   return getJson<CaseField[]>(`/api/cases/${caseId}/fields`)
 }
 
-export function confirmField(fieldId: number): Promise<CaseField> {
-  return getJson<CaseField>(`/api/fields/${fieldId}/confirm`, { method: 'POST' })
+// With a value: the notary picks one of the values the field's documents were read with (a conflict).
+export function confirmField(fieldId: number, value?: string): Promise<CaseField> {
+  const init: RequestInit = { method: 'POST' }
+  if (value !== undefined) {
+    init.headers = { 'Content-Type': 'application/json' }
+    init.body = JSON.stringify({ value })
+  }
+  return getJson<CaseField>(`/api/fields/${fieldId}/confirm`, init)
 }
 
 export async function confirmCleanFields(caseId: number): Promise<number> {
@@ -497,4 +503,12 @@ export async function getAgentThread(threadId: string): Promise<Message[]> {
     body: JSON.stringify({ threadId }),
   })
   return body.messages ?? []
+}
+
+// The capability table, generated from the backend's permission policy (backend/app/policy.py).
+export type Rule = 'allowed' | 'needs_approval' | 'user_only' | 'denied'
+export type CapabilityRow = { capability: string; rules: Record<string, Rule> }
+
+export function getCapabilities(): Promise<CapabilityRow[]> {
+  return getJson<CapabilityRow[]>('/api/capabilities')
 }

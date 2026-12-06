@@ -28,6 +28,7 @@ const TABS: Record<Role, { to: string; label: string }[]> = {
   notary: [
     { to: '/dashboard', label: 'shell.nav.dashboard' },
     { to: '/cases', label: 'shell.nav.cases' },
+    { to: '/capabilities', label: 'shell.nav.capabilities' },
   ],
   seller: [{ to: '/portal', label: 'shell.nav.portal' }],
   buyer: [{ to: '/portal', label: 'shell.nav.portal' }],

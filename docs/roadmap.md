@@ -30,12 +30,11 @@ screens and the office agent chat in #36–#41 (Stefan). Phase 3 is next. See Do
     form, Findings, Requests, Draft).
   - Seller/buyer: portal (my cases, booking requests; per case: what is still needed with upload in place, the
     office's messages with reply, yes/no facts) and booking with the week slot picker.
-  - Office agent chat: a panel docked beside every notary page (AG-UI), with the approval card.
+  - Office agent chat: a panel docked beside every notary page (AG-UI), with the approval card, and A2UI
+    surfaces from the agent (the case form, the conflicts side by side); capability page `/capabilities`.
 
-**Next, in this order** (the full plan for step 1: [docs/plans/next-a2ui-chat.md](plans/next-a2ui-chat.md)):
-1. **A2UI in the office chat**: agent tools that show the case form and the conflict comparison as A2UI, the
-   renderer and its actions in the chat, pick-a-value for a conflict (an API change: get the team's OK), a
-   list-cases tool for "What's blocking tomorrow's cases?". Plus the **capability page** (`GET /api/capabilities`).
+**Next, in this order** (step 1 done on branch `feature/a2ui-chat`; plan: [docs/plans/next-a2ui-chat.md](plans/next-a2ui-chat.md)):
+1. [x] **A2UI in the office chat** + the **capability page** (branch `feature/a2ui-chat`, not merged yet).
 2. **The client's chat with their assistant (A2A)**: the relay in Proposed below, a chat panel in the portal, A2UI
    from agent 2 (slot picker for booking, upload request).
 3. **MCP server + MCP App** in our chat (stretch).
@@ -158,3 +157,4 @@ strings in; the late-document moment rehearsed. Order and plan: "Next" in Where 
 - Booking: `/portal/book`, a week at a time Monday to Friday (from Saturday on it opens on next week), the free hours under their day, property type and yes/no answers; a 409 says the hour was taken and reloads the free hours
 - Office agent chat: a panel docked beside every notary page (top bar button), the conversation over AG-UI with each tool the agent used, an approval card before a request reaches a client (Approve / Reject), the thread and its open approvals back after a refresh; the agent's `create_request` needs that approval
 - Phase 2 close: backend tests look only at the rows they make, so demo data in the dev database no longer fails them; the case form, checklist and client case page show refresh errors they used to hide; an answer that failed after its upload says the file is in and retries without uploading again (Vlad)
+- A2UI in the office chat: `show_case_form` (confirm all clean + the fields to review) and `show_conflicts` (two values side by side with page, quote and a link; pick one, or ask for the document again) render under the tool's line; `list_upcoming_cases` for "What's blocking tomorrow's cases?"; `POST /api/fields/{id}/confirm` takes the picked `value`; capability page `/capabilities` from the policy (Vlad)

@@ -1,8 +1,8 @@
 // The A2UI component catalog: the only components the office agent may compose (docs/product.md sections 5, 6).
 // The contract is contracts/a2ui-catalog.json, generated from this file (npm run contracts); the backend's
-// builders (backend/app/a2ui.py) are tested against it. These are working stubs on the theme: the real
-// visuals come in Phase 2, from references (CLAUDE.md rule 8). Agent-written text is shown as sent; labels
-// go through t().
+// builders (backend/app/a2ui.py) are tested against it. White cards on the theme, shown inside the navy chat panel
+// (outline buttons need outlineOnCard there). Agent-written text is shown as sent; labels go through t(), and a
+// field or document the agent names by its key (property.area_m2, property_title) is shown translated.
 // Never call .describe() on a CommonSchemas prop: web_core keeps the A2UI type reference in its description.
 import { createComponentImplementation } from '@a2ui/react'
 import { Catalog } from '@a2ui/web_core'
@@ -13,7 +13,15 @@ import { z } from 'zod'
 import { SourceLine } from '@/a2ui/SourceLine'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
+import { outlineOnCard } from '@/lib/pill'
+
+// A field the agent names by its key (property.area_m2) reads in the user's language.
+function useLabel() {
+  const { t } = useTranslation()
+  return (label: string) => t(`fieldKeys.${label}`, { defaultValue: label })
+}
 
 export const CATALOG_ID = 'https://notarly.local/a2ui/catalog/v1.json'
 
@@ -54,7 +62,7 @@ export const SlotPicker = createComponentImplementation(
   ({ props }) => {
     const { t, i18n } = useTranslation()
     return (
-      <Card>
+      <Card size="sm">
         <CardHeader>
           <CardTitle>{t('a2ui.slotPicker.title')}</CardTitle>
         </CardHeader>
@@ -62,7 +70,10 @@ export const SlotPicker = createComponentImplementation(
           {props.slots.map((slot) => (
             <Button
               key={slot}
+              size="sm"
               variant={props.selected === slot ? 'default' : 'outline'}
+              className={props.selected === slot ? undefined : outlineOnCard}
+              aria-pressed={props.selected === slot}
               onClick={() => props.setSelected(slot)}
             >
               {new Date(slot).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
@@ -70,7 +81,7 @@ export const SlotPicker = createComponentImplementation(
           ))}
         </CardContent>
         <CardFooter>
-          <Button disabled={!props.selected} onClick={() => void props.onPick()}>
+          <Button size="sm" disabled={!props.selected} onClick={() => void props.onPick()}>
             {t('a2ui.slotPicker.book')}
           </Button>
         </CardFooter>
@@ -93,24 +104,29 @@ export const CaseField = createComponentImplementation(
   },
   ({ props }) => {
     const { t } = useTranslation()
+    const label = useLabel()
     return (
-      <Card>
+      <Card size="sm">
         <CardHeader>
-          <CardTitle>{props.label}</CardTitle>
+          <p className="text-xs text-muted-foreground">{label(props.label)}</p>
+          <CardTitle className="flex flex-wrap items-center gap-2">
+            {props.value}
+            {props.flag && (
+              <Badge variant={props.flag === 'conflict' ? 'destructive' : 'secondary'}>{t(`a2ui.flag.${props.flag}`)}</Badge>
+            )}
+          </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-1">
-          <p className="text-lg">{props.value}</p>
           {props.sources.map((source, i) => (
             <SourceLine key={i} source={source} />
           ))}
         </CardContent>
-        <CardFooter className="justify-between">
-          <span className="text-sm">
-            {t(`a2ui.fieldStatus.${props.status}`)}
-            {props.flag && ` · ${t(`a2ui.flag.${props.flag}`)}`}
-          </span>
+        <CardFooter className="justify-between gap-2 border-t pt-3">
+          <span className="text-xs text-muted-foreground">{t(`a2ui.fieldStatus.${props.status}`)}</span>
           {props.status !== 'confirmed' && (
-            <Button onClick={() => void props.onConfirm()}>{t('a2ui.caseField.confirm')}</Button>
+            <Button size="sm" onClick={() => void props.onConfirm()}>
+              {t('a2ui.caseField.confirm')}
+            </Button>
           )}
         </CardFooter>
       </Card>
@@ -129,10 +145,10 @@ export const ConfirmCleanFields = createComponentImplementation(
   ({ props }) => {
     const { t } = useTranslation()
     return (
-      <Card>
-        <CardContent className="flex items-center justify-between gap-4">
-          <p>{t('a2ui.confirmClean.text', { count: props.count })}</p>
-          <Button disabled={props.count === 0} onClick={() => void props.onConfirmAll()}>
+      <Card size="sm">
+        <CardContent className="flex flex-wrap items-center justify-between gap-3">
+          <p className="min-w-0 flex-1">{t('a2ui.confirmClean.text', { count: props.count })}</p>
+          <Button size="sm" disabled={props.count === 0} onClick={() => void props.onConfirmAll()}>
             {t('a2ui.confirmClean.action')}
           </Button>
         </CardContent>
@@ -157,28 +173,32 @@ export const ConflictComparison = createComponentImplementation(
   },
   ({ props }) => {
     const { t } = useTranslation()
+    const label = useLabel()
     const sides = [
       { side: props.left, pick: props.onPickLeft },
       { side: props.right, pick: props.onPickRight },
     ]
     return (
-      <Card>
+      <Card size="sm">
         <CardHeader>
-          <CardTitle>{t('a2ui.conflict.title', { label: props.label })}</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <Badge variant="destructive">{t('a2ui.flag.conflict')}</Badge>
+            {label(props.label)}
+          </CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-4">
+        <CardContent className="grid grid-cols-2 gap-3">
           {sides.map(({ side, pick }, i) => (
-            <div key={i} className="flex flex-col items-start gap-1">
-              <p className="text-lg font-medium">{side.value}</p>
+            <div key={i} className="flex flex-col items-start gap-1.5 rounded-lg bg-muted/60 p-2.5">
+              <p className="text-lg font-semibold tabular-nums">{side.value}</p>
               <SourceLine source={side} />
-              <Button variant="outline" onClick={() => void pick()}>
+              <Button size="sm" variant="outline" className={`mt-auto ${outlineOnCard}`} onClick={() => void pick()}>
                 {t('a2ui.conflict.pick')}
               </Button>
             </div>
           ))}
         </CardContent>
-        <CardFooter>
-          <Button variant="outline" onClick={() => void props.onRequestDocument()}>
+        <CardFooter className="border-t pt-3">
+          <Button size="sm" variant="outline" className={outlineOnCard} onClick={() => void props.onRequestDocument()}>
             {t('a2ui.conflict.request')}
           </Button>
         </CardFooter>
@@ -200,20 +220,24 @@ export const UploadRequest = createComponentImplementation(
   ({ props }) => {
     const { t, i18n } = useTranslation()
     return (
-      <Card>
+      <Card size="sm">
         <CardHeader>
-          <CardTitle>{t('a2ui.upload.title', { document: props.document })}</CardTitle>
+          <CardTitle>
+            {t('a2ui.upload.title', { document: t(`docTypes.${props.document}`, { defaultValue: props.document }) })}
+          </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-1">
           <p>{props.reason}</p>
           {props.dueAt && (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-xs text-muted-foreground">
               {t('a2ui.upload.due', { date: new Date(props.dueAt).toLocaleDateString(i18n.language) })}
             </p>
           )}
         </CardContent>
         <CardFooter>
-          <Button onClick={() => void props.onUpload()}>{t('a2ui.upload.action')}</Button>
+          <Button size="sm" onClick={() => void props.onUpload()}>
+            {t('a2ui.upload.action')}
+          </Button>
         </CardFooter>
       </Card>
     )
@@ -234,7 +258,7 @@ export const ApprovalCard = createComponentImplementation(
   ({ props }) => {
     const { t } = useTranslation()
     return (
-      <Card>
+      <Card size="sm">
         <CardHeader>
           <CardTitle>{t('a2ui.approval.title')}</CardTitle>
         </CardHeader>
@@ -254,8 +278,10 @@ export const ApprovalCard = createComponentImplementation(
           )}
         </CardContent>
         <CardFooter className="gap-2">
-          <Button onClick={() => void props.onApprove()}>{t('a2ui.approval.approve')}</Button>
-          <Button variant="outline" onClick={() => void props.onReject()}>
+          <Button size="sm" onClick={() => void props.onApprove()}>
+            {t('a2ui.approval.approve')}
+          </Button>
+          <Button size="sm" variant="outline" className={outlineOnCard} onClick={() => void props.onReject()}>
             {t('a2ui.approval.reject')}
           </Button>
         </CardFooter>

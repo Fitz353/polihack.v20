@@ -29,7 +29,8 @@
       "label": "Principal",
       "dashboard": "Panou",
       "cases": "Dosare",
-      "portal": "Portal"
+      "portal": "Portal",
+      "capabilities": "Cine ce poate face"
     },
     "viewAs": "Vezi ca",
     "language": "Limba",
@@ -125,7 +126,10 @@
         "generate_draft": "A generat proiectul",
         "my_requests": "A căutat cererile deschise ale clientului",
         "my_checklist": "A căutat lista de documente a clientului",
-        "answer_request": "A răspuns la o cerere pentru client"
+        "answer_request": "A răspuns la o cerere pentru client",
+        "show_case_form": "A arătat formularul dosarului",
+        "show_conflicts": "A arătat conflictele",
+        "list_upcoming_cases": "A listat dosarele următoare"
       }
     }
   },
@@ -173,7 +177,17 @@
     "confirmClean": {
       "text": "{{count}} câmpuri coincid în două documente, fără neconcordanțe.",
       "action": "Confirmă toate câmpurile curate"
-    }
+    },
+    "tag": "A2UI",
+    "result": {
+      "confirmed": "Confirmat: {{value}}",
+      "askAgain": "Cere-i clientului din nou {{document}}: valorile nu se potrivesc.",
+      "asked": "I-am cerut agentului să o solicite: aprobă cererea de mai jos.",
+      "unknown": "Acest buton nu este suportat: {{name}}",
+      "error": "Nu a mers: {{detail}}",
+      "invalid": "Agentul a trimis ceva ce aplicația nu poate afișa: {{detail}}"
+    },
+    "open": "Deschide"
   },
   "cases": {
     "empty": "Încă niciun dosar. Cererile de programare acceptate devin dosare.",
@@ -495,7 +509,9 @@
     "empty": "Cere-i agentului biroului să verifice dosare, să ceară un document unui client sau să pregătească un proiect. Lucrează prin aplicație și îți spune ce a făcut.",
     "suggestions": {
       "checks": "Rulează verificările pe dosarul 2",
-      "draft": "Pregătește proiectul pentru dosarul 2"
+      "draft": "Pregătește proiectul pentru dosarul 2",
+      "blocking": "Ce blochează dosarele de mâine?",
+      "conflicts": "Arată-mi conflictele din dosarul 2"
     },
     "input": "Mesaj pentru agentul biroului",
     "placeholder": "Întreabă agentul biroului…",
@@ -525,5 +541,41 @@
       "generic": "Aprobi această acțiune: {{tool}}?"
     },
     "thread": "Conversația cu agentul biroului"
+  },
+  "capabilities": {
+    "title": "Cine ce poate face",
+    "subtitle": "Permisiuni: oameni și agenți",
+    "description": "Generat din politica de permisiuni a aplicației. Un agent nu primește niciodată mai multe drepturi decât persoana pentru care lucrează.",
+    "empty": "Politica nu conține permisiuni.",
+    "loadError": "Nu s-a putut încărca tabelul de permisiuni",
+    "capability": "Permisiune",
+    "actor": {
+      "notary": "Notar",
+      "seller": "Vânzător",
+      "buyer": "Cumpărător",
+      "office_agent": "Agentul biroului",
+      "client_assistant": "Asistentul clientului",
+      "mcp_agent": "Agent MCP"
+    },
+    "rule": {
+      "allowed": "Permis",
+      "needs_approval": "Cu aprobare",
+      "user_only": "Doar persoana",
+      "denied": "Interzis"
+    },
+    "capabilityName": {
+      "request_booking": "Cere o programare",
+      "accept_booking": "Acceptă o programare",
+      "upload_document": "Încarcă un document",
+      "read_documents": "Citește documentele",
+      "run_checks": "Rulează verificările",
+      "create_request": "Cere ceva unui client",
+      "answer_from_uploads": "Răspunde din documentele încărcate",
+      "answer_request": "Răspunde la o cerere",
+      "confirm_fields": "Confirmă datele dosarului",
+      "decide_legal_question": "Decide o problemă juridică",
+      "generate_draft": "Generează proiectul",
+      "approve_draft": "Aprobă proiectul"
+    }
   }
 }

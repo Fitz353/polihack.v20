@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import type { Message, ToolCall } from '@ag-ui/client'
 import { CircleAlert, CircleCheck, CircleSlash, LoaderCircle, Wrench } from 'lucide-react'
 
+import SurfaceBlock from '@/a2ui/SurfaceBlock'
+import type { useSurfaces } from '@/a2ui/useSurfaces'
 import { CONFIRMATION_TOOL } from '@/lib/officeAgent'
 
 type ToolOutcome =
@@ -32,7 +34,16 @@ function outcome(call: ToolCall, messages: Message[], running: boolean): ToolOut
 }
 
 // The conversation: the notary's messages, the agent's replies, and each tool the agent used with how it went.
-export default function ChatThread({ messages, running }: { messages: Message[]; running: boolean }) {
+// A tool that showed something (A2UI) has its surface under it.
+export default function ChatThread({
+  messages,
+  running,
+  surfaces,
+}: {
+  messages: Message[]
+  running: boolean
+  surfaces?: ReturnType<typeof useSurfaces>
+}) {
   const { t } = useTranslation()
 
   return (
@@ -58,6 +69,7 @@ export default function ChatThread({ messages, running }: { messages: Message[];
                 unfinished: CircleSlash,
                 error: CircleAlert,
               }[state.kind]
+              const surface = surfaces?.surface(call.id)
               return (
                 <div key={call.id} className="flex flex-col text-xs text-sidebar-foreground/70">
                   <span className="flex items-center gap-1.5">
@@ -70,6 +82,16 @@ export default function ChatThread({ messages, running }: { messages: Message[];
                     {state.kind === 'unfinished' && <span>· {t('chat.tool.unfinished')}</span>}
                   </span>
                   {state.kind === 'error' && <span className="pl-5 break-words text-destructive">{state.detail}</span>}
+                  {surface?.model && (
+                    <div className="mt-1.5">
+                      <SurfaceBlock surface={surface.model} status={surfaces?.status[call.id]} />
+                    </div>
+                  )}
+                  {surface?.error && (
+                    <span role="alert" className="pl-5 break-words text-destructive">
+                      {t('a2ui.result.invalid', { detail: surface.error })}
+                    </span>
+                  )}
                 </div>
               )
             })}

@@ -64,13 +64,21 @@ NORMALIZE: dict[str, Callable[[str], object]] = {
 }
 
 
+def normalized(field_key: str, value: str) -> object:
+    """The value as the checks compare it (68,20 = 68.20 m²). Raises ValueError if it can't be read."""
+    return NORMALIZE.get(field_key, normalize_name if field_key.endswith("full_name") else _plain)(value)
+
+
 def is_clean(field_key: str, values: list[str]) -> bool:
     """Clean: read from two documents or more, all with the same value (product.md 3, step 6)."""
-    normalize = NORMALIZE.get(field_key, normalize_name if field_key.endswith("full_name") else _plain)
     try:
-        return len(values) >= 2 and len({normalize(v) for v in values}) == 1
+        return len(values) >= 2 and len({normalized(field_key, v) for v in values}) == 1
     except ValueError:
         return False
+
+
+class ValueNotRead(ValueError):
+    """The notary may confirm only a value one of the field's documents was read with."""
 
 
 async def sync_fields(db: AsyncSession, case: CaseFile) -> None:
@@ -172,13 +180,21 @@ def _confirm(row: CaseField, user: AppUser) -> None:
     row.status, row.confirmed_by_id, row.confirmed_at = FieldStatus.CONFIRMED, user.id, datetime.now(UTC)
 
 
-async def confirm_field(db: AsyncSession, *, actor: Actor, user: AppUser, field_id: int) -> CaseFieldOut:
-    """Notary only, never an agent (the policy says USER_ONLY)."""
+async def confirm_field(
+    db: AsyncSession, *, actor: Actor, user: AppUser, field_id: int, value: str | None = None
+) -> CaseFieldOut:
+    """Notary only, never an agent (the policy says USER_ONLY). With a value, the notary picks one of the values
+    the field's documents were read with (a conflict: 68.20 vs 62.40); any other value is refused."""
     check(actor, Capability.CONFIRM_FIELDS)
     row = await db.get(CaseField, field_id, with_for_update=True)
     if row is None:
         raise CaseNotFound(field_id)
     await own_case(db, user, row.case_id)
+    if value is not None:
+        [current] = await _out(db, [row])
+        if value not in {source.value for source in current.sources}:
+            raise ValueNotRead(f"{value!r} was not read from any of this field's documents")
+        row.value = value
     _confirm(row, user)
     await db.commit()
     [out] = await _out(db, [row])

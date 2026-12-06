@@ -22,7 +22,7 @@ from google.adk.sessions import DatabaseSessionService
 from google.adk.tools import FunctionTool, ToolContext
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent import assistant_link
+from app.agent import assistant_link, views
 from app.agent.office_run import logged
 from app.api.deps import SESSION_USER_ID
 from app.config import settings
@@ -30,7 +30,7 @@ from app.db import SessionLocal, engine
 from app.models import AppUser, CaseFile, Document
 from app.models.enums import Actor, Approval, DocType, PartyRole, RequestKind
 from app.schemas.document import DocRequestCreate, DraftBlocked
-from app.services import checks, drafts, reading, requests
+from app.services import cases, checks, drafts, fields, reading, requests
 
 APP_NAME = "notarly_office"
 MODEL = "gemini-3.8-flash"
@@ -133,6 +133,55 @@ async def agent_activity(case_id: int, tool_context: ToolContext) -> dict[str, A
     )
 
 
+async def _case_view(db: AsyncSession, user: AppUser, case_id: int) -> tuple[list[Any], list[Any]]:
+    """The case form and the documents it was read from (names, page links), both through the policy."""
+    form = await fields.list_fields(db, actor=OFFICE, user=user, case_id=case_id)
+    documents = await cases.list_documents(db, actor=OFFICE, user=user, case_id=case_id)
+    return form, documents
+
+
+async def show_case_form(case_id: int, tool_context: ToolContext) -> dict[str, Any]:
+    """Shows the notary the case form in the chat: a button to confirm every clean field at once, and a card for
+    each field to review (a conflict, one source only, out of date). Only the notary confirms."""
+    surface = tool_context.function_call_id or f"case-form-{case_id}"
+    return await _call(
+        tool_context,
+        "show_case_form",
+        {"case_id": case_id},
+        case_id,
+        lambda db, user: _case_view(db, user, case_id),
+        lambda view: views.case_form(surface, case_id, *view),
+    )
+
+
+async def show_conflicts(case_id: int, tool_context: ToolContext) -> dict[str, Any]:
+    """Shows the notary each field whose documents disagree (e.g. the area), side by side with page and quote,
+    so they pick the right value or ask for the document again."""
+    surface = tool_context.function_call_id or f"conflicts-{case_id}"
+    return await _call(
+        tool_context,
+        "show_conflicts",
+        {"case_id": case_id},
+        case_id,
+        lambda db, user: _case_view(db, user, case_id),
+        lambda view: views.conflicts(surface, *view),
+    )
+
+
+async def list_upcoming_cases(tool_context: ToolContext) -> dict[str, Any]:
+    """The notary's cases, soonest appointment first, each with its one-line reason (what blocks it, or Ready)."""
+    return await _call(
+        tool_context,
+        "list_upcoming_cases",
+        {},
+        None,
+        lambda db, user: cases.list_cases(db, user=user),
+        lambda found: {
+            "cases": [c.model_dump(mode="json", include={"id", "number", "appointment_at", "reason"}) for c in found]
+        },
+    )
+
+
 async def create_request(
     case_id: int, party: str, kind: str, message: str, tool_context: ToolContext, doc_type: str | None = None
 ) -> dict[str, Any]:
@@ -202,7 +251,9 @@ INSTRUCTION = """You are the office agent of a Romanian notary's office. You pre
 Work only through your tools and report what they return. Never claim a result a tool didn't return; if a tool
 returns an error, say so plainly. You never confirm data, decide legal questions (spouse consent, mortgage) or
 approve drafts: point the notary to do it. A request to a client waits for the notary's approval in the chat:
-if it is rejected, say it was not sent. Be short, in plain text without Markdown."""
+if it is rejected, say it was not sent. To show the case form or a conflict, call show_case_form or show_conflicts:
+the notary sees it in the chat, so don't repeat its contents, just say what to look at. Be short, in plain text
+without Markdown."""
 
 
 async def ask_the_notary(
@@ -227,6 +278,9 @@ TOOLS = [
     list_checks,
     document_fields,
     agent_activity,
+    show_case_form,
+    show_conflicts,
+    list_upcoming_cases,
     # ADK awaits an async callable here (FunctionTool._invoke_callable); its type hint only names sync ones.
     FunctionTool(create_request, require_confirmation=cast(Callable[..., bool], ask_the_notary)),
     generate_draft,
